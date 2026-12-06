@@ -4454,7 +4454,9 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     catch(e){epShowError(e)}
   };
   // Mis eventos: vista simplificada para el administrador, con papelera reversible.
+  let epCalendarFocusBudget=null;
   const epAdminAcceptedEvents=async()=>{
+    const focusBudget=epCalendarFocusBudget;epCalendarFocusBudget=null;
     eventBody.replaceChildren(epInfo('Consulta los próximos eventos, revisa lo que falta y abre cada organización desde un solo lugar.'));
     if(!isAdmin)return;
     const area=epEl('div');eventBody.append(area);
@@ -4674,7 +4676,8 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
           content.append(c);
         }
       }
-      show('pendientes');
+      const focused=focusBudget==null?null:rows.find(x=>String(x.b.id)===String(focusBudget));
+      if(focused){filter=x=>String(x.b.id)===String(focusBudget);show('todos');filterMenu.querySelector('summary').textContent='Evento seleccionado';}else{show('pendientes');if(focusBudget!=null)content.prepend(epInfo('No se encontró el evento vinculado.'));}
     }catch(e){area.append(epInfo('No se pudieron cargar los eventos: '+e.message))}
   };
   const epClientTabs=(items,activeIndex=0)=>{const nav=document.createElement('div');nav.className='ep-client-tabs';items.forEach(([label,handler],i)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=i===activeIndex?'active':'';b.addEventListener('click',()=>{nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));handler()});nav.append(b)});return nav};
@@ -4943,9 +4946,10 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       if(isAdmin&&calView==='semana'){
         const d=new Date((calSelected||dateKey(calYear,calMonth,1))+'T12:00:00');
         d.setDate(d.getDate()+n*7);calYear=d.getFullYear();calMonth=d.getMonth();calSelected=dateKey(calYear,calMonth,d.getDate());
-      }else{calMonth+=n;if(calMonth<0){calMonth=11;calYear--}if(calMonth>11){calMonth=0;calYear++}calSelected=''}
+      }else if(isAdmin&&calView==='anual'){calYear+=n;calSelected=''}else{calMonth+=n;if(calMonth<0){calMonth=11;calYear--}if(calMonth>11){calMonth=0;calYear++}calSelected=''}
       renderCalendar();
     };
+    if(isAdmin&&calView==='anual'){monthTitle.textContent=String(calYear);prev.textContent='‹ Año';next.textContent='Año ›';prev.setAttribute('aria-label','Año anterior');next.setAttribute('aria-label','Año siguiente');}
     prev.addEventListener('click',()=>moveCalendar(-1));
     next.addEventListener('click',()=>moveCalendar(1));
     if(isAdmin&&calView==='semana'){
@@ -4956,7 +4960,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     nav.append(prev,todayBtn,next);head.append(monthTitle,nav);eventBody.appendChild(head);
     if(isAdmin){
       const controls=document.createElement('div');controls.className='ep-cal-view-controls';
-      for(const [key,label] of [['mes','Vista mensual'],['semana','Vista semanal'],['agenda','Agenda']]){
+      for(const [key,label] of [['mes','Vista mensual'],['semana','Vista semanal'],['agenda','Agenda'],['anual','Anual']]){
         const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(calView===key));
         b.addEventListener('click',()=>{calView=key;if(key==='semana'&&!calSelected)calSelected=dateKey(calYear,calMonth,1);renderCalendar()});controls.append(b);
       }
@@ -5011,7 +5015,22 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         visibleMonth.setAttribute('aria-label','Mes mostrado: '+visibleMonth.textContent);
         left.appendChild(visibleMonth);
       }
-      if(calView!=='agenda')left.append(grid);
+      if(calView==='anual'){
+        const annual=epEl('div',undefined,'ep-cal-annual');
+        for(let m=0;m<12;m++){
+          const prefix=dateKey(calYear,m,1).slice(0,7);
+          const events=calEvents.filter(e=>e.fecha_evento?.startsWith(prefix));
+          const requests=adminCalendarRequests.filter(r=>String(r.fecha||'').startsWith(prefix));
+          const blocks=calBlocks.filter(b=>b.fecha.startsWith(prefix));
+          const tile=epEl('button',undefined,'ep-cal-year-month');tile.type='button';
+          tile.append(epEl('strong',monthName(new Date(calYear,m,1))),epEl('small',events.length+' eventos · '+requests.length+' pendientes'),epEl('small',calBlocksOK?blocks.length+' días bloqueados':'Bloqueos no disponibles'));
+          const mini=epEl('div',undefined,'ep-cal-mini');
+          for(let d=1;d<=new Date(calYear,m+1,0).getDate();d++){
+            const k=dateKey(calYear,m,d),n=events.filter(e=>e.fecha_evento===k).length;
+            const cell=epEl('span',String(d));cell.className=blocks.some(b=>b.fecha===k)?'blocked':n>1?'conflict':n?'confirmed':requests.some(r=>String(r.fecha||'').slice(0,10)===k)?'pending':'';mini.append(cell);
+          }tile.append(mini);tile.onclick=()=>{calMonth=m;calView='mes';calSelected='';renderCalendar()};annual.append(tile);
+        }left.append(annual);
+      }else if(calView!=='agenda')left.append(grid);
       const legend=epEl('div',undefined,'ep-cal-legend');
       legend.append(epEl('span','● Eventos confirmados','ep-cal-legend-gold'),epEl('span','● Solicitudes pendientes','ep-cal-legend-blue'));
       legend.append(epEl('span','● Bloqueado'),epEl('span','● Coincidencias'),epEl('span','● Pasado'));if(calView!=='agenda')left.append(legend);
@@ -5028,12 +5047,12 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       });
       if(nextEvents.length)left.append(upcoming);
       const right=epEl('aside',undefined,'ep-admin-cal-aside');
-      const month=dateKey(calYear,calMonth,1).slice(0,7);
+      const month=calView==='anual'?String(calYear):dateKey(calYear,calMonth,1).slice(0,7);
       const accepted=calEvents.filter(ev=>ev.fecha_evento?.startsWith(month));
       const pending=adminCalendarRequests.filter(r=>String(r.fecha||'').startsWith(month));
       const countRow=epEl('div',undefined,'ep-cal-summary');
       countRow.append(epEl('div',String(accepted.length)+' eventos','ep-cal-summary-gold'),epEl('div',String(pending.length)+' solicitudes','ep-cal-summary-blue'));
-      right.append(epEl('h3',calView==='semana'?'Agenda del mes · vista semanal':'Agenda del mes'),countRow);
+      right.append(epEl('h3',calView==='anual'?'Agenda del año':calView==='semana'?'Agenda del mes · vista semanal':'Agenda del mes'),countRow);
       const counts=new Map();calEvents.forEach(ev=>{if(ev.fecha_evento)counts.set(ev.fecha_evento,(counts.get(ev.fecha_evento)||0)+1)});
       const clashes=[...counts].filter(([date,n])=>n>1&&date.startsWith(month));
       if(clashes.length)right.append(epEl('p','Atención: '+clashes.length+' fecha(s) con varios eventos. Revisa los horarios antes de confirmar nuevos trabajos.','ep-cal-conflict'));
@@ -5042,7 +5061,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       entries.forEach(entry=>{
         const btn=document.createElement('button');btn.type='button';btn.className='ep-cal-agenda-item '+(entry.kind==='pending'?'pending':'confirmed')+(entry.kind==='accepted'&&counts.get(entry.date)>1?' conflict':'');
         btn.append(epEl('strong',entry.date?formatDate(entry.date):'Sin fecha'),epEl('span',entry.title),epEl('small',entry.subtitle|| (entry.kind==='pending'?'Presupuesto pendiente':'Evento confirmado')));
-        btn.addEventListener('click',()=>{calSelected=entry.date;renderCalendar();const details=eventBody.querySelector('.ep-cal-detail');if(details)details.scrollIntoView({behavior:'smooth',block:'nearest'})});right.append(btn);
+        btn.addEventListener('click',()=>{calSelected=entry.date;if(calView==='anual'){calMonth=Number(entry.date.slice(5,7))-1;calView='mes'}renderCalendar();const details=eventBody.querySelector('.ep-cal-detail');if(details)details.scrollIntoView({behavior:'smooth',block:'nearest'})});right.append(btn);
       });
       if(calView==='agenda')layout.classList.add('ep-agenda-only');else layout.append(left);layout.append(right);eventBody.append(layout);
     }
@@ -5052,6 +5071,19 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       const heading=document.createElement('h4');heading.textContent='Eventos del '+formatDate(calSelected);detail.appendChild(heading);
       const matching=calEvents.filter(ev=>ev.fecha_evento===calSelected);
       if(isAdmin){const block=calBlocks.find(x=>x.fecha===calSelected);if(block)detail.append(epEl('p','Fecha bloqueada: '+(block.motivo||'No disponible')));if(calBlocksOK)detail.append(adminBtn(block?'Desbloquear fecha':'Bloquear fecha',async()=>{if(!confirm(block?'¿Desbloquear esta fecha?':'¿Bloquear esta fecha? No cancela reservas existentes.'))return;let result;if(block)result=await client.from('ep_calendario_bloqueos').delete().eq('fecha',calSelected);else{const motivo=prompt('Motivo del bloqueo (opcional)','');if(motivo===null)return;result=await client.from('ep_calendario_bloqueos').insert({fecha:calSelected,motivo});}if(result.error){alert(result.error.message);return}const r=await client.from('ep_calendario_bloqueos').select('*');if(r.error){calBlocksOK=false;alert(r.error.message)}else calBlocks=r.data||[];renderCalendar()}));else detail.append(epInfo('Bloqueos no disponibles.'))} 
+      if(isAdmin&&calBlocksOK){
+        const range=epEl('details',undefined,'ep-cal-range');range.append(epEl('summary','Bloquear varias fechas'));
+        const start=document.createElement('input'),end=document.createElement('input');start.type=end.type='date';start.value=end.value=calSelected;
+        const a=epEl('label','Desde '),b=epEl('label','Hasta ');a.append(start);b.append(end);range.append(a,b);
+        range.append(adminBtn('Guardar bloqueo',async()=>{
+          if(!start.value||!end.value||start.value>end.value){alert('Selecciona un intervalo válido.');return}
+          const dates=[];const d=new Date(start.value+'T12:00:00');while(dateKey(d.getFullYear(),d.getMonth(),d.getDate())<=end.value&&dates.length<=366){dates.push(dateKey(d.getFullYear(),d.getMonth(),d.getDate()));d.setDate(d.getDate()+1)}
+          if(dates.length>366){alert('Máximo 366 días por operación.');return}
+          const motivo=prompt('Motivo del bloqueo (opcional)','');if(motivo===null||!confirm('¿Bloquear '+dates.length+' días? No cancela reservas existentes.'))return;
+          const result=await client.from('ep_calendario_bloqueos').upsert(dates.map(fecha=>({fecha,motivo})),{onConflict:'fecha',ignoreDuplicates:true});if(result.error){alert(result.error.message);return}
+          const r=await client.from('ep_calendario_bloqueos').select('*');calBlocksOK=!r.error;if(r.error)alert(r.error.message);else calBlocks=r.data||[];renderCalendar();
+        }));detail.append(range);
+      }
       if(isAdmin&&matching.length>1)detail.append(epEl('p','Coinciden '+matching.length+' eventos en esta fecha. Comprueba los horarios y recursos disponibles.','ep-cal-conflict'));
       if(!matching.length&&!isAdmin){const empty=document.createElement('p');empty.textContent='No tienes eventos asignados para este día.';detail.appendChild(empty)}
       matching.forEach(ev=>{
@@ -5067,6 +5099,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
             addDetail(article,'Presupuesto',budget.titulo||'Presupuesto');
             addDetail(article,'Importe',budget.importe==null?'Consultar PDF':Number(budget.importe).toLocaleString('es-ES',{style:'currency',currency:'EUR'}));
             addDetail(article,'Estado del presupuesto',budget.estado);
+            article.append(adminBtn('Abrir en Mis eventos',()=>{const tab=document.querySelector('[data-private-tab="Mis eventos"]');if(!tab){alert('Abre Mis eventos desde el menú.');return}epCalendarFocusBudget=budget.id;tab.click()},true));
             article.append(adminBtn('Ver presupuesto',()=>epCalendarBudgetDetail(budget)));
             article.append(adminBtn('Ver organización',()=>epCalendarOpenOrganization(budget.id),true));
           }else article.append(epInfo('No hay un presupuesto vinculado identificable para esta ficha.'));
@@ -6570,5 +6603,5 @@ if(gal){const dialog=document.createElement('dialog');dialog.className='ep-galle
 #epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-help{font-size:12px!important;}
 #epPrivateInner[data-ep-section="Calendario"]:has(.ep-calendar-admin-modern){scroll-padding-top:80px!important;}
 @media(max-width:700px){#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-admin-cal-layout{display:flex!important;flex-direction:column!important;gap:8px!important;} #epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-admin-cal-main,#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-admin-cal-aside{width:100%!important;min-width:0!important;box-sizing:border-box!important;}}
-</style></body>
+</style><style id="ep-cal-last">#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day.is-today{border:2px solid #d5bb8b!important;box-shadow:inset 0 0 0 1px #d5bb8b!important}#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day .ep-cal-dot{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;font-size:10px!important;line-height:1.2!important;position:static!important;display:block!important}.ep-cal-annual{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ep-cal-year-month{min-width:0!important;display:flex!important;flex-direction:column;gap:4px;padding:8px!important;background:#202020!important;color:#eee!important;border:1px solid #a58b60!important;text-align:left!important}.ep-cal-year-month strong{text-transform:capitalize}.ep-cal-year-month small{font-size:11px;white-space:normal}.ep-cal-mini{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;width:100%}.ep-cal-mini span{font-size:10px;text-align:center;background:#333;border-radius:2px}.ep-cal-mini .confirmed{background:#214a36}.ep-cal-mini .pending{background:#59431e}.ep-cal-mini .blocked{background:#532b30}.ep-cal-mini .conflict{background:#274669}.ep-cal-range{margin:8px 0}.ep-cal-range label{display:block;margin:6px 0}.ep-cal-range input{max-width:100%;color-scheme:dark}@media(max-width:1000px){.ep-cal-annual{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:360px){.ep-cal-annual{grid-template-columns:1fr}}</style></body>
 </html>
