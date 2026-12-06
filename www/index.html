@@ -5824,7 +5824,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     field('Teléfono del cliente','telefono','tel',false);
     const tipoLabel=budgetNode('label','Tipo de evento');
     const tipo=budgetNode('select');tipo.name='tipo';tipo.required=true;
-    for(const value of ['','Boda','Cumpleaños','Ceremonia','Evento privado','Evento escolar','Evento de empresa','Alquiler de sonido e iluminación','Otros eventos']){const opt=budgetNode('option',value||'Seleccionar tipo de evento');opt.value=value;tipo.append(opt);}
+    for(const value of ['','Boda','Cumpleaños','Evento privado','Evento escolar','Evento de empresa','Alquiler de sonido e iluminación','Otros eventos']){const opt=budgetNode('option',value||'Seleccionar tipo de evento');opt.value=value;tipo.append(opt);}
     tipoLabel.append(tipo);form.append(tipoLabel);
     const contactPair=budgetNode('div');contactPair.className='ep-budget-date-place';contactPair.append(form.querySelector('[name=email]').parentElement,form.querySelector('[name=telefono]').parentElement);form.insertBefore(contactPair,tipoLabel);
     const schedule=budgetNode('div');schedule.className='ep-event-schedule';
