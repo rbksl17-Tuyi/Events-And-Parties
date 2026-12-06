@@ -2,6 +2,7 @@
 
 <html lang="es">
 <head>
+<script>if('scrollRestoration' in history)history.scrollRestoration='manual';</script>
 <link href="/favicon-original.png" rel="icon" type="image/png"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
@@ -3476,8 +3477,17 @@ document.documentElement.style.overflow='hidden';
  const splash=document.getElementById('splash');
  const enter=document.getElementById('splashEnter');
  let timer;
- function dismiss(){document.documentElement.style.overflow='';clearTimeout(timer);splash.classList.add('hidden');splash.setAttribute('aria-hidden','true');setTimeout(()=>splash.remove(),750)}
+ function resetScroll(){window.scrollTo({top:0,left:0,behavior:'instant'});}
+ function dismiss(){document.documentElement.style.overflow='';clearTimeout(timer);resetScroll();splash.classList.add('hidden');splash.setAttribute('aria-hidden','true');}
  enter.addEventListener('click',dismiss);
+ function resetVisit(){
+   if(location.hash==='#acceso'||(location.hash&&location.hash!=='#inicio'))return;
+   if(['privateOverlay','privateDashboard'].some(id=>{const el=document.getElementById(id);return el&&!el.hidden;}))return;
+   resetScroll();
+   if(splash.isConnected){splash.classList.remove('hidden');splash.removeAttribute('aria-hidden');document.documentElement.style.overflow='hidden';}
+ }
+ window.addEventListener('pageshow',resetVisit);
+
 })();
 
 document.getElementById('year').textContent=new Date().getFullYear();
