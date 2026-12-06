@@ -3167,7 +3167,21 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 </style>
 <style id="ep-budget-productivity">.ep-b2-tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ep-b2-tools button{min-height:40px;padding:8px 12px}.ep-b2-notices{font-size:.85rem;color:#d6bd94;padding:8px 10px;background:#1a1713;border-radius:6px;margin:8px 0}.ep-b2 .ep-b2-actions button{min-height:40px!important}@media(max-width:700px){.ep-b2-tools button{flex:1 1 130px}.ep-b2 .ep-b2-actions button{min-height:44px!important}}</style>
 <style>.ep-budget-date-place{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.ep-budget-date-place>*{min-width:0}@media(min-width:768px){.ep-budget-date-place{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
-<style>#epPrivateInner .ep-mis-premium .ep-mis-resumen{grid-template-columns:repeat(4,minmax(0,1fr))!important} @media(max-width:850px){#epPrivateInner .ep-mis-premium .ep-mis-resumen{grid-template-columns:repeat(2,minmax(0,1fr))!important}} #epPrivateInner .ep-mis-premium .ep-mis-actions{flex-wrap:wrap}</style></head>
+<style>#epPrivateInner .ep-mis-premium .ep-mis-resumen{grid-template-columns:repeat(4,minmax(0,1fr))!important} @media(max-width:850px){#epPrivateInner .ep-mis-premium .ep-mis-resumen{grid-template-columns:repeat(2,minmax(0,1fr))!important}} #epPrivateInner .ep-mis-premium .ep-mis-actions{flex-wrap:wrap}</style><style id="ep-mis-compact-final">
+#epPrivateInner .ep-mis-premium .ep-mis-stat.ep-mis-stat-active{background:#403627!important;border-color:#c5ab80!important;box-shadow:none!important;color:#f4dfb9!important}
+#epPrivateInner .ep-mis-premium .ep-mis-stat.ep-mis-stat-active span,#epPrivateInner .ep-mis-premium .ep-mis-stat.ep-mis-stat-active strong{color:#f4dfb9!important}
+#epPrivateInner .ep-mis-premium .ep-mis-stat{min-height:54px!important;padding:8px!important;box-shadow:none!important}
+#epPrivateInner .ep-mis-premium .ep-mis-priority:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+#epPrivateInner .ep-mis-premium .ep-mis-priority[hidden]{display:none!important}
+#epPrivateInner .ep-mis-premium .ep-mis-toolbar{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;margin:8px 0}
+#epPrivateInner .ep-mis-premium .ep-mis-toolbar .ep-mis-search{flex:1 1 180px;width:auto!important;min-width:0;margin:0!important}
+#epPrivateInner .ep-mis-premium .ep-mis-menu{flex:0 1 auto;max-width:100%;border:1px solid #8e7958;border-radius:8px;padding:8px;background:#1b1916;color:#ead6b4}
+#epPrivateInner .ep-mis-premium .ep-mis-menu summary{cursor:pointer;min-height:24px;line-height:24px}
+#epPrivateInner .ep-mis-premium .ep-mis-menu[open]{flex:1 1 100%}
+#epPrivateInner .ep-mis-premium .ep-mis-card{gap:8px!important;padding:10px!important}
+#epPrivateInner .ep-mis-premium .ep-mis-photo{min-height:90px!important;max-height:150px!important}
+@media(max-width:700px){#epPrivateInner .ep-mis-premium .ep-mis-toolbar .ep-mis-search{flex-basis:100%}#epPrivateInner .ep-mis-premium .ep-mis-menu summary{min-height:32px;line-height:32px}#epPrivateInner .ep-mis-premium .ep-mis-photo{max-height:75px!important;min-height:65px!important}}
+</style></head>
 <body>
 <div aria-label="Bienvenida a Events and Parties" aria-modal="true" class="splash" id="splash" role="dialog">
 <div class="ep-splash-art">
@@ -4481,20 +4495,22 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         if(['archivados','papelera'].includes(key)){secondary.append(epBtn(label+' ('+rows.filter(x=>x.status===key).length+')',()=>show(key)))}else dashboard.append(tile);
       }
       area.append(dashboard);
-      const priority=epEl('div',undefined,'ep-mis-actions');area.append(priority);
+      const priority=epEl('div',undefined,'ep-mis-priority');area.append(priority);
       const daysOf=x=>x.date?Math.round((Date.parse(x.date)-Date.parse(todayISO))/86400000):null;
       const active=x=>['pendientes','activos','finalizados'].includes(x.status);
       const soon=(x,n)=>active(x)&&daysOf(x)!==null&&daysOf(x)>=0&&daysOf(x)<=n;
       let filter=null;
       const filters=[['Próximos sin organizar',x=>soon(x,14)&&x.o?.estado!=='ENVIADA'],['Contrato sin validar',x=>active(x)&&!validated(x.b)],['Pendientes de revisión',x=>active(x)&&x.o?.estado==='ENVIADA'&&Date.parse(controlMap.get(String(x.b.id))?.revision)!==Date.parse(x.o.actualizado_en)],['Próximos 30 días',x=>soon(x,30)],['Hoy',x=>soon(x,0)],['Próximos 7 días',x=>soon(x,7)],['Próximos 90 días',x=>soon(x,90)]];
-      for(const [label,fn] of filters)priority.append(epBtn(label+' ('+rows.filter(fn).length+')',()=>{filter=fn;show('todos')}));
-      priority.append(epBtn('Quitar filtro',()=>{filter=null;show('pendientes')}));
-      area.append(secondary);
+      const filterMenu=epEl('details',undefined,'ep-mis-menu');filterMenu.append(epEl('summary','Filtros'));
+      const filterItems=epEl('div',undefined,'ep-mis-actions');filterMenu.append(filterItems);
+      filters.forEach(([label,fn],i)=>{const count=rows.filter(fn).length;const btn=epBtn(label+' ('+count+')',()=>{filter=fn;show('todos');filterMenu.open=false});filterItems.append(btn);if(i<3&&count){priority.append(epBtn(label+' ('+count+')',()=>{filter=fn;show('todos')}));}});
+      if(priority.children.length)priority.prepend(epEl('strong','Requieren atención'));else priority.hidden=true;
+      filterItems.append(epBtn('Quitar filtro',()=>{filter=null;show('pendientes');filterMenu.open=false}));
+      const toolbar=epEl('div',undefined,'ep-mis-toolbar');area.append(toolbar);
       const search=document.createElement('input');
-      search.type='search';search.placeholder='Buscar cliente, celebración, fecha o presupuesto…';
-      search.setAttribute('aria-label','Buscar eventos');
-      search.className='ep-mis-search';area.append(search);
-      const tools=epEl('div',undefined,'ep-mis-actions');area.append(tools);
+      search.type='search';search.placeholder='Buscar evento…';search.setAttribute('aria-label','Buscar eventos');search.className='ep-mis-search';toolbar.append(search,filterMenu);
+      const more=epEl('details',undefined,'ep-mis-menu');more.append(epEl('summary','Más opciones'));toolbar.append(more);more.append(secondary);
+      const tools=epEl('div',undefined,'ep-mis-actions');more.append(tools);
       tools.append(epBtn('Actualizar',()=>epAdminAcceptedEvents()),epBtn('Exportar CSV',()=>{
         const cell=v=>'"'+String(v??'').replace(/^[=+@\-]/,"'$&").replace(/"/g,'""')+'"';
         const lines=[['Evento','Cliente','Fecha','Localidad','Estado'],...rows.filter(x=>current==='todos'?filter?.(x):x.status===current).map(x=>[x.o?.titulo||x.b.titulo,profileMap.get(String(x.b.cliente_id))?.nombre||x.r?.nombre,x.date,x.b.localidad||x.r?.lugar,labels.find(l=>l[0]===x.status)?.[1]])];
@@ -4519,7 +4535,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         return {label:sections.length-missing.length+' de '+sections.length+' apartados completados',details:['Pendientes: '+missing.join(', ')]};
       };
       function show(key){
-        if(key!=='todos')filter=null;current=key;content.replaceChildren();dashboard.querySelectorAll('.ep-mis-stat').forEach(tile=>tile.classList.toggle('ep-mis-stat-active',tile.dataset.status===key));
+        if(key!=='todos')filter=null;current=key;filterMenu.querySelector('summary').textContent=key==='todos'?'Filtros · activo':'Filtros';more.open=false;content.replaceChildren();dashboard.querySelectorAll('.ep-mis-stat').forEach(tile=>tile.classList.toggle('ep-mis-stat-active',tile.dataset.status===key));
         const term=search.value.trim().toLocaleLowerCase('es');
         const items=rows.filter(x=>(key==='todos'?filter?.(x):x.status===key)&&(!term||[
           profileMap.get(String(x.b.cliente_id))?.nombre,x.b.localidad,x.b.titulo,x.b.descripcion,x.b.id,x.r?.nombre,x.r?.tipo,x.r?.lugar,x.date,formatDate(x.date),x.o?.titulo,x.e?.nombre
@@ -4640,6 +4656,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
             });remove.classList.add('ep-mis-danger');actions.append(remove);
           }
           details.append(epBtn('Documentos de reinicios anteriores',async()=>{try{const records=await epCall(client.from('ep_eventos_reinicios').select('adjuntos,creado_en').eq('presupuesto_id',b.id));const panel=epEl('div');details.append(panel);if(!records?.length)panel.append(epInfo('No hay documentos archivados.'));for(const record of records||[])for(const doc of record.adjuntos||[]){panel.append(epBtn(doc.nombre||'Documento',async()=>{try{const {data,error}=await client.storage.from('ep-documentos-evento').createSignedUrl(doc.archivo_path,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer')}catch(err){epShowError(err)}}));}}catch(err){epShowError(err)}}));
+          for(const btn of Array.from(actions.querySelectorAll(':scope > button'))){if(!['Abrir organización','Ver presupuesto PDF','WhatsApp','Mapa','Validar organización','↩ Restaurar evento'].includes(btn.textContent.trim()))details.append(btn);}
           actions.append(details);c.append(actions);
           // Agrupar el contenido en una sola columna para evitar tarjetas excesivamente altas.
           while(c.children.length>2)detailsBody.append(c.children[2]);
