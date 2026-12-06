@@ -3160,6 +3160,11 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 #dosier-montajes .ep-dosier-note{font-size:10px;line-height:1.3;margin:0}
 }
 </style>
+<style>
+#epPrivateInner[data-ep-section="Gestionar presupuestos"] .ep-b2-top{justify-content:flex-start!important}
+#epPrivateInner[data-ep-section="Gestionar presupuestos"] .ep-b2-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media(max-width:700px){#epPrivateInner[data-ep-section="Gestionar presupuestos"] .ep-b2-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
 </head>
 <body>
 <div aria-label="Bienvenida a Events and Parties" aria-modal="true" class="splash" id="splash" role="dialog">
@@ -5589,11 +5594,12 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
   const loadAdminBudgets=async()=>{
     if(!isAdmin){eventBody.textContent='Acceso no autorizado.';return}
     eventBody.textContent='Cargando presupuestos…';
-    const [budgetResult,requestResult,externalResult,profileResult]=await Promise.all([
+    const [budgetResult,requestResult,externalResult,profileResult,eventResult]=await Promise.all([
       client.from('ep_presupuestos').select('*').order('creado_en',{ascending:false}),
       client.from('ep_solicitudes_presupuesto').select('*').order('creado_en',{ascending:false}).limit(100),
       client.from('ep_presupuestos_externos').select('*').order('creado_en',{ascending:false}),
-      loadClientProfiles().then(data=>({data})).catch(error=>({error}))
+      loadClientProfiles().then(data=>({data})).catch(error=>({error})),
+      client.from('ep_eventos').select('presupuesto_id,datos')
     ]);
     if(eventTitle.textContent!=='Gestionar presupuestos')return;
     const allBudgets=budgetResult.data||[],allRequests=requestResult.data||[],profiles=profileResult.data||[];
@@ -5623,13 +5629,24 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     });
     const combinedBudgets=[...visibleInternal,...externalBudgets];
     const waiting=combinedBudgets.filter(p=>p.estado==='PENDIENTE');
-    const final=combinedBudgets.filter(p=>p.estado==='ACEPTADO'||p.estado==='RECHAZADO');
+    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const eventRows=(eventResult.data||[]).map(normalizeEpEvent);
+    const eventDate=p=>{
+      const ids=p._external?(bridgeRows||[]).filter(x=>String(x.externo_id)===String(p.id)).map(x=>String(x.presupuesto_id)):[String(p.id)];
+      const dates=eventRows.filter(e=>ids.includes(String(e.presupuesto_id))).map(e=>e.fecha_evento).filter(Boolean).sort();
+      const r=requestById.get(String(p.solicitud_id||''));
+      const candidates=[dates.at(-1),p.fecha_fin,p.fecha_evento,p.fecha_inicio,r?.fecha,p.fecha].filter(v=>v&&/^\d{4}-\d{2}-\d{2}/.test(String(v))).map(v=>String(v).slice(0,10));
+      return candidates.sort().at(-1)||'';
+    };
+    const completed=p=>p.estado==='ACEPTADO'&&!eventResult.error&&!!eventDate(p)&&eventDate(p)<today;
+    const accepted=combinedBudgets.filter(p=>p.estado==='ACEPTADO'&&!completed(p));
+    const final=combinedBudgets.filter(p=>p.estado==='RECHAZADO'||completed(p));
     const root=epEl('div');root.className='ep-b2';
     const top=epEl('div');top.className='ep-b2-top';
-    top.append(budgetButton('✉ Crear presupuesto · Nuevo cliente',()=>createExternalBudget()),budgetButton('Subir presupuesto · Cliente registrado',()=>createBudget('',null,true)));root.append(top);
+    top.append(budgetButton('Subir presupuesto · Cliente registrado',()=>createBudget('',null,true)),budgetButton('✉ Crear presupuesto · Nuevo cliente',()=>createExternalBudget()));root.append(top);
     const nav=epEl('div');nav.className='ep-client-tabs ep-b2-tabs';
-    const panes=[epEl('section'),epEl('section'),epEl('section')];
-    const labels=[['Solicitudes por preparar',pending.length],['Esperando respuesta',waiting.length],['Finalizados',final.length]];
+    const panes=Array.from({length:4},()=>epEl('section'));
+    const labels=[['Solicitudes por preparar',pending.length],['Esperando respuesta',waiting.length],['Presupuestos aceptados',accepted.length],['Finalizados',final.length]];
     let selected=0;
     const search=epEl('input');search.type='search';search.className='ep-budget-simple-search';search.placeholder='Buscar cliente, evento o fecha…';search.setAttribute('aria-label','Buscar presupuestos');
     const empty=epEl('p');empty.className='ep-budget-search-note';
@@ -5650,7 +5667,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         panes.forEach((pane,j)=>pane.hidden=j!==i);search.value='';filter();
       });button.classList.toggle('active',i===0);nav.append(button);
     });
-    panes[1].hidden=true;panes[2].hidden=true;search.addEventListener('input',filter);
+    panes.slice(1).forEach(p=>p.hidden=true);search.addEventListener('input',filter);
     root.append(nav,search,empty,...panes);eventBody.replaceChildren(root);
     const addText=(parent,tag,txt,cls)=>{const el=budgetNode(tag,String(txt));if(cls)el.className=cls;parent.append(el);return el};
     const safeDate=value=>{if(!value)return null;const d=new Date(String(value).slice(0,10)+'T12:00:00');return Number.isNaN(d.getTime())?null:d};
@@ -5720,16 +5737,20 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         if(error){alert('No se pudo actualizar: '+error.message);save.disabled=false}else loadAdminBudgets();
       });row.append(label,save);d.append(row);panes[0].append(item);
     });
-    if(budgetResult.error){panes[1].append(budgetNode('p','No se pudieron cargar los presupuestos: '+budgetResult.error.message));panes[2].append(budgetNode('p','No se pudieron cargar los presupuestos: '+budgetResult.error.message))}
-    if(externalResult.error){panes[1].append(budgetNode('p','No se pudieron cargar los presupuestos externos: '+externalResult.error.message));panes[2].append(budgetNode('p','No se pudieron cargar los presupuestos externos: '+externalResult.error.message))}
+    if(budgetResult.error){panes[1].append(budgetNode('p','No se pudieron cargar los presupuestos: '+budgetResult.error.message));panes[3].append(budgetNode('p','No se pudieron cargar los presupuestos: '+budgetResult.error.message))}
+    if(budgetResult.error)panes[2].append(budgetNode('p','No se pudieron cargar todos los presupuestos.'));
+    if(externalResult.error){panes[1].append(budgetNode('p','No se pudieron cargar los presupuestos externos: '+externalResult.error.message));panes[3].append(budgetNode('p','No se pudieron cargar los presupuestos externos: '+externalResult.error.message))}
+    if(externalResult.error)panes[2].append(budgetNode('p','No se pudieron cargar todos los presupuestos.'));
     {
       if(!waiting.length)addText(panes[1],'p','No hay presupuestos esperando respuesta.');
-      if(!final.length)addText(panes[2],'p','Todavía no hay presupuestos finalizados.');
+      if(!accepted.length)addText(panes[2],'p','No hay presupuestos aceptados pendientes de celebrar.');
+      if(!final.length)addText(panes[3],'p','Todavía no hay presupuestos finalizados.');
+      if(eventResult.error)addText(panes[2],'p','No se pudo verificar la fecha de los eventos. No se archivarán automáticamente hasta poder consultarlos.');
       const renderBudget=(p,parent)=>{
         const r=requestById.get(String(p.solicitud_id||''));
         const date=r?.fecha||p.fecha_inicio||p.fecha_evento||p.fecha||p.creado_en;
         const title=p.titulo||r?.tipo||'Presupuesto';
-        const state=p.estado==='ACEPTADO'?'Aceptado':p.estado==='RECHAZADO'?'Rechazado':'Esperando respuesta';
+        const state=completed(p)?'Evento celebrado':p.estado==='ACEPTADO'?'Aceptado':p.estado==='RECHAZADO'?'Rechazado':'Esperando respuesta';
         const item=card(title,(p._external?(p.nombre||'Cliente')+' · '+p.email:clientLabel(p.cliente_id,profiles))+' · '+euro(p.importe),showDate(date)+((r?.fecha||p.fecha_inicio)?' · Fecha del evento':' · Fecha del presupuesto'));
         const tag=epEl('span',state);tag.className='ep-b2-state '+(p.estado==='ACEPTADO'?'ok':p.estado==='RECHAZADO'?'no':'wait');item.querySelector('.ep-b2-head').append(tag);
         const a=actions(item);
@@ -5742,6 +5763,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         parent.append(item);
       };
       waiting.forEach(p=>renderBudget(p,panes[1]));
+      accepted.forEach(p=>renderBudget(p,panes[2]));
       // Historial agrupado por meses: fecha del evento cuando está disponible.
       const grouped=new Map();
       final.forEach(p=>{
@@ -5753,7 +5775,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         const group=epEl('section');group.className='ep-b2-month';
         const month=key==='sin-fecha'?'Sin fecha':new Date(Number(key.slice(0,4)),Number(key.slice(5))-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'});
         addText(group,'h3',month.charAt(0).toUpperCase()+month.slice(1),'ep-b2-month-title');
-        grouped.get(key).forEach(p=>renderBudget(p,group));panes[2].append(group);
+        grouped.get(key).forEach(p=>renderBudget(p,group));panes[3].append(group);
       });
     }
     if(profileResult.error)addText(root,'p','Aviso: '+profileResult.error.message);
