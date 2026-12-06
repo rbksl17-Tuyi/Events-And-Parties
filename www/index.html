@@ -3181,7 +3181,18 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 #epPrivateInner .ep-mis-premium .ep-mis-card{gap:8px!important;padding:10px!important}
 #epPrivateInner .ep-mis-premium .ep-mis-photo{min-height:90px!important;max-height:150px!important}
 @media(max-width:700px){#epPrivateInner .ep-mis-premium .ep-mis-toolbar .ep-mis-search{flex-basis:100%}#epPrivateInner .ep-mis-premium .ep-mis-menu summary{min-height:32px;line-height:32px}#epPrivateInner .ep-mis-premium .ep-mis-photo{max-height:75px!important;min-height:65px!important}}
-</style></head>
+</style>
+<style id="ep-event-tabs-alignment-final">
+#epPrivateInner .ep-mis-premium .ep-mis-resumen{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+#epPrivateInner .ep-mis-premium .ep-mis-resumen > button.ep-mis-stat{display:grid!important;grid-template-columns:20px minmax(0,1fr) auto!important;grid-template-areas:"icon label count";align-items:center!important;gap:7px!important;min-width:0!important;min-height:56px!important;height:auto!important;padding:9px!important;text-align:left!important}
+#epPrivateInner .ep-mis-premium .ep-mis-resumen > button.ep-mis-stat > .ep-mis-stat-icon{grid-area:icon;position:static!important;inset:auto!important;margin:0!important;transform:none!important;font-size:19px!important;line-height:1!important;text-align:center}
+#epPrivateInner .ep-mis-premium .ep-mis-resumen > button.ep-mis-stat > strong{grid-area:count;position:static!important;margin:0!important;font-size:21px!important;line-height:1.1!important}
+#epPrivateInner .ep-mis-premium .ep-mis-resumen > button.ep-mis-stat > span:last-child{grid-area:label;position:static!important;margin:0!important;font-size:12px!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:normal!important;min-width:0}
+#epPrivateInner .ep-mis-premium .ep-mis-resumen > button.ep-mis-stat.ep-mis-stat-active:is(:hover,:focus-visible,:not(:hover)){background:#403627!important;border-color:#c5ab80!important;box-shadow:none!important;color:#f4dfb9!important}
+#epPrivateInner .ep-mis-premium .ep-mis-resumen > button.ep-mis-stat.ep-mis-stat-active > *{color:#f4dfb9!important}
+@media(max-width:767px){#epPrivateInner .ep-mis-premium .ep-mis-resumen{grid-template-columns:repeat(2,minmax(0,1fr))!important}#epPrivateInner .ep-mis-premium .ep-mis-resumen > button.ep-mis-stat{gap:5px!important;padding:7px!important;grid-template-columns:17px minmax(0,1fr) auto!important}#epPrivateInner .ep-mis-premium .ep-mis-resumen > button.ep-mis-stat > span:last-child{font-size:11px!important}}
+</style>
+</head>
 <body>
 <div aria-label="Bienvenida a Events and Parties" aria-modal="true" class="splash" id="splash" role="dialog">
 <div class="ep-splash-art">
