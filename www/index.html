@@ -5664,47 +5664,23 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     const actions=item=>{const el=epEl('div');el.className='ep-budget-actions ep-b2-actions';item.append(el);return el};
     // Borrado comprobado: nunca anunciar éxito sin confirmación de Supabase.
     // Si hay dependencias protegidas, se detiene y se conserva toda la información.
-    const deleteBudgetPermanently=async p=>{
-      if(!confirm('¿Eliminar DEFINITIVAMENTE este presupuesto? Desaparecerá también del área del cliente si Supabase permite el borrado. Esta acción no se puede deshacer.'))return;
-      if(!confirm('Última confirmación: ¿quieres eliminar el presupuesto n.º '+p.id+'?'))return;
+    const deleteSelectedBudget=async (p,external)=>{
+      if(!confirm('¿Eliminar definitivamente este presupuesto y sus eventos, contratos y organizaciones asociados? No se puede deshacer. El perfil del cliente se conservará.'))return;
       try{
-        const linked=await client.from('ep_puentes_presupuestos_externos').select('externo_id').eq('presupuesto_id',p.id).limit(1);
-        if(!linked.error && linked.data?.length){
-          alert('Este presupuesto es la copia técnica de uno externo. No se puede borrar por separado: sostiene la creación del evento. Se muestra únicamente el original para evitar duplicados.');return;
-        }
-        const {data,error}=await client.rpc('ep_eliminar_presupuesto_definitivo',{
-          p_presupuesto_id:p.id,
-          p_confirmar:true
+        const {data,error}=await client.rpc('ep_borrar_presupuesto_completo',{
+          p_id: String(p.id), p_externo:external, p_confirmar:true
         });
         if(error)throw error;
-        if(!(data===true || (data && data.eliminado===true && String(data.presupuesto_id)===String(p.id))))throw new Error('Supabase no confirmó la eliminación definitiva del presupuesto.');
-        // El PDF se retira después de confirmar la eliminación del registro.
-        if(p.pdf_path){
-          const {error:fileError}=await client.storage.from('ep-presupuestos').remove([p.pdf_path]);
-          if(fileError)alert('El presupuesto se ha eliminado, pero el archivo PDF requiere limpieza en Storage: '+fileError.message);
+        if(data?.eliminado!==true)throw new Error('Supabase no confirmó el borrado.');
+        if(data.pdf_paths?.length){
+          const {error:fileError}=await client.storage.from('ep-presupuestos').remove(data.pdf_paths);
+          if(fileError)alert('Registro eliminado. Queda pendiente limpiar el PDF: '+fileError.message);
         }
         await loadAdminBudgets();
-      }catch(e){alert('No se ha confirmado la eliminación definitiva del presupuesto. Revisa el mensaje de Supabase. Detalle: '+e.message)}
+      }catch(e){alert('No se pudo completar la operación: '+e.message)}
     };
-    // Borrado de presupuestos externos: no tocar contratos, eventos ni copias internas asociadas.
-    const deleteExternalBudget=async p=>{
-      if(!confirm('¿Eliminar DEFINITIVAMENTE este presupuesto externo? No se podrá recuperar.'))return;
-      try{
-        const [contracts,bridge]=await Promise.all([
-          client.from('ep_contratos_externos').select('id').eq('presupuesto_externo_id',p.id).limit(1),
-          client.from('ep_puentes_presupuestos_externos').select('presupuesto_id').eq('externo_id',p.id).limit(1)
-        ]);
-        if(contracts.error||bridge.error)throw new Error('No se pudieron comprobar las relaciones del presupuesto. No se ha borrado nada.');
-        if((contracts.data||[]).length||(bridge.data||[]).length){
-          alert('No se puede eliminar definitivamente: este presupuesto tiene un contrato o un evento asociado. Borrarlo rompería la reserva o la organización. Los registros se han conservado.');return;
-        }
-        if(!confirm('Confirmación final: eliminar el presupuesto externo '+(p.titulo||p.id)+'?'))return;
-        const {data,error}=await client.from('ep_presupuestos_externos').delete().eq('id',p.id).select('id');
-        if(error)throw error;
-        if(!data?.some(x=>String(x.id)===String(p.id)))throw new Error('Supabase no confirmó el borrado. Puede faltar permiso DELETE.');
-        await loadAdminBudgets();
-      }catch(e){alert('No se ha eliminado: '+e.message)}
-    };
+    const deleteBudgetPermanently=p=>deleteSelectedBudget(p,false);
+    const deleteExternalBudget=p=>deleteSelectedBudget(p,true);
     const deleteRequestPermanently=async r=>{
       if(!confirm('¿Eliminar DEFINITIVAMENTE esta solicitud por preparar? Dejará de aparecer también en la cuenta del cliente.'))return;
       if(!confirm('Última confirmación: ¿eliminar la solicitud n.º '+r.id+'?'))return;
