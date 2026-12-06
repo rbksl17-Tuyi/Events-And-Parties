@@ -3382,7 +3382,7 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 </section>
 <section class="contact" id="contacto"><div class="wrap">
 <div class="eyebrow">Hablemos de tu fecha</div><h2 class="section-title">Cuéntanos qué estás preparando</h2>
-<p class="lead">Cuéntanos los detalles y se abrirá WhatsApp con tu solicitud de presupuesto preparada.</p>
+<p class="lead">Cuéntanos los detalles y elige enviar tu solicitud de presupuesto por WhatsApp o correo electrónico.</p>
 <form class="form" id="quoteForm">
 <div class="ep-field"><label for="ep-nombre">Tu nombre</label><input id="ep-nombre" name="nombre" placeholder="Escribe tu nombre" required=""/></div>
 <div class="ep-field ep-date-wrap"><label for="fechaEvento">Fecha del evento (si la sabes)</label><input aria-label="Fecha del evento" id="fechaEvento" name="fecha" style="color-scheme:dark;cursor:pointer" type="date"/></div>
@@ -3398,12 +3398,14 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 <span>He leído la <a href="privacidad.html" style="color:#d7ad55;text-decoration:underline" target="_blank">Política de privacidad</a> y acepto el tratamiento de mis datos para gestionar mi solicitud.</span>
 </label>
 <button class="btn primary full" type="submit">Solicitar presupuesto por WhatsApp</button>
+<button class="btn full" type="submit" id="epQuoteEmail" style="border:1px solid #a68b60;color:#f1dfc2;background:#101010;min-height:44px">Solicitar presupuesto por correo electrónico</button>
+<p class="small full">Para enviar por correo, necesitas una aplicación de correo configurada. Revisa la solicitud y pulsa Enviar.</p>
 <p style="font-size:13px;color:#cccccc;line-height:1.6;margin-top:15px;">
 <strong style="color:#d7ad55;">Protección de datos:</strong>
 Responsable: Diego Pérez Robeta (Events and Parties).
 Finalidad: atender tu solicitud de presupuesto.
 Base jurídica: medidas precontractuales.
-Al pulsar el botón se abrirá WhatsApp con los datos
+Según la opción elegida, se abrirá WhatsApp o tu aplicación de correo con los datos
 introducidos, que podrás revisar antes de enviarlos.
 Puedes ejercer tus derechos escribiendo a
 perezrobeta@gmail.com.
@@ -3496,7 +3498,11 @@ const WHATSAPP_NUMBER='34652799029';
 document.getElementById('quoteForm').addEventListener('submit',function(e){
  e.preventDefault();const d=new FormData(this);
  const msg = `Hola, me gustaría consultar disponibilidad y presupuesto.\nNombre: ${d.get('nombre')}\nFecha: ${d.get('fecha')}\nTipo: ${d.get('tipo')}\nLugar: ${d.get('lugar')}\nLocalidad: ${d.get('localidad')}\nServicios: ${[...d.getAll('servicios'), ...(d.get('eq_montaje') ? [d.get('eq_montaje')] : [])].join('\n- ') || 'Por concretar'}\nInvitados: ${d.get('invitados') || 'Por concretar'}\nHorario: ${d.get('horario') || 'Por concretar'}\nDetalles: ${d.get('detalles')}`;
- window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+ if (e.submitter && e.submitter.id === "epQuoteEmail") {
+   window.location.href = "mailto:perezrobeta@gmail.com?subject=" + encodeURIComponent("Nueva solicitud de presupuesto – Events and Parties") + "&body=" + encodeURIComponent(msg.replace(/\n/g, "\r\n"));
+ } else {
+   window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+ }
 });
 </script>
 <script>
