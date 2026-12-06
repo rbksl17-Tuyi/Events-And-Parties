@@ -5026,7 +5026,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         b.addEventListener('click',()=>{const parts=ev.fecha_evento.split('-');calYear=Number(parts[0]);calMonth=Number(parts[1])-1;calSelected=ev.fecha_evento;renderCalendar()});
         upcoming.append(b);
       });
-      left.append(upcoming);
+      if(nextEvents.length)left.append(upcoming);
       const right=epEl('aside',undefined,'ep-admin-cal-aside');
       const month=dateKey(calYear,calMonth,1).slice(0,7);
       const accepted=calEvents.filter(ev=>ev.fecha_evento?.startsWith(month));
@@ -5088,7 +5088,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         });
         if(!matching.length&&!requests.length)detail.append(epEl('p','No hay eventos ni solicitudes para esta fecha.'));
       }
-      eventBody.appendChild(detail);
+      if(isAdmin){const aside=eventBody.querySelector('.ep-admin-cal-aside');if(aside)aside.prepend(detail);else eventBody.appendChild(detail)}else eventBody.appendChild(detail);
     }
     if(!isAdmin){const actions=document.createElement('div');actions.className='ep-calendar-actions';const add=adminBtn('＋ Añadir evento con presupuesto aceptado',epClientCreateEvent,true);const change=adminBtn('✎ Solicitar cambio de fecha',async()=>{
       const chosen=calEvents.filter(ev=>ev.fecha_evento===calSelected);
@@ -6553,5 +6553,22 @@ const gal=q('#galeria .gallery');if(gal){const hint=document.createElement('p');
 const dl=q('.ep-dosier-download');if(dl){const a=document.createElement('a');a.className='ep-mobile-view ep-mobile-only';a.href=dl.href;a.target='_blank';a.rel='noopener';a.textContent='Ver dosier online ↗';dl.after(a)}
 if(gal){const dialog=document.createElement('dialog');dialog.className='ep-gallery-viewer';dialog.setAttribute('aria-label','Visor de galería');dialog.innerHTML='<button type="button" class="ep-gallery-close" aria-label="Cerrar visor">✕</button><div class="ep-gallery-content"></div>';document.body.append(dialog);const content=q('.ep-gallery-content',dialog),close=q('button',dialog);let trigger=null,oldOverflow='',position=0,slide=0;function open(media,button){if(!mq.matches||dialog.open)return;trigger=button;position=window.scrollY;slide=gal.scrollLeft;oldOverflow=document.body.style.overflow;const clone=media.cloneNode(true);clone.removeAttribute('loading');if(clone.tagName==='VIDEO'){media.pause();clone.controls=true;clone.playsInline=true;clone.preload='metadata';clone.addEventListener('loadedmetadata',()=>{try{clone.currentTime=media.currentTime}catch(e){}},{once:true})}content.replaceChildren(clone);dialog.showModal();document.body.style.overflow='hidden';close.focus({preventScroll:true})}close.onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener('close',()=>{q('video',content)?.pause();content.replaceChildren();document.body.style.overflow=oldOverflow;trigger?.focus({preventScroll:true});gal.scrollLeft=slide;window.scrollTo({top:position,behavior:'instant'})});qa('article',gal).forEach(card=>{const media=q('img,video',card);if(!media)return;function mode(){if(mq.matches){media.setAttribute('tabindex','0');media.setAttribute('role','button');media.setAttribute('aria-label',media.tagName==='VIDEO'?'Abrir vídeo':'Abrir fotografía');media.style.cursor='pointer'}else{media.removeAttribute('tabindex');media.removeAttribute('role');media.removeAttribute('aria-label');media.style.removeProperty('cursor')}if(media.tagName==='VIDEO')media.controls=!mq.matches}mq.addEventListener('change',mode);mode();media.addEventListener('click',e=>{if(mq.matches){e.stopPropagation();open(media,media)}});media.addEventListener('keydown',e=>{if(mq.matches&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();open(media,media)}})});mq.addEventListener('change',()=>{if(!mq.matches&&dialog.open)dialog.close()})}
 }if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();</script>
-</body>
+<style id="ep-calendar-final-compact">#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day{background:#202020!important;background-image:none!important;color:#eee!important;border:1px solid #ffffff24!important;box-shadow:none!important;min-height:42px!important;}
+#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day.has-request{background:#59431e!important;background-image:none!important;color:#f4d49b!important;border:1px solid #ffffff24!important;box-shadow:none!important;min-height:42px!important;}
+#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day.has-event{background:#214a36!important;background-image:none!important;color:#bce9cd!important;border:1px solid #ffffff24!important;box-shadow:none!important;min-height:42px!important;}
+#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day.has-past{background:#393939!important;background-image:none!important;color:#ddd!important;border:1px solid #ffffff24!important;box-shadow:none!important;min-height:42px!important;}
+#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day.has-conflict{background:#274669!important;background-image:none!important;color:#d6e8ff!important;border:1px solid #ffffff24!important;box-shadow:none!important;min-height:42px!important;}
+#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day.has-block{background:#532b30!important;background-image:none!important;color:#ffd2d2!important;border:1px solid #ffffff24!important;box-shadow:none!important;min-height:42px!important;}
+#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day.selected{outline:2px solid #d5bb8b!important;outline-offset:-3px!important;}
+#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day.selected:not(.has-event):not(.has-request):not(.has-block){background:#bda477!important;color:#111!important;}
+#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day span{color:inherit!important;}
+#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-view-controls input[type=month]{width:190px!important;min-width:170px!important;max-width:100%!important;color-scheme:dark;}
+#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-view-controls{display:flex!important;flex-wrap:wrap!important;gap:6px!important;}
+#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-view-controls button[aria-pressed=true]{background:#bda477!important;color:#111!important;box-shadow:none!important;}
+#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-admin-cal-aside .ep-cal-detail{margin:0 0 12px!important;padding:10px!important;}
+#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-admin-cal-layout{align-items:start!important;}
+#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-cal-help{font-size:12px!important;}
+#epPrivateInner[data-ep-section="Calendario"]:has(.ep-calendar-admin-modern){scroll-padding-top:80px!important;}
+@media(max-width:700px){#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-admin-cal-layout{display:flex!important;flex-direction:column!important;gap:8px!important;} #epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-admin-cal-main,#epPrivateInner[data-ep-section="Calendario"] .ep-calendar-admin-modern .ep-admin-cal-aside{width:100%!important;min-width:0!important;box-sizing:border-box!important;}}
+</style></body>
 </html>
