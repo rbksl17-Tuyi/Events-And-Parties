@@ -3165,6 +3165,7 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 #epPrivateInner[data-ep-section="Gestionar presupuestos"] .ep-b2-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 @media(max-width:700px){#epPrivateInner[data-ep-section="Gestionar presupuestos"] .ep-b2-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
+<style id="ep-budget-productivity">.ep-b2-tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ep-b2-tools button{min-height:40px;padding:8px 12px}.ep-b2-notices{font-size:.85rem;color:#d6bd94;padding:8px 10px;background:#1a1713;border-radius:6px;margin:8px 0}.ep-b2 .ep-b2-actions button{min-height:40px!important}@media(max-width:700px){.ep-b2-tools button{flex:1 1 130px}.ep-b2 .ep-b2-actions button{min-height:44px!important}}</style>
 </head>
 <body>
 <div aria-label="Bienvenida a Events and Parties" aria-modal="true" class="splash" id="splash" role="dialog">
@@ -5642,6 +5643,18 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     const accepted=combinedBudgets.filter(p=>p.estado==='ACEPTADO'&&!completed(p));
     const final=combinedBudgets.filter(p=>p.estado==='RECHAZADO'||completed(p));
     const root=epEl('div');root.className='ep-b2';
+    const overdue=p=>p.estado==='PENDIENTE'&&Number.isFinite(Date.parse(p.creado_en))&&Date.now()-Date.parse(p.creado_en)>=7*86400000;
+    const profileFor=p=>profiles.find(x=>String(x.id)===String(p.cliente_id));
+    const contactFor=p=>p._external?p.email:profileFor(p)?.email;
+    const tools=epEl('div');tools.className='ep-b2-tools';
+    const exportRows=()=>{
+      const clean=v=>{let t=String(v??'');if(/^[\s]*[=+@-]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+      const rows=[['Apartado','Cliente','Correo','Título','Fecha','Localidad','Importe','Estado'],...pending.map(r=>['Por preparar',r.nombre,profileFor(r)?.email,r.tipo,r.fecha,r.lugar,'',r.estado]),...combinedBudgets.map(p=>[p.estado==='PENDIENTE'?'Esperando respuesta':p.estado==='ACEPTADO'&&!completed(p)?'Aceptados':'Finalizados',p.nombre||profileFor(p)?.nombre,contactFor(p),p.titulo,eventDate(p),p.localidad||p.lugar||requestById.get(String(p.solicitud_id))?.lugar,p.importe,p.estado])];
+      const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(clean).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='presupuestos.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    };
+    tools.append(budgetButton('Actualizar panel',loadAdminBudgets),budgetButton('Exportar listado CSV (Excel)',exportRows));
+    const notices=budgetNode('p',pending.length+' solicitudes por preparar · '+waiting.filter(overdue).length+' sin respuesta desde hace 7 días · '+accepted.length+' aceptados activos');notices.className='ep-b2-notices';
+
     const top=epEl('div');top.className='ep-b2-top';
     top.append(budgetButton('Subir presupuesto · Cliente registrado',()=>createBudget('',null,true)),budgetButton('✉ Crear presupuesto · Nuevo cliente',()=>createExternalBudget()));root.append(top);
     const nav=epEl('div');nav.className='ep-client-tabs ep-b2-tabs';
@@ -5668,7 +5681,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       });button.classList.toggle('active',i===0);nav.append(button);
     });
     panes.slice(1).forEach(p=>p.hidden=true);search.addEventListener('input',filter);
-    root.append(nav,search,empty,...panes);eventBody.replaceChildren(root);
+    root.append(notices,nav,tools,search,empty,...panes);eventBody.replaceChildren(root);
     const addText=(parent,tag,txt,cls)=>{const el=budgetNode(tag,String(txt));if(cls)el.className=cls;parent.append(el);return el};
     const safeDate=value=>{if(!value)return null;const d=new Date(String(value).slice(0,10)+'T12:00:00');return Number.isNaN(d.getTime())?null:d};
     const showDate=value=>{const d=safeDate(value);return d?d.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}):'Sin fecha indicada'};
@@ -5755,9 +5768,20 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         const tag=epEl('span',state);tag.className='ep-b2-state '+(p.estado==='ACEPTADO'?'ok':p.estado==='RECHAZADO'?'no':'wait');item.querySelector('.ep-b2-head').append(tag);
         const a=actions(item);
         if(p.pdf_path)a.append(budgetButton('Ver / descargar PDF',openPdf(p)));
-        const d=details(item,[['Descripción',p.descripcion],['Estado',state],['Origen',p._external?'Presupuesto enviado por correo':null],['Correo',p._external?p.email:null],['Teléfono',p._external?p.telefono:null],['Evento',r?.tipo||p.tipo],['Referencia',p.referencia],['Lugar',r?.lugar||p.localidad||p.lugar],['Fecha del evento',(r?.fecha||p.fecha_inicio||p.fecha_evento)?showDate(r?.fecha||p.fecha_inicio||p.fecha_evento):null]]);
+        const email=contactFor(p);
+        if(email)a.append(budgetButton(overdue(p)?'Recordar por correo':'Correo al cliente',()=>{location.href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent('Presupuesto · '+title)+'&body='+encodeURIComponent(overdue(p)?'Hola, ¿has podido revisar nuestro presupuesto? Quedamos a tu disposición.':'Hola, nos ponemos en contacto contigo en relación con tu presupuesto.')}));
+        const phone=String(p.telefono||r?.telefono||'').replace(/[^0-9]/g,'');
+        if(phone.length===9||phone.length>=11)a.append(budgetButton('WhatsApp',()=>window.open('https://wa.me/'+(phone.length===9?'34'+phone:phone)+'?text='+encodeURIComponent('Hola, te contactamos sobre tu presupuesto de Events and Parties.'),'_blank','noopener,noreferrer')));
+        if(!p._external){
+          a.append(budgetButton('Duplicar',()=>createBudget(p.cliente_id,null,true,p)));
+          if(p.estado==='PENDIENTE')a.append(budgetButton('Editar / sustituir PDF',()=>createBudget(p.cliente_id,null,true,p,true)));
+        }
+        if(overdue(p))addText(item,'p','Recordatorio: pendiente desde hace al menos 7 días.','ep-b2-notices');
+        const d=details(item,[['Enviado',p.creado_en],['Respondido',p.respondido_en],['Descripción',p.descripcion],['Estado',state],['Origen',p._external?'Presupuesto enviado por correo':null],['Correo',p._external?p.email:null],['Teléfono',p._external?p.telefono:null],['Evento',r?.tipo||p.tipo],['Referencia',p.referencia],['Lugar',r?.lugar||p.localidad||p.lugar],['Fecha del evento',(r?.fecha||p.fecha_inicio||p.fecha_evento)?showDate(r?.fecha||p.fecha_inicio||p.fecha_evento):null]]);
         if(p.estado==='ACEPTADO'){
-          (p._external?epExternalContractPanel(p,true):epContractPanel(p,true)).then(panel=>item.append(panel)).catch(epContractError);
+          const linkedIds=p._external?(bridgeRows||[]).filter(x=>String(x.externo_id)===String(p.id)).map(x=>String(x.presupuesto_id)):[String(p.id)];
+          addText(item,'p',eventResult.error?'Evento: no se pudo consultar':eventRows.some(e=>linkedIds.includes(String(e.presupuesto_id)))?'✓ Evento creado':'Evento pendiente de crear','ep-b2-notices');
+          (p._external?epExternalContractPanel(p,true):epContractPanel(p,true)).then(panel=>{item.append(panel);a.insertBefore(budgetButton('Gestionar contrato',()=>panel.scrollIntoView({behavior:'smooth',block:'center'})),a.querySelector('.ep-b2-delete'))}).catch(epContractError);
         }
         const del=budgetButton('Eliminar definitivamente',()=>p._external?deleteExternalBudget(p):deleteBudgetPermanently(p));del.classList.add('ep-b2-delete');a.append(del);
         parent.append(item);
@@ -5861,7 +5885,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     wrap.append(heading,description,form);
     eventBody.replaceChildren(wrap,budgetButton('← Volver a gestionar presupuestos',loadAdminBudgets));
   };
-  const createBudget=async(presetUid='',presetSolicitudId=null,requirePdf=false)=>{
+  const createBudget=async(presetUid='',presetSolicitudId=null,requirePdf=false,preset=null,editing=false)=>{
     if(!isAdmin)return;
     eventBody.replaceChildren(budgetNode('h3','Nuevo presupuesto'),budgetNode('p','Cargando clientes registrados…'));
     let profiles;
@@ -5909,14 +5933,15 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     field('Localidad del evento','localidad').required=requirePdf;
     const pdf=field(requirePdf?'Adjuntar presupuesto PDF (obligatorio)':'Adjuntar presupuesto PDF (opcional)','pdf','file');pdf.accept='application/pdf';pdf.required=requirePdf;
     form.append(budgetNode('p','PDF máximo 10 MB. Solo el cliente asignado y la administración podrán acceder al archivo.'));
-    const save=budgetNode('button',requirePdf?'Enviar presupuesto al cliente':'Guardar presupuesto');save.type='submit';form.append(save);
+    if(preset){for(const k of ['titulo','descripcion','fecha_evento','localidad'])form.elements[k].value=preset[k]||'';if(editing){clientSelect.disabled=true;pdf.required=false;form.append(budgetNode('p','Deja el PDF vacío para conservar el actual.'));}}
+    const save=budgetNode('button',editing?'Guardar cambios':requirePdf?'Enviar presupuesto al cliente':'Guardar presupuesto');save.type='submit';form.append(save);
     form.addEventListener('submit',async e=>{
       e.preventDefault();save.disabled=true;
       const fd=new FormData(form);
       if(presetSolicitudId && !fd.get('solicitud_id')){
         alert('Este presupuesto procede de una solicitud. Debes mantenerla vinculada para que deje de aparecer como pendiente.');save.disabled=false;return;
       }
-      const payload={cliente_id:String(fd.get('cliente_id')).trim(),titulo:String(fd.get('titulo')).trim(),
+      const payload={cliente_id:String(editing?preset.cliente_id:fd.get('cliente_id')).trim(),titulo:String(fd.get('titulo')).trim(),
         descripcion:String(fd.get('descripcion')||'').trim(),importe:requirePdf?null:Number(fd.get('importe')),estado:'PENDIENTE',solicitud_id:fd.get('solicitud_id')?Number(fd.get('solicitud_id')):null};
       if(requirePdf)delete payload.solicitud_id;
       payload.referencia=String(fd.get('referencia')||'').trim()||null;payload.fecha_evento=fd.get('fecha_evento')||null;payload.localidad=String(fd.get('localidad')||'').trim()||null;
@@ -5924,14 +5949,14 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       try{
         if(!profiles.some(p=>p.id===payload.cliente_id))throw new Error('Selecciona un cliente válido');
         const file=fd.get('pdf');
-        if(requirePdf&&(!(file instanceof File)||!file.size))throw new Error('Adjunta el presupuesto PDF');
+        if(requirePdf&&!editing&&(!(file instanceof File)||!file.size))throw new Error('Adjunta el presupuesto PDF');
         if(file instanceof File&&file.size){
           if(file.type!=='application/pdf'||file.size>10*1024*1024)throw new Error('Selecciona un PDF de máximo 10 MB');
           uploadedPath=payload.cliente_id+'/'+crypto.randomUUID()+'.pdf';
           const {error:uploadError}=await client.storage.from('ep-presupuestos').upload(uploadedPath,file,{contentType:'application/pdf',upsert:false});
           if(uploadError)throw uploadError;payload.pdf_path=uploadedPath;
         }
-        const {error}=await client.from('ep_presupuestos').insert(payload);if(error)throw error;
+        if(editing){delete payload.cliente_id;delete payload.estado;delete payload.importe;delete payload.referencia;const {data,error}=await client.from('ep_presupuestos').update(payload).eq('id',preset.id).eq('estado','PENDIENTE').select('id');if(error)throw error;if(!data?.length)throw new Error('El presupuesto ya no está pendiente o no tienes permiso.');}else{const {error}=await client.from('ep_presupuestos').insert(payload);if(error)throw error;}
         uploadedPath=null;alert('Presupuesto disponible en el área privada del cliente.');loadAdminBudgets();
       }catch(error){
         if(uploadedPath)await client.storage.from('ep-presupuestos').remove([uploadedPath]);
