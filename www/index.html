@@ -3167,7 +3167,7 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 </style>
 <style id="ep-budget-productivity">.ep-b2-tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ep-b2-tools button{min-height:40px;padding:8px 12px}.ep-b2-notices{font-size:.85rem;color:#d6bd94;padding:8px 10px;background:#1a1713;border-radius:6px;margin:8px 0}.ep-b2 .ep-b2-actions button{min-height:40px!important}@media(max-width:700px){.ep-b2-tools button{flex:1 1 130px}.ep-b2 .ep-b2-actions button{min-height:44px!important}}</style>
 <style>.ep-budget-date-place{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.ep-budget-date-place>*{min-width:0}@media(min-width:768px){.ep-budget-date-place{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
-</head>
+<style>#epPrivateInner .ep-mis-premium .ep-mis-resumen{grid-template-columns:repeat(4,minmax(0,1fr))!important} @media(max-width:850px){#epPrivateInner .ep-mis-premium .ep-mis-resumen{grid-template-columns:repeat(2,minmax(0,1fr))!important}} #epPrivateInner .ep-mis-premium .ep-mis-actions{flex-wrap:wrap}</style></head>
 <body>
 <div aria-label="Bienvenida a Events and Parties" aria-modal="true" class="splash" id="splash" role="dialog">
 <div class="ep-splash-art">
@@ -4430,7 +4430,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
   };
   // Mis eventos: vista simplificada para el administrador, con papelera reversible.
   const epAdminAcceptedEvents=async()=>{
-    eventBody.replaceChildren(epEl('h3','Mis eventos'),epInfo('Consulta los próximos eventos, revisa lo que falta y abre cada organización desde un solo lugar.'));
+    eventBody.replaceChildren(epInfo('Consulta los próximos eventos, revisa lo que falta y abre cada organización desde un solo lugar.'));
     if(!isAdmin)return;
     const area=epEl('div');eventBody.append(area);
     try{
@@ -4440,6 +4440,9 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         epCall(client.from('ep_solicitudes_presupuesto').select('id,fecha,nombre,tipo,lugar,horario')),
         epCall(client.from('ep_eventos').select('id,presupuesto_id,nombre,datos'))
       ]);
+      const optional=async q=>{try{const {data,error}=await q;return error?null:data}catch{return null}};
+      const [profiles,contracts]=await Promise.all([optional(client.from('ep_clientes_perfiles').select('*')),optional(client.from('ep_contratos').select('*'))]);
+      const profileMap=new Map((profiles||[]).map(p=>[String(p.id),p]));
       const orgMap=new Map(),requestMap=new Map(),eventMap=new Map();
       for(const o of orgs){const k=String(o.presupuesto_id);if(o.presupuesto_id!=null&&!orgMap.has(k))orgMap.set(k,o)}
       for(const r of requests)requestMap.set(String(r.id),r);
@@ -4449,33 +4452,41 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       const safeDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.slice(0,10))?v.slice(0,10):null;
       const rows=budgets.map(b=>{
         const o=orgMap.get(String(b.id)),r=b.solicitud_id!=null?requestMap.get(String(b.solicitud_id)):null,e=eventMap.get(String(b.id));
-        const date=safeDate(r?.fecha)||safeDate(e?.datos?.fecha_evento)||safeDate(o?.contenido?.datos?.fecha_evento)||null;
-        const status=b.eliminado_en?'papelera':date&&date<todayISO?'archivados':!o?'pendientes':o.estado==='ENVIADA'?'finalizados':'activos';
+        const date=safeDate(b.fecha_evento)||safeDate(b.fecha_inicio)||safeDate(r?.fecha)||safeDate(e?.datos?.fecha_evento)||safeDate(o?.contenido?.datos?.fecha_evento)||null;
+        const end=safeDate(b.fecha_fin)||safeDate(e?.datos?.fecha_fin)||date;
+        const status=b.eliminado_en?'papelera':b.archivado_en?'archivados':end&&end<todayISO?'celebrados':!o?'pendientes':o.estado==='ENVIADA'?'finalizados':'activos';
         return {b,o,r,e,date,status};
       });
       const labels=[
         ['pendientes','Pendientes de organizar'],
-        ['activos','Activos en organización'],
-        ['finalizados','Organizados y finalizados'],
+        ['activos','En organización'],
+        ['finalizados','Listos para celebrar'],
+        ['celebrados','Finalizados'],
         ['archivados','Archivados'],
         ['papelera','Papelera de seguridad']
       ];
       area.classList.add('ep-mis-premium');
       const dashboard=epEl('div',undefined,'ep-mis-resumen');
+      const secondary=epEl('div',undefined,'ep-mis-actions');
       for(const [key,label] of labels){
         const tile=epEl('button',undefined,'ep-mis-stat');tile.type='button';tile.dataset.status=key;
-        const icons={pendientes:'▦',activos:'⚙',finalizados:'✓',archivados:'▣',papelera:'♧'};
+        const icons={pendientes:'▦',activos:'⚙',finalizados:'✓',celebrados:'▣',archivados:'▣',papelera:'♧'};
         tile.append(epEl('span',icons[key],'ep-mis-stat-icon'),epEl('strong',String(rows.filter(x=>x.status===key).length)),epEl('span',label));
-        tile.addEventListener('click',()=>{const btn=tabs.querySelectorAll('button')[labels.findIndex(x=>x[0]===key)];if(btn)btn.click()});
-        dashboard.append(tile);
+        tile.addEventListener('click',()=>show(key));
+        if(['archivados','papelera'].includes(key)){secondary.append(epBtn(label+' ('+rows.filter(x=>x.status===key).length+')',()=>show(key)))}else dashboard.append(tile);
       }
       area.append(dashboard);
-      const tabs=epClientTabs(labels.map(([key,label])=>[label,()=>show(key)]));
-      area.append(tabs);
+      area.append(secondary);
       const search=document.createElement('input');
       search.type='search';search.placeholder='Buscar cliente, celebración, fecha o presupuesto…';
       search.setAttribute('aria-label','Buscar eventos');
       search.className='ep-mis-search';area.append(search);
+      const tools=epEl('div',undefined,'ep-mis-actions');area.append(tools);
+      tools.append(epBtn('Actualizar',()=>epAdminAcceptedEvents()),epBtn('Exportar CSV',()=>{
+        const cell=v=>'"'+String(v??'').replace(/^[=+@\-]/,"'$&").replace(/"/g,'""')+'"';
+        const lines=[['Evento','Cliente','Fecha','Localidad','Estado'],...rows.filter(x=>x.status===current).map(x=>[x.o?.titulo||x.b.titulo,profileMap.get(String(x.b.cliente_id))?.nombre||x.r?.nombre,x.date,x.b.localidad||x.r?.lugar,labels.find(l=>l[0]===x.status)?.[1]])];
+        const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(l=>l.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='eventos.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      }));
       const content=epEl('div');area.append(content);
       let current='pendientes';
       search.addEventListener('input',()=>show(current));
@@ -4498,7 +4509,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         current=key;content.replaceChildren();dashboard.querySelectorAll('.ep-mis-stat').forEach(tile=>tile.classList.toggle('ep-mis-stat-active',tile.dataset.status===key));
         const term=search.value.trim().toLocaleLowerCase('es');
         const items=rows.filter(x=>x.status===key&&(!term||[
-          x.b.titulo,x.b.descripcion,x.b.id,x.r?.nombre,x.r?.tipo,x.r?.lugar,x.date,formatDate(x.date),x.o?.titulo,x.e?.nombre
+          profileMap.get(String(x.b.cliente_id))?.nombre,x.b.localidad,x.b.titulo,x.b.descripcion,x.b.id,x.r?.nombre,x.r?.tipo,x.r?.lugar,x.date,formatDate(x.date),x.o?.titulo,x.e?.nombre
         ].some(v=>String(v??'').toLocaleLowerCase('es').includes(term)))).sort(sortByDate);
         content.append(epInfo(items.length+' evento(s) · '+labels.find(x=>x[0]===key)[1]+' · Ordenados por fecha'));
         if(!items.length){content.append(epInfo('No hay eventos en esta pestaña'+(term?' que coincidan con la búsqueda.':'.')));return}
@@ -4514,8 +4525,18 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
           while(c.childNodes.length>1)detailsBody.append(c.childNodes[1]);
           c.append(detailsBody);
           c.append(epInfo('Presupuesto #'+b.id+' · '+formatDate(date)));
-          if(r?.lugar)c.append(epInfo('Lugar: '+r.lugar));
-          const pill=status==='papelera'?'▣ En la papelera':status==='archivados'?'▣ Archivado · fecha celebrada':status==='finalizados'?'✓ Organización finalizada':status==='activos'?'◷ En organización':'● Sin empezar';
+          const profile=profileMap.get(String(b.cliente_id));
+          if(profile?.nombre)c.append(epInfo('Cliente: '+profile.nombre));
+          if(b.localidad||r?.lugar)c.append(epInfo('Lugar: '+(b.localidad||r.lugar)));
+          const days=date?Math.round((Date.parse(date)-Date.parse(todayISO))/86400000):null;
+          if(days!==null&&days>=0)c.append(epEl('div',days===0?'Hoy':days+' días para el evento','ep-mis-progress'));
+          if(status!=='papelera'){
+            const related=(contracts||[]).filter(k=>String(k.presupuesto_id)===String(b.id));
+            c.append(epInfo('Presupuesto aceptado · '+(e?'Evento creado':'Evento pendiente de crear')));
+            c.append(epInfo(contracts===null?'Contrato: no se pudo consultar':related.some(k=>k.contrato_firmado_pdf)?'Contrato firmado recibido (consultar validación)':related.some(k=>k.contrato_pdf)?'Contrato pendiente de firma':'Sin contrato enviado'));
+            if(days!==null&&days>=0&&days<=14&&(!o||o.estado!=='ENVIADA'))c.append(epEl('div','Atención: evento próximo con organización pendiente','ep-mis-missing'));
+          }
+          const pill=status==='papelera'?'▣ En la papelera':status==='celebrados'?'✓ Evento finalizado por fecha':status==='archivados'?'▣ Archivado':status==='finalizados'?'✓ Organización finalizada':status==='activos'?'◷ En organización':'● Sin empezar';
           c.append(epEl('span',pill,'ep-org-pill'));
           if(status!=='papelera'){
             const p=progress(o);
@@ -4532,6 +4553,11 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
             if(!date)c.append(epInfo('Falta indicar la fecha; no se archivará automáticamente.'));
           }
           const actions=epEl('div',undefined,'ep-mis-actions');
+          if(status!=='papelera'){
+            if(b.pdf_path)actions.append(epBtn('Ver presupuesto PDF',async()=>{try{const {data,error}=await client.storage.from('ep-presupuestos').createSignedUrl(b.pdf_path,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer')}catch(err){epShowError(err)}}));
+            if(profile?.email)actions.append(epBtn('Correo',()=>{location.href='mailto:'+encodeURIComponent(profile.email)}));
+            const phone=String(profile?.telefono||'').replace(/[^0-9]/g,'');if(phone)actions.append(epBtn('WhatsApp',()=>window.open('https://wa.me/'+(phone.length===9?'34'+phone:phone),'_blank','noopener,noreferrer')));
+          }
           if(o){actions.append(epBtn('Abrir organización',()=>epAdminDetail(o.id),'primary'));if(status!=='papelera')actions.append(epBtn('✎ Modificar organización',()=>{epAdminOrgReturn='events';epAdminEditOrganization(o.id)}));}
           else if(status!=='papelera')actions.append(epInfo('La organización estará disponible cuando el cliente la inicie.'));
           if(status==='papelera'){
