@@ -3145,15 +3145,16 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 </style>
 <style id="ep-dosier-mobile-compact">
 @media(max-width:700px){
-#dosier-montajes .ep-dosier-banner{display:block;min-height:0;border:1px solid #c5ab8755;border-radius:12px;background:#080808;box-shadow:none;padding:10px 0 0}
-#dosier-montajes .ep-dosier-photo{position:relative;inset:auto;z-index:auto;display:block;width:100%;height:160px;max-height:160px;object-fit:contain;object-position:center;background:transparent;margin:0 auto}
-#dosier-montajes .ep-dosier-copy{box-sizing:border-box;width:100%;padding:10px 12px 12px;text-align:center}
-#dosier-montajes .eyebrow{font-size:9px;letter-spacing:1px;line-height:1.4;margin:0}
-#dosier-montajes h2{font-size:20px;line-height:1.2;margin:5px 0 7px}
-#dosier-montajes p{font-size:13px;line-height:1.4;margin:0 auto 10px;max-width:340px}
-#dosier-montajes .ep-dosier-download{box-sizing:border-box;width:auto;max-width:100%;min-height:44px;padding:8px 14px;font-size:13px;background:#c5ab87;color:#171008;border:1px solid #c5ab87;border-radius:7px;box-shadow:none}
+#dosier-montajes .ep-dosier-banner{display:block;position:relative;isolation:isolate;min-height:0;border:0;border-radius:0;background:#080808;box-shadow:none;padding:0;overflow:hidden}
+#dosier-montajes .ep-dosier-photo{position:absolute;inset:0 0 auto;z-index:-2;display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:top center;margin:0;}
+#dosier-montajes .ep-dosier-banner:before{display:block;z-index:-1;background:linear-gradient(180deg,transparent 0%,transparent 35%,#08080844 48%,#080808e8 66%,#080808 82%);}
+#dosier-montajes .ep-dosier-copy{box-sizing:border-box;width:100%;padding:clamp(170px,62vw,390px) 12px 12px;text-align:center}
+#dosier-montajes .eyebrow{font-size:10px;letter-spacing:1.3px;line-height:1.4;margin:0;text-shadow:0 2px 8px #000}
+#dosier-montajes h2{font-size:23px;line-height:1.15;margin:6px 0 8px;text-shadow:0 2px 8px #000}
+#dosier-montajes p{font-size:13px;line-height:1.4;margin:0 auto 12px;max-width:340px;color:#ddd}
+#dosier-montajes .ep-dosier-download{box-sizing:border-box;width:auto;max-width:100%;min-height:44px;padding:8px 16px;font-size:13px;background:#c5ab87;color:#171008;border:1px solid #c5ab87;border-radius:7px;box-shadow:none}
 #dosier-montajes .ep-dosier-download svg{width:17px;height:17px}
-#dosier-montajes .ep-mobile-view.ep-mobile-only{display:flex!important;justify-content:center;min-height:44px;margin:0;font-size:12px}
+#dosier-montajes .ep-mobile-view.ep-mobile-only{display:flex!important;justify-content:center;align-items:center;min-height:44px;margin:0;font-size:12px}
 #dosier-montajes .ep-dosier-note{font-size:10px;line-height:1.3;margin:0}
 }
 </style>
