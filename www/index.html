@@ -4441,7 +4441,9 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         epCall(client.from('ep_eventos').select('id,presupuesto_id,nombre,datos'))
       ]);
       const optional=async q=>{try{const {data,error}=await q;return error?null:data}catch{return null}};
-      const [profiles,contracts]=await Promise.all([optional(client.from('ep_clientes_perfiles').select('*')),optional(client.from('ep_contratos').select('*'))]);
+      const [profiles,contracts,bridges,externalContracts]=await Promise.all([optional(client.from('ep_clientes_perfiles').select('*')),optional(client.from('ep_contratos').select('*')),optional(client.from('ep_puentes_presupuestos_externos').select('*')),optional(client.from('ep_contratos_externos').select('*'))]);
+      const relatedContracts=b=>[...(contracts||[]).filter(k=>String(k.presupuesto_id)===String(b.id)),...(externalContracts||[]).filter(k=>(bridges||[]).some(v=>String(v.presupuesto_id)===String(b.id)&&String(v.externo_id)===String(k.presupuesto_externo_id)))];
+      const validated=b=>relatedContracts(b).some(k=>k.estado==='VALIDADO'&&k.contrato_firmado_pdf);
       const profileMap=new Map((profiles||[]).map(p=>[String(p.id),p]));
       const orgMap=new Map(),requestMap=new Map(),eventMap=new Map();
       for(const o of orgs){const k=String(o.presupuesto_id);if(o.presupuesto_id!=null&&!orgMap.has(k))orgMap.set(k,o)}
@@ -4454,7 +4456,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         const o=orgMap.get(String(b.id)),r=b.solicitud_id!=null?requestMap.get(String(b.solicitud_id)):null,e=eventMap.get(String(b.id));
         const date=safeDate(b.fecha_evento)||safeDate(b.fecha_inicio)||safeDate(r?.fecha)||safeDate(e?.datos?.fecha_evento)||safeDate(o?.contenido?.datos?.fecha_evento)||null;
         const end=safeDate(b.fecha_fin)||safeDate(e?.datos?.fecha_fin)||date;
-        const status=b.eliminado_en?'papelera':b.archivado_en?'archivados':end&&end<todayISO?'celebrados':!o?'pendientes':o.estado==='ENVIADA'?'finalizados':'activos';
+        const status=b.eliminado_en?'papelera':b.archivado_en?'archivados':end&&end<todayISO?'celebrados':!o?'pendientes':o.estado==='ENVIADA'&&e&&validated(b)?'finalizados':'activos';
         return {b,o,r,e,date,status};
       });
       const labels=[
@@ -4531,10 +4533,10 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
           const days=date?Math.round((Date.parse(date)-Date.parse(todayISO))/86400000):null;
           if(days!==null&&days>=0)c.append(epEl('div',days===0?'Hoy':days+' días para el evento','ep-mis-progress'));
           if(status!=='papelera'){
-            const related=(contracts||[]).filter(k=>String(k.presupuesto_id)===String(b.id));
+            const related=relatedContracts(b);
             c.append(epInfo('Presupuesto aceptado · '+(e?'Evento creado':'Evento pendiente de crear')));
-            c.append(epInfo(contracts===null?'Contrato: no se pudo consultar':related.some(k=>k.contrato_firmado_pdf)?'Contrato firmado recibido (consultar validación)':related.some(k=>k.contrato_pdf)?'Contrato pendiente de firma':'Sin contrato enviado'));
-            if(days!==null&&days>=0&&days<=14&&(!o||o.estado!=='ENVIADA'))c.append(epEl('div','Atención: evento próximo con organización pendiente','ep-mis-missing'));
+            c.append(epInfo(validated(b)?'Contrato firmado y validado':contracts===null?'Contrato: no se pudo consultar':related.some(k=>k.contrato_firmado_pdf)?'Contrato firmado recibido (consultar validación)':related.some(k=>k.contrato_pdf)?'Contrato pendiente de firma':'Sin contrato enviado'));
+            if(days!==null&&days>=0&&days<=14&&(!o||o.estado!=='ENVIADA'||!validated(b)))c.append(epEl('div','Atención: evento próximo con preparación o contrato pendiente','ep-mis-missing'));
           }
           const pill=status==='papelera'?'▣ En la papelera':status==='celebrados'?'✓ Evento finalizado por fecha':status==='archivados'?'▣ Archivado':status==='finalizados'?'✓ Organización finalizada':status==='activos'?'◷ En organización':'● Sin empezar';
           c.append(epEl('span',pill,'ep-org-pill'));
@@ -4554,6 +4556,8 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
           }
           const actions=epEl('div',undefined,'ep-mis-actions');
           if(status!=='papelera'){
+            actions.append(epBtn('Calendario',()=>epOpenSection('Calendario')));
+            for(const k of relatedContracts(b)){for(const [field,label] of [['contrato_pdf','Ver contrato'],['contrato_firmado_pdf','Ver contrato firmado']])if(k[field])actions.append(epBtn(label,async()=>{try{const {data,error}=await client.storage.from('ep-contratos').createSignedUrl(k[field],120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer')}catch(err){epShowError(err)}}));}
             if(b.pdf_path)actions.append(epBtn('Ver presupuesto PDF',async()=>{try{const {data,error}=await client.storage.from('ep-presupuestos').createSignedUrl(b.pdf_path,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer')}catch(err){epShowError(err)}}));
             if(profile?.email)actions.append(epBtn('Correo',()=>{location.href='mailto:'+encodeURIComponent(profile.email)}));
             const phone=String(profile?.telefono||'').replace(/[^0-9]/g,'');if(phone)actions.append(epBtn('WhatsApp',()=>window.open('https://wa.me/'+(phone.length===9?'34'+phone:phone),'_blank','noopener,noreferrer')));
@@ -4583,9 +4587,10 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
               if(!confirm('¿Eliminar DEFINITIVAMENTE este evento? No podrá restaurarse y desaparecerá de la cuenta del cliente.'))return;
               if(!confirm('Confirmación final: se borrará el presupuesto y sus datos asociados cuando la base de datos lo permita. ¿Continuar?'))return;
               try{
-                const {data,error}=await client.from('ep_presupuestos').delete().eq('id',b.id).select('id');
+                const {data,error}=await client.rpc('ep_borrar_presupuesto_completo',{p_id:String(b.id),p_externo:false,p_confirmar:true});
                 if(error)throw error;
-                if(!data?.length)throw new Error('La base de datos no confirmó el borrado. Comprueba los permisos de administrador.');
+                if(data?.eliminado!==true)throw new Error('Supabase no confirmó el borrado.');
+                if(data.pdf_paths?.length){const {error}=await client.storage.from('ep-presupuestos').remove(data.pdf_paths);if(error)alert('Registro eliminado; PDF pendiente de limpiar: '+error.message);}
                 await epAdminAcceptedEvents();
               }catch(err){epShowError(new Error('No se ha podido borrar definitivamente. Puede haber organizaciones o eventos vinculados, o faltar permisos en Supabase. '+err.message))}
             });
@@ -4595,17 +4600,13 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
             if(!confirm('¿Enviar este evento a la papelera? Dejará de aparecer al cliente y se podrá restaurar.'))return;
             try{await epCall(client.from('ep_presupuestos').update({eliminado_en:new Date().toISOString()}).eq('id',b.id).select('id').single());await epAdminAcceptedEvents()}catch(err){epShowError(err)}
           }));
-          if(status!=='papelera'){
-            const remove=epBtn('Eliminar evento',async()=>{
-              if(!confirm('¿Mover este evento a la papelera? Se ocultará también en la cuenta del cliente. Podrás restaurarlo después.'))return;
-              try{
-                const saved=await epCall(client.from('ep_presupuestos').update({eliminado_en:new Date().toISOString()}).eq('id',b.id).select('id').maybeSingle());
-                if(!saved)throw new Error('Supabase no confirmó el cambio. Revisa los permisos de administrador.');
-                await epAdminAcceptedEvents();
-              }catch(err){epShowError(err)}
-            });
-            remove.classList.add('ep-mis-danger');actions.append(remove);
+          if(status!=='papelera'&&(o||e)){
+            const remove=epBtn('Reiniciar evento y organización',async()=>{
+              if(!confirm('¿Reiniciar el evento y su organización? Se conservarán el presupuesto, los contratos y una copia de los adjuntos. El cliente podrá crear el evento de nuevo.'))return;
+              try{const result=await epCall(client.rpc('ep_reiniciar_evento',{p_presupuesto_id:String(b.id),p_confirmar:true}));if(result?.reiniciado!==true)throw new Error('Reinicio no confirmado');await epAdminAcceptedEvents()}catch(err){epShowError(err)}
+            });remove.classList.add('ep-mis-danger');actions.append(remove);
           }
+          details.append(epBtn('Documentos de reinicios anteriores',async()=>{try{const records=await epCall(client.from('ep_eventos_reinicios').select('adjuntos,creado_en').eq('presupuesto_id',b.id));const panel=epEl('div');details.append(panel);if(!records?.length)panel.append(epInfo('No hay documentos archivados.'));for(const record of records||[])for(const doc of record.adjuntos||[]){panel.append(epBtn(doc.nombre||'Documento',async()=>{try{const {data,error}=await client.storage.from('ep-documentos-evento').createSignedUrl(doc.archivo_path,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer')}catch(err){epShowError(err)}}));}}catch(err){epShowError(err)}}));
           actions.append(details);c.append(actions);
           // Agrupar el contenido en una sola columna para evitar tarjetas excesivamente altas.
           while(c.children.length>2)detailsBody.append(c.children[2]);
