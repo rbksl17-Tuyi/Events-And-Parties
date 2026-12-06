@@ -3192,7 +3192,7 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 #epPrivateInner .ep-mis-premium .ep-mis-resumen > button.ep-mis-stat.ep-mis-stat-active > *{color:#f4dfb9!important}
 @media(max-width:767px){#epPrivateInner .ep-mis-premium .ep-mis-resumen{grid-template-columns:repeat(2,minmax(0,1fr))!important}#epPrivateInner .ep-mis-premium .ep-mis-resumen > button.ep-mis-stat{gap:5px!important;padding:7px!important;grid-template-columns:17px minmax(0,1fr) auto!important}#epPrivateInner .ep-mis-premium .ep-mis-resumen > button.ep-mis-stat > span:last-child{font-size:11px!important}}
 </style>
-<style id="ep-calendar-modern">.ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day{background:#181818!important;background-image:none!important;color:#eee!important;border:1px solid #554b3b!important;box-shadow:none!important;min-height:44px!important;display:flex!important;flex-direction:column!important;gap:3px!important;padding:5px!important}.ep-calendar-admin-modern .ep-cal-grid button.has-request{background:#59431e!important;color:#ffe0a0!important}.ep-calendar-admin-modern .ep-cal-grid button.has-event{background:#214a36!important;color:#bceacb!important}.ep-calendar-admin-modern .ep-cal-grid button.has-past{background:#393939!important}.ep-calendar-admin-modern .ep-cal-grid button.has-conflict{background:#274669!important}.ep-calendar-admin-modern .ep-cal-grid button.has-block{border:2px solid #e47979!important;background:#532b30!important}.ep-calendar-admin-modern .ep-cal-grid button.selected{outline:2px solid #d5bb8b!important}.ep-calendar-admin-modern .ep-cal-dot{width:auto!important;height:auto!important;background:none!important;font-size:10px!important;color:inherit!important}.ep-calendar-admin-modern .ep-cal-view-controls button[aria-pressed=true]{background:#bda477!important;color:#111!important}.ep-calendar-admin-modern .ep-cal-view-controls input{color-scheme:dark;max-width:100%;padding:7px}.ep-calendar-admin-modern .ep-cal-legend-gold{color:#a0e3b9!important}.ep-calendar-admin-modern .ep-cal-legend-blue{color:#eac77c!important}.ep-calendar-admin-modern .ep-agenda-only{display:block!important}.ep-calendar-admin-modern .ep-admin-cal-main,.ep-calendar-admin-modern .ep-admin-cal-aside{background-image:none!important}.ep-calendar-admin-modern .ep-admin-cal-main:before,.ep-calendar-admin-modern .ep-admin-cal-aside:before{display:none!important}@media(max-width:700px){.ep-calendar-admin-modern .ep-admin-cal-layout{display:block!important}.ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day{min-height:44px!important}.ep-calendar-admin-modern .ep-cal-nav{flex-wrap:wrap}}</style></head>
+<style id="ep-calendar-modern">.ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day{background:#181818!important;background-image:none!important;color:#eee!important;border:1px solid #554b3b!important;box-shadow:none!important;min-height:44px!important;display:flex!important;flex-direction:column!important;gap:3px!important;padding:5px!important}.ep-calendar-admin-modern .ep-cal-grid button.has-request{background:#59431e!important;color:#ffe0a0!important}.ep-calendar-admin-modern .ep-cal-grid button.has-event{background:#214a36!important;color:#bceacb!important}.ep-calendar-admin-modern .ep-cal-grid button.has-past{background:#393939!important}.ep-calendar-admin-modern .ep-cal-grid button.has-conflict{background:#274669!important}.ep-calendar-admin-modern .ep-cal-grid button.has-block{border:2px solid #e47979!important;background:#532b30!important}.ep-calendar-admin-modern .ep-cal-grid button.selected{outline:2px solid #d5bb8b!important}.ep-calendar-admin-modern .ep-cal-dot{width:auto!important;height:auto!important;background:none!important;font-size:10px!important;color:inherit!important}.ep-calendar-admin-modern .ep-cal-view-controls button[aria-pressed=true]{background:#bda477!important;color:#111!important}.ep-calendar-admin-modern .ep-cal-view-controls input{color-scheme:dark;max-width:100%;padding:7px}.ep-calendar-admin-modern .ep-cal-legend-gold{color:#a0e3b9!important}.ep-calendar-admin-modern .ep-cal-legend-blue{color:#eac77c!important}.ep-calendar-admin-modern .ep-agenda-only{display:block!important}.ep-calendar-admin-modern .ep-admin-cal-main,.ep-calendar-admin-modern .ep-admin-cal-aside{background-image:none!important}.ep-calendar-admin-modern .ep-admin-cal-main:before,.ep-calendar-admin-modern .ep-admin-cal-aside:before{display:none!important}@media(max-width:700px){.ep-calendar-admin-modern .ep-admin-cal-layout{display:block!important}.ep-calendar-admin-modern .ep-cal-grid button.ep-cal-day{min-height:44px!important}.ep-calendar-admin-modern .ep-cal-nav{flex-wrap:wrap}}</style><style>.ep-received .ep-rec-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.ep-received .ep-rec-tabs button{white-space:normal;min-height:44px;background:#1c1b19!important;color:#eee!important}.ep-received .ep-rec-tabs .ep-rec-active{background:#c5ab80!important;color:#17130d!important}.ep-received input,.ep-received textarea{width:100%;box-sizing:border-box;margin:9px 0}.ep-received .ep-rec-actions{display:flex;flex-wrap:wrap;gap:6px}.ep-received .ep-org-card{padding:14px;margin:9px 0}.ep-received details{margin-top:10px}.ep-received summary{cursor:pointer}@media(max-width:700px){.ep-received .ep-rec-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.ep-received .ep-rec-actions button{flex:1 1 42%;white-space:normal}}</style></head>
 <body>
 <div aria-label="Bienvenida a Events and Parties" aria-modal="true" class="splash" id="splash" role="dialog">
 <div class="ep-splash-art">
@@ -3768,6 +3768,7 @@ tarjeta.addEventListener("touchend", (e) => {
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
 /* Sustituir estos valores por la URL y la clave PUBLICABLE del proyecto.
    Nunca introducir aquí la clave secret o service_role. */
@@ -4275,35 +4276,51 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
   };
   let epAdminOrgReturn='events';
   const epAdminOpenReceived=(id)=>{epAdminOrgReturn='received';return epAdminDetail(id)};
+  const epReceivedSafe=v=>String(v||'Sin nombre').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').replace(/^\.+$/,'_').slice(0,100);
+  const epReceivedDownload=(blob,name)=>{const url=URL.createObjectURL(blob),a=epEl('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
   const epAdminOrganizers=async()=>{
-    epAdminOrgReturn='received';
-    eventBody.replaceChildren(epEl('h3','Organizaciones recibidas'),epInfo('Organizaciones enviadas por clientes, solicitudes de cambios, PDF para el DJ e historial.'));
+    if(!isAdmin)return;
+    epAdminOrgReturn='received';eventTitle.textContent='Organizaciones recibidas';
+    const root=epEl('div',undefined,'ep-received');eventBody.replaceChildren(root);root.append(epInfo('Cargando organizaciones…'));
     try{
-      const [orgs,profiles,requests]=await Promise.all([
-        epCall(client.from('ep_organizaciones').select('*').order('actualizado_en',{ascending:false}).limit(300)),
-        epCall(client.from('ep_clientes_perfiles').select('id,nombre,email')),
-        epCall(client.from('ep_cambios_organizacion').select('*').order('creado_en',{ascending:false}).limit(500))
+      const [orgs,profiles,requests,budgets,events,controls,solicitudes]=await Promise.all([
+        epCall(client.from('ep_organizaciones').select('*').order('actualizado_en',{ascending:false})),
+        epCall(client.from('ep_clientes_perfiles').select('*')),
+        epCall(client.from('ep_cambios_organizacion').select('*')),
+        epCall(client.from('ep_presupuestos').select('*').eq('estado','ACEPTADO')),
+        epCall(client.from('ep_eventos').select('id,presupuesto_id,nombre,datos')),
+        epCall(client.from('ep_eventos_control').select('*')),
+        epCall(client.from('ep_solicitudes_presupuesto').select('id,fecha,lugar,horario'))
       ]);
-      const received=orgs.filter(o=>['ENVIADA','CAMBIO_SOLICITADO','CAMBIO_RECHAZADO'].includes(o.estado)||requests.some(r=>String(r.organizacion_id)===String(o.id)));
-      if(!received.length){eventBody.append(epInfo('Todavía no hay organizaciones enviadas ni solicitudes de cambios.'));return}
-      const pending=requests.filter(r=>r.estado==='PENDIENTE');
-      eventBody.append(epInfo(received.length+' organizaciones recibidas · '+pending.length+' solicitudes de cambios pendientes'));
-      for(const o of received){
-        const p=profiles.find(x=>x.id===o.cliente_id),c=epCard(o.titulo||'Evento');
+      if(!root.isConnected)return;
+      const today=new Date().toLocaleDateString('sv-SE');
+      const rows=orgs.flatMap(o=>{
+        const b=budgets.find(b=>String(b.id)===String(o.presupuesto_id));if(!b||b.eliminado_en)return [];
+        const p=profiles.find(p=>p.id===o.cliente_id)||{},e=events.find(e=>String(e.presupuesto_id)===String(b.id)),r=solicitudes.find(r=>String(r.id)===String(b.solicitud_id)),control=controls.find(c=>String(c.presupuesto_id)===String(b.id))||{};
         const own=requests.filter(r=>String(r.organizacion_id)===String(o.id));
-        const waiting=own.filter(r=>r.estado==='PENDIENTE');
-        c.append(epInfo('Cliente: '+(p?.nombre||p?.email||'Cliente')+' · Estado: '+o.estado+' · Versión '+o.version));
-        if(waiting.length)c.append(epEl('strong','⚠ '+waiting.length+' solicitud(es) de cambios pendientes'));
-        else c.append(epInfo('Solicitudes de cambios: '+own.length));
-        c.append(epBtn('Ver organización y editar',()=>epAdminOpenReceived(o.id),'primary'));
-        c.append(epBtn('Descargar PDF para el DJ',async()=>{
-          try{const songs=await epCall(client.from('ep_canciones_evento').select('*').eq('organizacion_id',o.id).order('orden',{ascending:true}));await epExportPdf(o.contenido,songs,o.titulo,o.version)}catch(e){epShowError(e)}
-        }));
-        c.append(epBtn('Historial de cambios y versiones',()=>epAdminHistory(o.id)));
-        if(waiting.length)c.append(epBtn('Revisar solicitudes de cambios',()=>epAdminOpenReceived(o.id),'primary'));
-        eventBody.append(c);
-      }
-    }catch(e){eventBody.append(epInfo('No se pudieron cargar las organizaciones: '+e.message))}
+        if(!['ENVIADA','CAMBIO_SOLICITADO','CAMBIO_RECHAZADO','CAMBIOS_AUTORIZADOS'].includes(o.estado)&&!own.length)return [];
+        const date=b.fecha_evento||b.fecha_inicio||r?.fecha||e?.datos?.fecha_evento||o.contenido?.datos?.fecha_evento||'';
+        const end=b.fecha_fin||e?.datos?.fecha_fin||date;
+        const reviewed=!!control.revision&&Date.parse(control.revision)===Date.parse(o.actualizado_en);
+        const changes=own.some(r=>r.estado==='PENDIENTE')||['CAMBIO_SOLICITADO','CAMBIOS_AUTORIZADOS'].includes(o.estado)||(!reviewed&&!!control.revision);
+        const status=end&&String(end).slice(0,10)<today?'celebrados':changes?'cambios':reviewed?'revisadas':'pendientes';
+        return [{o,b,p,e,r,control,date,status,own}];
+      }).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+      root.replaceChildren();const tabs=epEl('div',undefined,'ep-rec-tabs'),search=epEl('input'),list=epEl('div');search.type='search';search.placeholder='Buscar cliente, evento o fecha…';search.setAttribute('aria-label','Buscar organización');root.append(tabs,search,list);
+      let active='pendientes';const labels={pendientes:'Pendientes de revisar',revisadas:'Revisadas',cambios:'Cambios recibidos',celebrados:'Eventos celebrados'};
+      const save=async(x,patch)=>{x.control=await epCall(client.from('ep_eventos_control').upsert({presupuesto_id:x.b.id,...patch},{onConflict:'presupuesto_id'}).select().single())};
+      const files=async x=>Promise.all([epCall(client.from('ep_canciones_evento').select('*').eq('organizacion_id',x.o.id).order('orden',{ascending:true})),epCall(client.from('ep_adjuntos_evento').select('*').eq('organizacion_id',x.o.id))]);
+      const pdf=(x,songs,docs)=>{if(!window.jspdf?.jsPDF)throw Error('Generador PDF no disponible');const d=new window.jspdf.jsPDF();let y=20;const line=(v,size=10)=>{d.setFontSize(size);for(const t of d.splitTextToSize(String(v??''),176)){if(y>275){d.addPage();y=20}d.text(t,17,y);y+=size*.55+2}};const heading=v=>{d.setTextColor(150,110,45);line(v,13);d.setTextColor(30,30,30)};
+        heading('EVENTS AND PARTIES · FICHA DE TRABAJO');line(x.o.titulo||x.b.titulo,16);line('Version '+x.o.version+' · Actualizado: '+(x.o.actualizado_en||''));for(const [k,v] of Object.entries({Cliente:x.p.nombre,Correo:x.p.email,Telefono:x.p.telefono,Fecha:x.date,Lugar:x.b.localidad||x.r?.lugar,Horario:x.r?.horario||[x.b.hora_inicio,x.b.hora_fin].filter(Boolean).join(' - '),Servicios:x.b.descripcion,Importe:x.b.importe}))if(v!=null&&v!=='')line(k+': '+v);
+        for(const [k,v] of Object.entries(x.o.contenido||{})){if(k.startsWith('__')||!v||typeof v!=='object')continue;heading(k);for(const [f,t] of Object.entries(v))if(f!=='completado'&&t)line(f+': '+(typeof t==='object'?JSON.stringify(t):t));}
+        heading('Musica');for(const t of songs)line([t.momento,t.titulo,t.artista,t.preferencia,t.notas,t.enlace,t.mp3_path?'MP3 adjunto':''].filter(Boolean).join(' · '));heading('Documentos adjuntos');for(const t of docs)line([t.momento,t.nombre].join(' · '));heading('Anotaciones internas');line(x.control.notas||'Sin anotaciones');return d};
+      const download=async(x,zip,button)=>{button.disabled=true;const original=button.textContent;try{button.textContent='Preparando…';const [songs,docs]=await files(x);const name=epReceivedSafe((x.o.titulo||'Evento')+'_'+x.date);const report=pdf(x,songs,docs);if(!zip){report.save(name+'.pdf');return}if(!window.JSZip)throw Error('Generador ZIP no disponible');const z=new window.JSZip(),errors=[];z.file('01_Resumen.pdf',report.output('blob'));let count=0;const add=async(bucket,path,target)=>{if(!path)return;button.textContent='Descargando archivo '+(++count)+'…';try{const blob=await epCall(client.storage.from(bucket).download(path));z.file(target,blob)}catch(err){errors.push(target+': '+err.message)}};
+        await add('ep-presupuestos',x.b.pdf_path,'02_Presupuesto.pdf');for(const [i,t] of songs.entries())await add('ep-musica',t.mp3_path,'Musica/'+epReceivedSafe(t.momento)+'/'+(i+1)+'_'+epReceivedSafe(t.titulo)+'.mp3');for(const [i,t] of docs.entries())await add('ep-documentos-evento',t.archivo_path,'Documentos/'+epReceivedSafe(t.momento)+'/'+(i+1)+'_'+epReceivedSafe(t.nombre));if(errors.length)z.file('AVISO_ARCHIVOS_NO_DESCARGADOS.txt',errors.join('\n'));button.textContent='Comprimiendo…';epReceivedDownload(await z.generateAsync({type:'blob'}),name+'.zip');if(errors.length)alert('ZIP parcial: '+errors.length+' archivos no se pudieron descargar. Consulta el aviso incluido.');
+      }catch(err){epShowError(err)}finally{button.disabled=false;button.textContent=original}};
+      const show=()=>{tabs.replaceChildren();for(const [k,label] of Object.entries(labels)){const t=epBtn(label+' · '+rows.filter(x=>x.status===k).length,()=>{active=k;show()});t.classList.toggle('ep-rec-active',active===k);tabs.append(t)}list.replaceChildren();const q=search.value.toLowerCase();const filtered=rows.filter(x=>x.status===active&&[x.o.titulo,x.p.nombre,x.p.email,x.date].join(' ').toLowerCase().includes(q));if(!filtered.length)list.append(epInfo('No hay organizaciones en esta pestaña.'));
+        for(const x of filtered){const c=epCard(x.o.titulo||x.b.titulo||'Evento');c.append(epInfo([x.p.nombre||x.p.email,x.date,x.b.localidad||x.r?.lugar,'Versión '+x.o.version,x.o.estado].filter(Boolean).join(' · ')));const actions=epEl('div',undefined,'ep-rec-actions');const zip=epBtn('Descargar evento completo (ZIP)',()=>download(x,true,zip),'primary'),pdfBtn=epBtn('Resumen PDF',()=>download(x,false,pdfBtn));actions.append(zip,pdfBtn,epBtn('Ver organización',()=>epAdminOpenReceived(x.o.id)));if(x.b.pdf_path)actions.append(epBtn('Presupuesto',async()=>{try{const blob=await epCall(client.storage.from('ep-presupuestos').download(x.b.pdf_path));epReceivedDownload(blob,'Presupuesto.pdf')}catch(err){epShowError(err)}}));if(x.o.estado==='ENVIADA'&&x.status!=='revisadas'&&!x.own.some(r=>r.estado==='PENDIENTE'))actions.append(epBtn('Marcar revisada',async()=>{try{await save(x,{revision:x.o.actualizado_en});await epAdminOrganizers()}catch(err){epShowError(err)}}));c.append(actions);const more=epEl('details');more.append(epEl('summary','Anotaciones e historial'));const notes=epEl('textarea');notes.value=x.control.notas||'';notes.placeholder='Anotaciones privadas';more.append(notes,epBtn('Guardar notas',async()=>{try{await save(x,{notas:notes.value});alert('Notas guardadas')}catch(err){epShowError(err)}}),epBtn('Historial',()=>epAdminHistory(x.o.id)));c.append(more);list.append(c)}
+      };search.addEventListener('input',show);show();
+    }catch(err){root.replaceChildren(epInfo('No se pudieron cargar las organizaciones: '+err.message))}
   };
   const epAdminHistory=async(id)=>{
     eventBody.replaceChildren(epBtn('← Volver a organizaciones recibidas',epAdminOrganizers),epEl('h3','Historial de cambios y versiones'));
