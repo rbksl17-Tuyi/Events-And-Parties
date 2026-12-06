@@ -3166,6 +3166,7 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 @media(max-width:700px){#epPrivateInner[data-ep-section="Gestionar presupuestos"] .ep-b2-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 <style id="ep-budget-productivity">.ep-b2-tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ep-b2-tools button{min-height:40px;padding:8px 12px}.ep-b2-notices{font-size:.85rem;color:#d6bd94;padding:8px 10px;background:#1a1713;border-radius:6px;margin:8px 0}.ep-b2 .ep-b2-actions button{min-height:40px!important}@media(max-width:700px){.ep-b2-tools button{flex:1 1 130px}.ep-b2 .ep-b2-actions button{min-height:44px!important}}</style>
+<style>.ep-budget-date-place{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.ep-budget-date-place>*{min-width:0}@media(min-width:768px){.ep-budget-date-place{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 </head>
 <body>
 <div aria-label="Bienvenida a Events and Parties" aria-modal="true" class="splash" id="splash" role="dialog">
@@ -5927,13 +5928,14 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     clientSelect.addEventListener('change',()=>{presetSolicitudId=null;updateSolicitudes()});
     updateSolicitudes();solicitudWrap.append(solicitudSelect);form.append(solicitudWrap);
     }
-    field('Título','titulo');field('Descripción','descripcion','textarea');
+    if(!requirePdf){field('Título','titulo');field('Descripción','descripcion','textarea');}
     if(!requirePdf){field('Importe en euros','importe','number');field('Referencia del presupuesto','referencia').required=false;}
-    field('Fecha del evento','fecha_evento','date').required=requirePdf;
-    field('Localidad del evento','localidad').required=requirePdf;
+    const dateField=field('Fecha del evento','fecha_evento','date');dateField.required=requirePdf;
+    const placeField=field('Localidad del evento','localidad');placeField.required=requirePdf;
+    if(requirePdf){const pair=budgetNode('div');pair.className='ep-budget-date-place';pair.append(dateField.parentElement,placeField.parentElement);form.append(pair);}
     const pdf=field(requirePdf?'Adjuntar presupuesto PDF (obligatorio)':'Adjuntar presupuesto PDF (opcional)','pdf','file');pdf.accept='application/pdf';pdf.required=requirePdf;
     form.append(budgetNode('p','PDF máximo 10 MB. Solo el cliente asignado y la administración podrán acceder al archivo.'));
-    if(preset){for(const k of ['titulo','descripcion','fecha_evento','localidad'])form.elements[k].value=preset[k]||'';if(editing){clientSelect.disabled=true;pdf.required=false;form.append(budgetNode('p','Deja el PDF vacío para conservar el actual.'));}}
+    if(preset){for(const k of ['titulo','descripcion','fecha_evento','localidad'])if(form.elements[k])form.elements[k].value=preset[k]||'';if(editing){clientSelect.disabled=true;pdf.required=false;form.append(budgetNode('p','Deja el PDF vacío para conservar el actual.'));}}
     const save=budgetNode('button',editing?'Guardar cambios':requirePdf?'Enviar presupuesto al cliente':'Guardar presupuesto');save.type='submit';form.append(save);
     form.addEventListener('submit',async e=>{
       e.preventDefault();save.disabled=true;
@@ -5941,8 +5943,8 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       if(presetSolicitudId && !fd.get('solicitud_id')){
         alert('Este presupuesto procede de una solicitud. Debes mantenerla vinculada para que deje de aparecer como pendiente.');save.disabled=false;return;
       }
-      const payload={cliente_id:String(editing?preset.cliente_id:fd.get('cliente_id')).trim(),titulo:String(fd.get('titulo')).trim(),
-        descripcion:String(fd.get('descripcion')||'').trim(),importe:requirePdf?null:Number(fd.get('importe')),estado:'PENDIENTE',solicitud_id:fd.get('solicitud_id')?Number(fd.get('solicitud_id')):null};
+      const payload={cliente_id:String(editing?preset.cliente_id:fd.get('cliente_id')).trim(),titulo:requirePdf?('Presupuesto · '+(profiles.find(p=>p.id===(editing?preset.cliente_id:fd.get('cliente_id')))?.nombre||clientLabel(editing?preset.cliente_id:fd.get('cliente_id'),profiles))+' · '+String(fd.get('fecha_evento')||'').split('-').reverse().join('/')):String(fd.get('titulo')).trim(),
+        descripcion:requirePdf?(editing?preset.descripcion||'':''):String(fd.get('descripcion')||'').trim(),importe:requirePdf?null:Number(fd.get('importe')),estado:'PENDIENTE',solicitud_id:fd.get('solicitud_id')?Number(fd.get('solicitud_id')):null};
       if(requirePdf)delete payload.solicitud_id;
       payload.referencia=String(fd.get('referencia')||'').trim()||null;payload.fecha_evento=fd.get('fecha_evento')||null;payload.localidad=String(fd.get('localidad')||'').trim()||null;
       let uploadedPath=null;
