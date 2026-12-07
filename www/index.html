@@ -5832,7 +5832,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       });button.classList.toggle('active',i===0);nav.append(button);
     });
     panes.slice(1).forEach(p=>p.hidden=true);search.addEventListener('input',filter);
-    root.append(notices,nav,tools,search,empty,...panes);eventBody.replaceChildren(root);if(/^budget[01]$/.test(window.epHomeTarget)){nav.children[Number(window.epHomeTarget.slice(-1))]?.click();window.epHomeTarget=''}
+    root.append(notices,nav,tools,search,empty,...panes);eventBody.replaceChildren(root);if(/^budget[0-3]$/.test(window.epHomeTarget)){nav.children[Number(window.epHomeTarget.slice(-1))]?.click();window.epHomeTarget=''}
     const addText=(parent,tag,txt,cls)=>{const el=budgetNode(tag,String(txt));if(cls)el.className=cls;parent.append(el);return el};
     const safeDate=value=>{if(!value)return null;const d=new Date(String(value).slice(0,10)+'T12:00:00');return Number.isNaN(d.getTime())?null:d};
     const showDate=value=>{const d=safeDate(value);return d?d.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}):'Sin fecha indicada'};
@@ -6276,6 +6276,25 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       dashboard.hidden=false;
       dashboard.scrollTop=0;
       epShowHome();
+      const pushUrl=new URL(location.href);
+      const pushDest=pushUrl.searchParams.get('ep_aviso');
+      const pushRoutes=new Map([
+        ['solicitud',['Gestionar presupuestos','budget0']],
+        ['aceptado',['Gestionar presupuestos','budget2']],
+        ['rechazado',['Gestionar presupuestos','budget3']],
+        ['presupuestos',['Gestionar presupuestos','']],
+        ['eventos',['Mis eventos','']],
+        ['calendario',['Calendario','']],
+        ['organizaciones',['Organizadores recibidos','']],
+        ['perfiles',['Mi perfil','messages']]
+      ]);
+      if(pushDest){
+        const route=pushRoutes.get(pushDest);
+        if(isAdmin&&route){window.epHomeTarget=route[1];epOpenSection(route[0]);}
+        pushUrl.searchParams.delete('ep_aviso');
+        if(pushUrl.hash==='#acceso')pushUrl.hash='';
+        history.replaceState(history.state,'',pushUrl.href);
+      }
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       overlay.hidden=true;
     }catch(error){
