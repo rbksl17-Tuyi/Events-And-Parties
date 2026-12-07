@@ -6161,7 +6161,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       const make=(label,n,icon,action)=>{const btn=document.createElement('button');btn.type='button';btn.className='ep-premium-stat';const symbol=document.createElement('span');symbol.className='ep-stat-icon';symbol.textContent=icon;const value=document.createElement('strong');value.textContent=n===null?'—':n;const text=document.createElement('span');text.textContent=label;btn.append(symbol,value,text);btn.onclick=action;return btn};
       const go=i=>{window.epHomeTarget=items[i][3];epOpenSection(items[i][2])};
       const taskDetails=document.createElement('details');taskDetails.className='ep-premium-task-details';const summary=document.createElement('summary');summary.textContent='Detalle de tareas y avisos';taskDetails.append(summary);
-      for(const i of [0,1,3,4,5]){const [label,n]=items[i];taskDetails.append(make(label,n,'›',()=>go(i)))}
+      const taskGrid=document.createElement('div');taskGrid.className='ep-task-horizontal-grid';for(const i of [0,1,3,4,5]){const [label,n]=items[i];const button=make(label,n,'›',()=>go(i));if(n>0)button.classList.add('ep-task-has-pending');taskGrid.append(button)}taskDetails.append(taskGrid);
       bar.append(make('Tareas pendientes',taskCount,'♧',()=>{taskDetails.open=!taskDetails.open}),make('Próximos eventos · 30 días',items[2][1],'▦',()=>go(2)),make('Mensajes nuevos',items[6][1],'✉',()=>go(6)),taskDetails);
       for(const [name,i] of [['events',3],['calendar',2],['organizers',5],['manage',0],['profile',6]]){const tile=home.querySelector('.ep-home-'+name);if(!tile)continue;let count=tile.querySelector('.ep-premium-count');if(!count){count=document.createElement('span');count.className='ep-premium-count';tile.append(count)}count.textContent=(items[i][1]===null?'—':items[i][1])+' · '+items[i][0];}
       if(failures.length){const details=document.createElement('details');details.className='ep-premium-task-details';const summary=document.createElement('summary');summary.textContent='Algunos indicadores no están disponibles · Ver diagnóstico';details.append(summary);for(const failure of failures){const line=document.createElement('div');line.textContent=failure;details.append(line)}bar.append(details)}
@@ -6712,11 +6712,14 @@ if(gal){const dialog=document.createElement('dialog');dialog.className='ep-galle
 }
 </style>
 <style id="ep-admin-task-grid-final">
-#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details[open]{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;align-items:stretch!important;}
-#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details[open]>summary{grid-column:1/-1!important;display:list-item!important;cursor:pointer;}
-#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details[open]>.ep-premium-stat{display:flex!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;white-space:normal!important;justify-content:center!important;}
-#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details[open]>div{grid-column:1/-1;overflow-wrap:anywhere;}
-@media(max-width:850px){#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details[open]{grid-template-columns:repeat(2,minmax(0,1fr))!important;}}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-alerts{max-height:none!important;overflow:visible!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details{grid-column:1/-1!important;width:100%!important;min-width:0!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details>summary{cursor:pointer;}
+#privateDashboard #epClientHome.ep-is-admin .ep-task-horizontal-grid{display:none!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details[open]>.ep-task-horizontal-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;width:100%!important;margin-top:5px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-task-horizontal-grid>.ep-premium-stat{display:flex!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;white-space:normal!important;justify-content:center!important;min-height:48px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-task-horizontal-grid>.ep-task-has-pending{border-color:#d5bb8b!important;}
+@media(max-width:600px){#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details[open]>.ep-task-horizontal-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}#privateDashboard #epClientHome.ep-is-admin .ep-task-horizontal-grid>button:last-child{grid-column:1/-1!important;}}
 </style>
 </body>
 </html>
