@@ -6695,5 +6695,21 @@ if(gal){const dialog=document.createElement('dialog');dialog.className='ep-galle
 #privateDashboard #epClientHome.ep-is-admin .ep-premium-stat{padding:6px 3px!important;font-size:10px!important;}
 }
 </style>
+<style id="ep-admin-compact-final">
+#privateDashboard #epClientHome.ep-is-admin{gap:6px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-intro{min-height:76px!important;padding-block:8px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-alerts{gap:5px!important;margin:0 0 3px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-premium-stat{padding:5px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid{gap:7px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile:not([hidden]){min-height:clamp(105px,17vh,155px)!important;padding:clamp(58px,10vh,95px) 10px 6px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile::before{height:clamp(54px,9.5vh,91px)!important;}
+#privateDashboard #epClientHome.ep-is-admin #epLuxuryMotto{min-height:clamp(85px,14vh,150px)!important;padding-block:8px!important;}
+@media(max-width:600px){
+#privateDashboard #epClientHome.ep-is-admin .ep-home-intro{min-height:70px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile:not([hidden]){min-height:100px!important;padding:52px 7px 5px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile::before{height:48px!important;}
+#privateDashboard #epClientHome.ep-is-admin #epLuxuryMotto{min-height:90px!important;}
+}
+</style>
 </body>
 </html>
