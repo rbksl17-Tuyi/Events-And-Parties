@@ -6711,5 +6711,12 @@ if(gal){const dialog=document.createElement('dialog');dialog.className='ep-galle
 #privateDashboard #epClientHome.ep-is-admin #epLuxuryMotto{min-height:90px!important;}
 }
 </style>
+<style id="ep-admin-task-grid-final">
+#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details[open]{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;align-items:stretch!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details[open]>summary{grid-column:1/-1!important;display:list-item!important;cursor:pointer;}
+#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details[open]>.ep-premium-stat{display:flex!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;white-space:normal!important;justify-content:center!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details[open]>div{grid-column:1/-1;overflow-wrap:anywhere;}
+@media(max-width:850px){#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details[open]{grid-template-columns:repeat(2,minmax(0,1fr))!important;}}
+</style>
 </body>
 </html>
