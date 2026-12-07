@@ -4763,6 +4763,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
   // Un presupuesto aceptado por el cliente da derecho a crear exactamente un evento.
   const epClientCreateEvent=async(preferredId=null)=>{
     eventBody.replaceChildren();
+    const demoShortcut=budgetButton('Modo demostración · Probar sin presupuesto',epDemoOpen);eventBody.append(demoShortcut);
     const box=document.createElement('section');box.className='ep-client-form';
     box.append(budgetNode('h3','Crear evento desde un presupuesto aceptado'));
     const {data:{user},error:authError}=await client.auth.getUser();
@@ -4793,7 +4794,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     if(!eligible.length){
       box.append(budgetNode('p','No tienes presupuestos aceptados disponibles. Solicita uno nuevo en Presupuestos, espera la propuesta de administración y acéptala para poder crear tu evento.'));
       box.append(budgetButton('Ir a presupuestos',()=>{const nav=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Presupuestos'&&b.offsetParent!==null);if(nav)nav.click()}));
-      eventBody.append(epClientTabs([['Eventos creados',epClientEvents],['Crear evento',epClientCreateEvent]],1),box);return;
+      eventBody.append(epClientTabs([['Eventos creados',epClientEvents],['Crear evento',epClientCreateEvent],['Modo demostración',epDemoOpen]],1),box);return;
     }
     const form=document.createElement('form');form.className='adm-form';
     const budgetLabel=document.createElement('label');budgetLabel.textContent='Presupuesto aceptado';
@@ -4824,7 +4825,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       }catch(err){status.textContent='No se ha podido registrar: '+err.message}
       finally{submit.disabled=false}
     });
-    box.append(form);eventBody.append(epClientTabs([['Eventos creados',epClientEvents],['Crear evento',epClientCreateEvent]],1),box);
+    box.append(form);eventBody.append(epClientTabs([['Eventos creados',epClientEvents],['Crear evento',epClientCreateEvent],['Modo demostración',epDemoOpen]],1),box);
   };
   const normalizeEpEvent=(row)=>{
     let extra=row.datos||{};
@@ -4882,9 +4883,8 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
 
   const epClientEvents=async()=>{
     eventBody.replaceChildren();
-    const tabs=epClientTabs([['Eventos creados',epClientEvents],['Crear evento',epClientCreateEvent]]);
+    const tabs=epClientTabs([['Eventos creados',epClientEvents],['Crear evento',epClientCreateEvent],['Modo demostración',epDemoOpen]]);
     eventBody.append(tabs);
-    if(!isAdmin)eventBody.append(epBtn('Modo demostración',epDemoOpen));
     const info=budgetNode('p','Cargando eventos registrados…');eventBody.append(info);
     try{
       const {data:{user},error:authError}=await client.auth.getUser();
