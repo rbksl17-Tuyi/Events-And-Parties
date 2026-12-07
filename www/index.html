@@ -6934,5 +6934,13 @@ if(gal){const dialog=document.createElement('dialog');dialog.className='ep-galle
 #privateDashboard #epClientHome.ep-is-admin #epLuxuryMotto{min-height:60px!important;}
 }
 </style>
+<style id="ep-admin-mobile-header-fit">
+@media screen and (max-width:700px){
+#privateDashboard:has(#epClientHome.ep-is-admin) .private-top{gap:5px!important;}
+#privateDashboard:has(#epClientHome.ep-is-admin) .private-top>div{gap:5px!important;min-width:0!important;}
+#privateDashboard:has(#epClientHome.ep-is-admin) .private-top strong{font-size:clamp(8px,2.2vw,11px)!important;line-height:1.08!important;letter-spacing:0!important;white-space:normal!important;overflow-wrap:normal!important;}
+#privateDashboard:has(#epClientHome.ep-is-admin) .private-top>button{flex:0 0 auto!important;font-size:clamp(9px,2.5vw,12px)!important;padding:6px 7px!important;white-space:nowrap!important;}
+}
+</style>
 </body>
 </html>
