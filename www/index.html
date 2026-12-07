@@ -6259,7 +6259,35 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
   const epOpenSection=(title)=>{epClientHome.hidden=true;epPrivateInner.hidden=false;const button=[...document.querySelectorAll('[data-private-tab]')].find(b=>b.dataset.privateTab===title);if(button)button.click()};
   document.querySelectorAll('[data-home-destination]').forEach(b=>b.addEventListener('click',()=>epOpenSection(b.dataset.homeDestination)));
   document.getElementById('epBackHome').addEventListener('click',epShowHome);
-  const showDashboard=(user)=>{overlay.hidden=true;dashboard.hidden=false;dashboard.scrollTop=0;isAdmin=false;epRefreshHomeRole();checkAdmin(user);document.getElementById('privateWelcome').textContent='';epShowHome()};
+  let epDashboardOpening=false;
+  const showDashboard=async(user)=>{
+    if(epDashboardOpening)return;
+    epDashboardOpening=true;
+    const previousVisibility=dashboard.style.visibility;
+    dashboard.style.visibility='hidden';
+    dashboard.hidden=true;
+    try{
+      isAdmin=false;
+      await checkAdmin(user);
+      const {data:session}=await client.auth.getUser();
+      if(session?.user?.id!==user.id)return;
+      epRefreshHomeRole();
+      document.getElementById('privateWelcome').textContent='';
+      dashboard.hidden=false;
+      dashboard.scrollTop=0;
+      epShowHome();
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      overlay.hidden=true;
+    }catch(error){
+      dashboard.hidden=true;
+      message.textContent='No se ha podido cargar el área privada. Inténtalo de nuevo.';
+      overlay.hidden=false;
+      console.error(error);
+    }finally{
+      dashboard.style.visibility=previousVisibility;
+      epDashboardOpening=false;
+    }
+  };
   document.getElementById('openPrivate').addEventListener('click',e=>{e.preventDefault();showLogin()});
   document.getElementById('closePrivate').addEventListener('click',()=>overlay.hidden=true);
   overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.hidden=true});
