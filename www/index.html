@@ -6754,17 +6754,18 @@ if(gal){const dialog=document.createElement('dialog');dialog.className='ep-galle
 #privateDashboard #epClientHome.ep-is-admin:has(.ep-premium-task-details[open]) .ep-home-grid>.ep-home-tile::before{height:26px!important;}
 }
 </style>
-<style id="ep-admin-mobile-natural-colors">
+<style id="ep-admin-mobile-natural-colors-v2">
 @media screen and (max-width:700px){
+#privateDashboard #epClientHome.ep-is-admin {color-scheme:only dark!important;}
 #privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile:not([hidden]),
 #privateDashboard #epClientHome.ep-is-admin .ep-premium-stat,
-#privateDashboard #epClientHome.ep-is-admin .ep-task-horizontal-grid>.ep-premium-stat,
-#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details>summary{background:#0b0b0b!important;background-color:#0b0b0b!important;background-image:none!important;filter:none!important;box-shadow:none!important;}
-#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile strong,
-#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile small{background:transparent!important;box-shadow:none!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details>summary{appearance:none!important;-webkit-appearance:none!important;background:#000 linear-gradient(#000,#000)!important;box-shadow:none!important;filter:none!important;opacity:1!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile:not([hidden]) strong,
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile:not([hidden]) small,
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile:not([hidden]) .ep-home-title{background:none!important;box-shadow:none!important;text-shadow:none!important;}
 #privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile:not([hidden])::before,
-#privateDashboard #epClientHome.ep-is-admin .ep-home-intro::before{filter:saturate(.78) brightness(.91) contrast(.96)!important;}
-#privateDashboard #epClientHome.ep-is-admin #epLuxuryMotto{filter:saturate(.85) brightness(.94)!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-intro::before{filter:saturate(.95) brightness(1.02) contrast(1)!important;opacity:1!important;}
+#privateDashboard #epClientHome.ep-is-admin #epLuxuryMotto{filter:none!important;}
 #privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile:not([hidden])::after{display:none!important;}
 }
 </style>
