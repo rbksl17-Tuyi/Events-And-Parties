@@ -6836,5 +6836,21 @@ if(gal){const dialog=document.createElement('dialog');dialog.className='ep-galle
 #privateDashboard #epClientHome.ep-is-admin #epLuxuryMotto{min-height:58px!important;}
 }
 </style>
+
+<style id="ep-admin-desktop-encuadre">
+@media screen and (min-width:701px){
+#privateDashboard #epClientHome.ep-is-admin:not([hidden]){padding-top:69px!important; padding-bottom:12px!important; gap:7px!important; justify-content:flex-start!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-intro{min-height:clamp(78px,14dvh,155px)!important; max-height:none!important; flex-shrink:0!important; padding:9px 16px!important; filter:none!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile:not([hidden]){--ep-photo-h:clamp(48px,16dvh,205px);}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile:not([hidden])::before,#privateDashboard #epClientHome.ep-is-admin .ep-home-intro::before{filter:saturate(.82) brightness(.88) contrast(.98)!important;}
+#privateDashboard #epClientHome.ep-is-admin #epLuxuryMotto{min-height:clamp(62px,13dvh,155px)!important;}
+#privateDashboard #epClientHome.ep-is-admin:has(.ep-premium-task-details[open]) .ep-home-grid>.ep-home-tile:not([hidden]){--ep-photo-h:clamp(32px,10dvh,150px);}
+}
+@media screen and (min-width:701px) and (max-height:650px){
+#privateDashboard #epClientHome.ep-is-admin .ep-home-intro{min-height:72px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile:not([hidden]){--ep-photo-h:clamp(38px,13dvh,85px);}
+#privateDashboard #epClientHome.ep-is-admin #epLuxuryMotto{min-height:60px!important;}
+}
+</style>
 </body>
 </html>
