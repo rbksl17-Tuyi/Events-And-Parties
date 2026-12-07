@@ -3206,7 +3206,7 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 .ep-client-request #epClientQuoteServices select,.ep-client-request #epClientQuoteServices textarea{width:100%;min-width:0;background:#101010!important;color:#fff!important;}
 .ep-client-request #epClientQuoteServices a{color:#d5bc87;}
 </style>
-</head>
+<style>.ep-billing-panel{margin-top:14px;padding:14px;border:1px solid #66563c;border-radius:10px;background:#101010;color:#eee}.ep-billing-panel h4{color:#d5bc87}.ep-billing-panel details{margin:8px 0}.ep-billing-panel p{overflow-wrap:anywhere}.ep-billing-panel form{display:grid;gap:8px}.ep-billing-panel input,.ep-billing-panel select{max-width:100%;min-width:0}</style></head>
 <body><script>
 window.epMessages = function(cl, id, admin, root){
  const d=document.createElement('details'); d.className='ep-msg'; const title=document.createElement('summary');title.textContent=admin?'Mensajes del cliente':'Mensajes al administrador';d.append(title);const list=document.createElement('div'), status=document.createElement('p'), form=document.createElement('form'), input=document.createElement('textarea'), send=document.createElement('button');input.required=true;input.maxLength=4000;input.placeholder='Escribe tu mensaje…';send.type='submit';send.textContent='Enviar mensaje';form.append(input,send);d.append(list,form,status);root.append(d);
@@ -5651,7 +5651,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         card.append(actions);
       }
       if(p.estado==='PENDIENTE')card.append(budgetButton('Solicitar modificación',()=>askChange(p,true)));
-      if(p.estado==='ACEPTADO'){eventLink(card);epExternalContractPanel(p,false).then(panel=>card.append(panel)).catch(epContractError);}
+      if(p.estado==='ACEPTADO'){epBillingPanel(card,p,true,false);eventLink(card);epExternalContractPanel(p,false).then(panel=>card.append(panel)).catch(epContractError);}
       return card;
     };
     if(externalResult.error)received.append(budgetNode('p','No se pudieron consultar presupuestos externos: '+externalResult.error.message));
@@ -5683,7 +5683,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       });
       approved.forEach(p=>{
         const card=budgetCard(p);
-        accepted.append(card);eventLink(card,p.id);
+        accepted.append(card);eventLink(card,p.id);epBillingPanel(card,p,false,false);
         // Contrato visible de inmediato, sin depender de una respuesta silenciosa.
         const contractSlot=budgetNode('section');
         contractSlot.className='ep-contract-live ep-client-contract-slot';
@@ -5778,6 +5778,33 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
   const clientLabel=(id,profiles)=>{
     const profile=profiles.find(p=>p.id===id);
     return profile?(profile.nombre||profile.email||'Cliente')+(profile.email?' · '+profile.email:''):'Cliente sin perfil';
+  };
+  const epBillingFields=[['tipo','Tipo fiscal'],['nombre','Nombre completo / razón social'],['nif','DNI / NIE / NIF'],['telefono','Teléfono'],['email','Correo electrónico'],['direccion','Domicilio fiscal'],['codigo_postal','Código postal'],['localidad','Localidad'],['provincia','Provincia'],['pais','País']];
+  const epBillingPanel=async(card,p,external,admin)=>{
+    const box=budgetNode('section');box.className='ep-billing-panel';card.append(box);
+    const refresh=async()=>{
+      box.replaceChildren(budgetNode('h4','Facturación y documentos'));
+      try{
+        const {data:record,error}=await client.from('ep_facturacion_presupuesto').select('*').eq(external?'externo_id':'presupuesto_id',p.id).maybeSingle();if(error)throw error;
+        if(!record){
+          box.append(budgetNode('p','Datos fiscales pendientes'));
+          if(admin)return;
+          const {data:{user}}=await client.auth.getUser();if(!user)throw Error('Inicia sesión');
+          const {data:saved,error:se}=await client.from('ep_datos_fiscales').select('*').eq('cliente_id',user.id).maybeSingle();if(se)throw se;
+          const form=budgetNode('form');form.className='ep-budget-form';
+          for(const [key,title] of epBillingFields){const label=budgetNode('label',title);const input=budgetNode(key==='tipo'?'select':'input');input.name=key;input.required=true;if(key==='tipo'){for(const v of ['PARTICULAR','EMPRESA']){const o=budgetNode('option',v);o.value=v;input.append(o)}}else{input.type=key==='email'?'email':key==='telefono'?'tel':'text';input.maxLength=500;}input.value=saved?.[key]||({tipo:'PARTICULAR',email:user.email||'',pais:'España',nombre:p.nombre||''}[key]||'');label.append(input);form.append(label);}
+          const remember=budgetNode('input');remember.type='checkbox';const label=budgetNode('label','Guardar para futuras contrataciones');label.prepend(remember);form.append(label);
+          const submit=budgetNode('button','Guardar datos fiscales');submit.type='submit';submit.className='btn';form.append(submit);box.append(form);
+          form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;try{const {error}=await client.rpc('ep_guardar_datos_facturacion',{p_presupuesto_id:external?null:p.id,p_externo_id:external?p.id:null,p_datos:Object.fromEntries(new FormData(form)),p_guardar_perfil:remember.checked});if(error)throw error;await refresh()}catch(e){alert(e.message)}finally{submit.disabled=false}});return;
+        }
+        const details=budgetNode('details');details.append(budgetNode('summary','Datos fiscales registrados'));const lines=epBillingFields.map(([k,t])=>t+': '+(record.datos?.[k]||''));for(const line of lines)details.append(budgetNode('p',line));box.append(details);
+        if(admin)details.append(budgetButton('Copiar datos fiscales',async()=>{try{await navigator.clipboard.writeText(lines.join('\n'));alert('Datos copiados')}catch(e){alert('No se pudo copiar')}}));
+        const {data:invoices,error:ie}=await client.from('ep_facturas').select('*').eq('facturacion_id',record.id).order('creado_en');if(ie)throw ie;
+        for(const invoice of invoices||[]){const row=budgetNode('div');row.append(budgetNode('p',invoice.tipo+' · '+invoice.referencia+' · '+invoice.concepto),budgetButton('Ver factura PDF',async()=>{const {data,error}=await client.storage.from('ep-facturas').createSignedUrl(invoice.pdf_path,120);if(error)alert(error.message);else window.open(data.signedUrl,'_blank','noopener,noreferrer')}));box.append(row)}
+        if(!invoices?.length)box.append(budgetNode('p','Todavía no hay facturas disponibles.'));
+        if(admin){const form=budgetNode('form');form.className='ep-budget-form';for(const [key,title] of [['referencia','Referencia'],['concepto','Concepto'],['tipo','Tipo de factura'],['pdf','Factura PDF']]){const l=budgetNode('label',title),i=budgetNode(key==='tipo'?'select':'input');i.name=key;i.required=true;if(key==='tipo'){for(const v of ['RESERVA','ANTICIPO','FINAL','OTRA']){const o=budgetNode('option',v);o.value=v;i.append(o)}}else if(key==='pdf'){i.type='file';i.accept='application/pdf,.pdf'}l.append(i);form.append(l)}const submit=budgetNode('button','Publicar factura PDF');submit.type='submit';submit.className='btn';form.append(submit);box.append(form);form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;try{const f=new FormData(form),pdf=f.get('pdf');if(!pdf.size||pdf.size>20971520||!pdf.name.toLowerCase().endsWith('.pdf'))throw Error('Selecciona un PDF de hasta 20 MB');const path=record.id+'/'+crypto.randomUUID()+'.pdf';const up=await client.storage.from('ep-facturas').upload(path,pdf,{contentType:'application/pdf',upsert:false});if(up.error)throw up.error;const {error}=await client.rpc('ep_publicar_factura',{p_facturacion_id:record.id,p_referencia:f.get('referencia'),p_concepto:f.get('concepto'),p_tipo:f.get('tipo'),p_pdf_path:path});if(error)throw Error('PDF subido, registro pendiente: '+error.message);await refresh()}catch(e){alert(e.message)}finally{submit.disabled=false}})}
+      }catch(e){box.append(budgetNode('p','No se pudo consultar la facturación: '+e.message))}
+    };await refresh();
   };
   const loadAdminBudgets=async()=>{
     if(!isAdmin){eventBody.textContent='Acceso no autorizado.';return}
@@ -5966,6 +5993,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         if(overdue(p))addText(item,'p','Recordatorio: pendiente desde hace al menos 7 días.','ep-b2-notices');
         const d=details(item,[['Enviado',p.creado_en],['Respondido',p.respondido_en],['Descripción',p.descripcion],['Estado',state],['Origen',p._external?'Presupuesto enviado por correo':null],['Correo',p._external?p.email:null],['Teléfono',p._external?p.telefono:null],['Evento',r?.tipo||p.tipo],['Referencia',p.referencia],['Lugar',r?.lugar||p.localidad||p.lugar],['Fecha del evento',(r?.fecha||p.fecha_inicio||p.fecha_evento)?showDate(r?.fecha||p.fecha_inicio||p.fecha_evento):null]]);
         if(p.estado==='ACEPTADO'){
+          epBillingPanel(item,p,!!p._external,true);
           const linkedIds=p._external?(bridgeRows||[]).filter(x=>String(x.externo_id)===String(p.id)).map(x=>String(x.presupuesto_id)):[String(p.id)];
           addText(item,'p',eventResult.error?'Evento: no se pudo consultar':eventRows.some(e=>linkedIds.includes(String(e.presupuesto_id)))?'✓ Evento creado':'Evento pendiente de crear','ep-b2-notices');
           (p._external?epExternalContractPanel(p,true):epContractPanel(p,true)).then(panel=>{item.append(panel);a.insertBefore(budgetButton('Gestionar contrato',()=>panel.scrollIntoView({behavior:'smooth',block:'center'})),a.querySelector('.ep-b2-delete'))}).catch(epContractError);
