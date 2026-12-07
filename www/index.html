@@ -6167,7 +6167,41 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       if(failures.length){const details=document.createElement('details');details.className='ep-premium-task-details';const summary=document.createElement('summary');summary.textContent='Algunos indicadores no están disponibles · Ver diagnóstico';details.append(summary);for(const failure of failures){const line=document.createElement('div');line.textContent=failure;details.append(line)}bar.append(details)}
     }finally{epHomeBusy=false}
   };
+  const epPushButton=document.createElement('button');
+  epPushButton.type='button';epPushButton.textContent='🔔 Notificaciones';epPushButton.hidden=true;
+  epPushButton.style.cssText='font-size:12px;padding:6px 9px;white-space:nowrap;';
+  document.getElementById('privateLogout').before(epPushButton);
+  const epPushKey='BN1MWsspC0Jepo49vMQGTI0OTrwdpZjo67GRNKf3tPnNBO5EQThNzMykDOoMQSv2k7IJIfN4E-zjAhQagMXjhTs';
+  epPushButton.addEventListener('click',async()=>{
+    if(!isAdmin||epPushButton.disabled)return;
+    epPushButton.disabled=true;
+    try{
+      if(!window.isSecureContext||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw Error('Este navegador no admite notificaciones web. Prueba Chrome en Android.');
+      const {data:{user},error:authError}=await client.auth.getUser();if(authError||!user)throw Error('Inicia sesión de nuevo.');
+      const reg=await navigator.serviceWorker.register('./sw.js');
+      const ready=await navigator.serviceWorker.ready;
+      if(ready.scope!==reg.scope)throw Error('El servicio de notificaciones no coincide con esta página.');
+      let sub=await ready.pushManager.getSubscription();
+      if(sub){
+        const {data,error}=await client.from('ep_push_dispositivos').select('activo').eq('usuario_id',user.id).eq('endpoint',sub.endpoint).maybeSingle();if(error)throw error;
+        if(data?.activo){
+          if(!confirm('¿Desactivar las notificaciones solo en este dispositivo?'))return;
+          const {error:e}=await client.from('ep_push_dispositivos').update({activo:false,actualizado_en:new Date().toISOString()}).eq('usuario_id',user.id).eq('endpoint',sub.endpoint);if(e)throw e;
+          await sub.unsubscribe();alert('Notificaciones desactivadas en este dispositivo.');return;
+        }
+      }
+      if(!confirm('¿Activar las notificaciones en este dispositivo?'))return;
+      if(await Notification.requestPermission()!=='granted')throw Error('Permiso de notificaciones no concedido. Revisa los ajustes del navegador.');
+      const key=Uint8Array.from(atob(epPushKey.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+      if(sub&&sub.options.applicationServerKey&&Array.from(new Uint8Array(sub.options.applicationServerKey)).join(',')!==Array.from(key).join(',')){await sub.unsubscribe();sub=null;}
+      if(!sub)sub=await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+      const j=sub.toJSON();
+      const {error}=await client.from('ep_push_dispositivos').upsert({usuario_id:user.id,endpoint:sub.endpoint,p256dh:j.keys.p256dh,auth_key:j.keys.auth,activo:true,actualizado_en:new Date().toISOString()},{onConflict:'endpoint'});if(error)throw error;
+      alert('Notificaciones activadas en este dispositivo.');
+    }catch(e){alert('Notificaciones: '+(e.message||'No se pudo completar la operación.'));}finally{epPushButton.disabled=false;}
+  });
   const epRefreshHomeRole=()=>{
+    epPushButton.hidden=!isAdmin;epPushButton.style.display=isAdmin?'':'none';
     const home=document.getElementById('epClientHome');
     home.classList.toggle('ep-is-admin',isAdmin);
     // Distribución real 3 + 2, aplicada al DOM del administrador.
