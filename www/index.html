@@ -6480,6 +6480,48 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
   const epOpenSection=(title)=>{epClientHome.hidden=true;epPrivateInner.hidden=false;const button=[...document.querySelectorAll('[data-private-tab]')].find(b=>b.dataset.privateTab===title);if(button)button.click()};
   document.querySelectorAll('[data-home-destination]').forEach(b=>b.addEventListener('click',()=>epOpenSection(b.dataset.homeDestination)));
   document.getElementById('epBackHome').addEventListener('click',epShowHome);
+  // MFA de administración: no concede permisos en la base de datos.
+  const epAdminMfa=async()=>{
+    const mfa=client.auth.mfa;
+    const level=await mfa.getAuthenticatorAssuranceLevel();
+    if(level.error)throw level.error;
+    if(level.data.currentLevel==='aal2')return true;
+    const factors=await mfa.listFactors();
+    if(factors.error)throw factors.error;
+    let factor=factors.data.totp.find(f=>f.status==='verified');
+    const dialog=document.createElement('dialog');
+    dialog.style.cssText='background:#101010;color:#eee;border:1px solid #bba475;border-radius:12px;padding:24px;width:min(420px,90vw);max-height:90vh;overflow:auto;';
+    dialog.innerHTML='<h2 style="color:#d5bc87">Verificación de administrador</h2><p data-info></p><div data-qr></div><form><label>Código de seis dígitos<input required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" style="display:block;width:100%;margin:12px 0;padding:10px;background:#222;color:white;border:1px solid #bba475"></label><button type="submit">Verificar</button> <button type="button" data-cancel>Cancelar y cerrar sesión</button></form><p role="status" data-status></p>';
+    document.body.append(dialog);
+    let pending=null;
+    try{
+      if(!factor){
+        const enrolled=await mfa.enroll({factorType:'totp',friendlyName:'Events and Parties '+Date.now()});
+        if(enrolled.error)throw enrolled.error;
+        factor=enrolled.data;pending=factor.id;
+        const qr=document.createElement('img');qr.alt='QR privado de configuración';qr.style.cssText='width:200px;max-width:100%;background:white';
+        if(!factor.totp.qr_code.startsWith('data:image/svg+xml'))throw Error('QR no válido');
+        qr.src=factor.totp.qr_code;dialog.querySelector('[data-qr]').append(qr);
+        dialog.querySelector('[data-info]').textContent='Escanea el QR con tu aplicación de autenticación. No lo compartas. Introduce el código generado.';
+      }else dialog.querySelector('[data-info]').textContent='Introduce el código de tu aplicación de autenticación.';
+      const ok=await new Promise(resolve=>{
+        const form=dialog.querySelector('form'),status=dialog.querySelector('[data-status]'),button=form.querySelector('[type=submit]');
+        let busy=false;
+        dialog.querySelector('[data-cancel]').onclick=()=>{if(!busy)resolve(false)};
+        dialog.addEventListener('cancel',e=>{e.preventDefault();if(!busy)resolve(false)});
+        form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;button.disabled=true;
+          try{const result=await mfa.challengeAndVerify({factorId:factor.id,code:form.querySelector('input').value});
+            if(result.error)throw result.error;
+            const checked=await mfa.getAuthenticatorAssuranceLevel();
+            if(checked.error||checked.data.currentLevel!=='aal2')throw Error('Verificación incompleta');
+            pending=null;resolve(true);
+          }catch{status.textContent='No se pudo verificar el código. Inténtalo de nuevo.';form.querySelector('input').value='';}
+          finally{busy=false;button.disabled=false;}
+        };dialog.showModal();
+      });
+      return ok;
+    }finally{dialog.remove();if(pending){try{await mfa.unenroll({factorId:pending})}catch{}}}
+  };
   let epDashboardOpening=false;
   const showDashboard=async(user)=>{
     if(epDashboardOpening)return;
@@ -6490,6 +6532,11 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     try{
       isAdmin=false;
       await checkAdmin(user);
+      if(isAdmin){
+        let verified=false;
+        try{verified=await epAdminMfa()}catch{message.textContent='No se pudo iniciar la verificación de seguridad.';}
+        if(!verified){await client.auth.signOut();isAdmin=false;epRefreshHomeRole();showLogin();message.textContent='Acceso administrativo no verificado. Inicia sesión de nuevo.';return;}
+      }
       const {data:session}=await client.auth.getUser();
       if(session?.user?.id!==user.id)return;
       epRefreshHomeRole();
