@@ -6721,5 +6721,38 @@ if(gal){const dialog=document.createElement('dialog');dialog.className='ep-galle
 #privateDashboard #epClientHome.ep-is-admin .ep-task-horizontal-grid>.ep-task-has-pending{border-color:#d5bb8b!important;}
 @media(max-width:600px){#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details[open]>.ep-task-horizontal-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}#privateDashboard #epClientHome.ep-is-admin .ep-task-horizontal-grid>button:last-child{grid-column:1/-1!important;}}
 </style>
+<style id="ep-admin-mobile-final-fit">
+@media screen and (max-width:700px){
+#privateDashboard:has(#epClientHome.ep-is-admin):not([hidden]){padding-bottom:0!important;overflow-y:auto!important;}
+#privateDashboard:has(#epClientHome.ep-is-admin) #epLuxurySidebar:not([hidden]){display:none!important;}
+#privateDashboard:has(#epClientHome.ep-is-admin) .private-top{height:48px!important;min-height:48px!important;padding:4px 10px!important;}
+#privateDashboard:has(#epClientHome.ep-is-admin) .private-top img{width:30px!important;height:30px!important;}
+#privateDashboard #epClientHome.ep-is-admin:not([hidden]){display:flex!important;flex-direction:column!important;gap:5px!important;padding:6px 9px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-intro{flex:0 0 auto!important;min-height:0!important;height:auto!important;padding:7px 10px!important;margin:0!important;gap:2px!important;border-radius:10px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-intro>span{display:none!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-intro h1{font-size:clamp(19px,5vw,25px)!important;margin:0!important;line-height:1.1!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-intro p{font-size:10px!important;line-height:1.2!important;margin:0!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-alerts{flex:0 0 auto!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;grid-auto-rows:auto!important;gap:4px!important;margin:0!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-premium-stat{min-height:38px!important;height:auto!important;padding:3px 2px!important;gap:2px 4px!important;background:#191919!important;font-size:10px!important;line-height:1.1!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-premium-stat strong,#privateDashboard #epClientHome.ep-is-admin .ep-stat-icon{font-size:15px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details>summary{display:list-item!important;padding:6px 8px!important;line-height:1.2!important;background:#171717;border:1px solid #66563c;border-radius:6px;color:#e0cba6;font-size:11px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-premium-task-details[open]>.ep-task-horizontal-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px!important;margin-top:3px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-task-horizontal-grid>button:last-child{grid-column:1/-1!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-task-horizontal-grid>.ep-premium-stat{min-height:32px!important;padding:2px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid{flex:0 0 auto!important;height:auto!important;min-height:0!important;grid-template-rows:repeat(3,auto)!important;grid-auto-rows:auto!important;gap:5px!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile:not([hidden]){height:auto!important;min-height:clamp(70px,13dvh,100px)!important;padding:clamp(31px,6dvh,48px) 7px 5px!important;border-radius:9px!important;background:#171717!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile::before{height:clamp(28px,5.5dvh,45px)!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile strong{font-size:12px!important;line-height:1.1!important;background:transparent!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-tile small{font-size:10px!important;line-height:1.15!important;}
+#privateDashboard #epClientHome.ep-is-admin .ep-home-grid>.ep-home-profile:not([hidden]){height:auto!important;}
+#privateDashboard #epClientHome.ep-is-admin #epLuxuryMotto{height:auto!important;min-height:clamp(58px,11dvh,88px)!important;max-height:none!important;padding:4px!important;justify-content:center!important;border-radius:9px!important;}
+#privateDashboard #epClientHome.ep-is-admin #epLuxuryMotto img{width:23px!important;height:23px!important;max-height:23px!important;}
+#privateDashboard #epClientHome.ep-is-admin #epLuxuryMotto .ep-motto-text strong{font-size:16px!important;}
+#privateDashboard #epClientHome.ep-is-admin #epLuxuryMotto .ep-motto-text span{font-size:8px!important;}
+#privateDashboard #epClientHome.ep-is-admin:has(.ep-premium-task-details[open]) .ep-home-grid>.ep-home-tile:not([hidden]){min-height:65px!important;padding-top:29px!important;}
+#privateDashboard #epClientHome.ep-is-admin:has(.ep-premium-task-details[open]) .ep-home-grid>.ep-home-tile::before{height:26px!important;}
+}
+</style>
 </body>
 </html>
