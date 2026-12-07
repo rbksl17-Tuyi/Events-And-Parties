@@ -3208,7 +3208,10 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 </style>
 <style>.ep-billing-panel{margin-top:14px;padding:14px;border:1px solid #66563c;border-radius:10px;background:#101010;color:#eee}.ep-billing-panel h4{color:#d5bc87}.ep-billing-panel details{margin:8px 0}.ep-billing-panel p{overflow-wrap:anywhere}.ep-billing-panel form{display:grid;gap:8px}.ep-billing-panel input,.ep-billing-panel select{max-width:100%;min-width:0}</style><style>.ep-org-mount-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ep-org-mount-gallery button{display:flex;align-items:center;gap:8px;text-align:left;background:#101010;margin:0}.ep-org-mount-gallery button[aria-pressed=true]{border-color:#e0c58b;background:#282116}.ep-org-mount-gallery img{width:72px;height:56px;object-fit:contain;border-radius:4px}.ep-org-create-preview{width:100%;height:130px;object-fit:cover;border-radius:10px;display:block;margin-bottom:12px}@media(max-width:600px){.ep-org-mount-gallery{grid-template-columns:1fr}}</style><style>
 .ep-wedding-attach-slot[hidden],.ep-org-form [hidden]{display:none!important}.ep-wedding-attach{display:grid;gap:10px;background:#0b0b0b;border:1px solid #62543b;border-radius:12px;padding:12px;margin:6px 0 12px;color:#eee}.ep-wedding-platform{display:grid;gap:7px;background:#171717;border-radius:9px;padding:10px;min-width:0}.ep-wedding-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ep-wedding-head a,.ep-wedding-head button{margin-left:auto;color:#d5bc87}.ep-wedding-logo{font-weight:bold;font-size:25px}.ep-wedding-attach label{display:grid;gap:5px}.ep-wedding-attach input{min-width:0;width:100%;box-sizing:border-box}.ep-wedding-attach input[type=file]{font-size:12px;padding:8px}.ep-org-form input[type=checkbox]{width:19px!important;height:19px!important;min-height:0!important;padding:0!important;accent-color:#c6ad79;display:inline-block!important;margin:0 8px;vertical-align:middle}.ep-org-form label:has(>input[type=checkbox]){display:flex!important;align-items:center;justify-content:space-between;gap:8px}
-</style></head>
+</style><style id="ep-profile-new-style">
+.ep-profile-new{display:grid;gap:12px;background:#080808;color:#eee;padding:4px;max-width:1100px;margin:auto;color-scheme:dark}.ep-profile-header{min-height:110px;padding:24px;background:linear-gradient(90deg,#080808ee,#08080844),url('media/actuacion-1.jpg') center/cover;border-radius:10px}.ep-profile-header h3{color:#d5bc87!important;margin:0}.ep-profile-header p{margin:4px 0}.ep-profile-new details{background:#141414!important;border:1px solid #39332a!important;border-radius:9px!important;padding:0!important;box-shadow:none!important}.ep-profile-new summary{cursor:pointer;padding:15px!important;color:#d5bc87!important}.ep-profile-new summary small{display:block;color:#aaa;margin-left:18px}.ep-profile-new form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:15px}.ep-profile-new label{display:grid;gap:5px;color:#ddd}.ep-profile-new input,.ep-profile-new select,.ep-profile-new textarea{width:100%;min-width:0;background:#202020!important;color:#eee!important;border:1px solid #51483a!important;border-radius:6px;padding:10px}.ep-profile-new button{background:#c6ad79!important;color:#080808!important;border:0!important;border-radius:6px;padding:10px;box-shadow:none!important}.ep-profile-new form>button,.ep-profile-new form>p,.ep-profile-new textarea{grid-column:1/-1}.ep-profile-new details>p,.ep-profile-new .ep-msg>div{padding:0 15px}.ep-profile-new button:disabled{opacity:.5}.ep-profile-new .ep-msg-item{overflow-wrap:anywhere}@media(max-width:700px){.ep-profile-new form{grid-template-columns:1fr}.ep-profile-header{min-height:90px;padding:15px}}
+</style>
+</head>
 <body><script>
 window.epMessages = function(cl, id, admin, root){
  const d=document.createElement('details'); d.className='ep-msg'; const title=document.createElement('summary');title.textContent=admin?'Mensajes del cliente':'Mensajes al administrador';d.append(title);const list=document.createElement('div'), status=document.createElement('p'), form=document.createElement('form'), input=document.createElement('textarea'), send=document.createElement('button');input.required=true;input.maxLength=4000;input.placeholder='Escribe tu mensaje…';send.type='submit';send.textContent='Enviar mensaje';form.append(input,send);d.append(list,form,status);root.append(d);
@@ -5003,35 +5006,23 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     eventBody.replaceChildren();
     const {data:{user},error}=await client.auth.getUser();
     if(error||!user){eventBody.textContent='Inicia sesión para consultar tu perfil.';return}
-    const box=document.createElement('section');box.className='ep-client-form';
-    box.append(budgetNode('h3','Mis datos de registro'));
-    addDetail(box,'Nombre y apellidos',user.user_metadata?.nombre||user.user_metadata?.full_name||'No indicado');
-    addDetail(box,'Correo electrónico',user.email||'No indicado');
-    const phoneForm=document.createElement('form');phoneForm.className='ep-phone-form';
-    const phoneLabel=document.createElement('label');phoneLabel.textContent='Teléfono de contacto';
-    const phone=document.createElement('input');phone.type='tel';phone.autocomplete='tel';phone.placeholder='Añade tu teléfono (opcional)';
-    phone.value=user.user_metadata?.telefono||user.phone||'';phone.maxLength=25;
-    const save=budgetButton('Guardar teléfono',()=>{});save.type='submit';
-    const notice=budgetNode('p','');notice.setAttribute('role','status');
-    phoneForm.append(phoneLabel,phone,save,notice);
-    phoneForm.addEventListener('submit',async e=>{
-      e.preventDefault();save.disabled=true;notice.textContent='Guardando…';
-      const {error:saveError}=await client.auth.updateUser({data:{...user.user_metadata,telefono:phone.value.trim()}});
-      notice.textContent=saveError?'No se pudo guardar: '+saveError.message:'Teléfono guardado correctamente.';
-      save.disabled=false;
-    });
-    box.append(phoneForm);eventBody.append(box);window.epMessages(client,user.id,false,eventBody);
-    const history=document.createElement('section');history.className='ep-client-form';
-    history.append(budgetNode('h3','Mis eventos y celebraciones'));eventBody.append(history);
-    const {data:events,error:err}=await client.from('ep_eventos').select('*').eq('cliente_id',user.id);
-    if(err){history.append(budgetNode('p','No se pudo consultar el historial: '+err.message));return}
-    if(!events?.length){history.append(budgetNode('p','Todavía no tienes eventos registrados.'));return}
-    const normalized=events.map(normalizeEpEvent).sort((a,b)=>(b.fecha_evento||'').localeCompare(a.fecha_evento||''));
-    normalized.forEach(ev=>{
-      const item=document.createElement('article');item.className='ep-budget-card';
-      item.append(budgetNode('h3',ev.nombrecliente||ev.tipo_evento||'Celebración'),budgetNode('p','Fecha del evento: '+(ev.fecha_evento?formatDate(ev.fecha_evento):'Por concretar')));
-      history.append(item);
-    });
+    if(eventTitle.textContent!=='Mi perfil')return;
+    const root=budgetNode('div');root.className='ep-profile-new';eventBody.append(root);
+    const header=budgetNode('div');header.className='ep-profile-header';header.append(budgetNode('h3','Mi cuenta personal'),budgetNode('p','Cliente de Events and Parties'));root.append(header);
+    const panel=(title,desc)=>{const d=budgetNode('details');const sum=budgetNode('summary');sum.append(budgetNode('strong',title),budgetNode('small',desc));d.append(sum);root.append(d);return d};
+    const field=(form,key,title,value,type='text')=>{const l=budgetNode('label',title),i=budgetNode('input');i.name=key;i.type=type;i.value=value||'';i.maxLength=500;l.append(i);form.append(l);return i};
+    const formFor=(d,label,handler)=>{const f=budgetNode('form');f.className='ep-profile-form';const btn=budgetNode('button',label);btn.type='submit';const status=budgetNode('p','');status.setAttribute('role','status');d.append(f);f.addEventListener('submit',async e=>{e.preventDefault();btn.disabled=true;status.textContent='Guardando…';try{await handler(f);status.textContent='Cambios guardados correctamente.'}catch(e){status.textContent=e.message||'No se pudo guardar.'}finally{btn.disabled=false}});return {f,finish:()=>f.append(btn,status)}};
+    const personal=panel('Datos personales','Gestiona tus datos de contacto');
+    const pf=formFor(personal,'Guardar cambios',async f=>{const v=Object.fromEntries(new FormData(f));const {error}=await client.auth.updateUser({data:{nombre:v.nombre.trim(),full_name:v.nombre.trim(),telefono:v.telefono.trim()}});if(error)throw error});
+    field(pf.f,'nombre','Nombre y apellidos',user.user_metadata?.nombre||user.user_metadata?.full_name).required=true;
+    field(pf.f,'email','Correo electrónico',user.email,'email').disabled=true;field(pf.f,'telefono','Teléfono',user.user_metadata?.telefono||user.phone,'tel').maxLength=25;pf.finish();
+    const fiscal=panel('Datos de facturación','Información fiscal para futuras contrataciones');
+    const ff=formFor(fiscal,'Guardar datos fiscales',async f=>{const {error}=await client.rpc('ep_guardar_perfil_fiscal',{p_datos:Object.fromEntries(new FormData(f))});if(error)throw error});
+    const fiscalInputs={};for(const [key,title] of epBillingFields){if(key==='tipo'){const l=budgetNode('label',title),i=budgetNode('select');i.name=key;for(const v of ['PARTICULAR','EMPRESA']){const o=budgetNode('option',v);o.value=v;i.append(o)}l.append(i);ff.f.append(l);fiscalInputs[key]=i}else{const i=field(ff.f,key,title,key==='pais'?'España':key==='email'?user.email:key==='nombre'?user.user_metadata?.nombre:'',key==='email'?'email':key==='telefono'?'tel':'text');i.required=true;fiscalInputs[key]=i}}ff.finish();
+    const fiscalStatus=budgetNode('p','Cargando datos fiscales…');fiscal.append(fiscalStatus);const fiscalButton=ff.f.querySelector('button');fiscalButton.disabled=true;
+    const messages=budgetNode('div');messages.className='ep-profile-messages';root.append(messages);window.epMessages(client,user.id,false,messages);
+    const security=panel('Seguridad','Gestiona tu contraseña');const sf=formFor(security,'Cambiar contraseña',async f=>{const v=Object.fromEntries(new FormData(f));if(v.password!==v.confirm)throw Error('Las contraseñas no coinciden.');if(v.password.length<12)throw Error('Utiliza al menos 12 caracteres.');const {error}=await client.auth.updateUser({password:v.password});if(error)throw error;f.reset()});for(const [k,t] of [['password','Nueva contraseña'],['confirm','Confirmar contraseña']]){const i=field(sf.f,k,t,'','password');i.required=true;i.minLength=12;i.autocomplete='new-password'}sf.finish();
+    const {data:saved,error:fe}=await client.from('ep_datos_fiscales').select('*').eq('cliente_id',user.id).maybeSingle();if(fe){fiscalStatus.textContent='No se pudieron cargar los datos fiscales.';return}for(const [k,i] of Object.entries(fiscalInputs))if(saved?.[k]!=null)i.value=saved[k];fiscalStatus.textContent='Los cambios no modifican facturas ni datos fiscales ya registrados en presupuestos.';fiscalButton.disabled=false;
   };
   const loadEvents=async()=>{
     if(!client)return;
