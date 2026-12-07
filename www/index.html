@@ -5015,12 +5015,26 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     const fiscalStatus=budgetNode('p','Cargando datos fiscales…');fiscal.append(fiscalStatus);const fiscalButton=ff.f.querySelector('button');fiscalButton.disabled=true;
     const messages=budgetNode('div');messages.className='ep-profile-messages';root.append(messages);window.epMessages(client,user.id,false,messages);
     const security=panel('Seguridad','Gestiona tu contraseña');const sf=formFor(security,'Cambiar contraseña',async f=>{const v=Object.fromEntries(new FormData(f));if(v.password!==v.confirm)throw Error('Las contraseñas no coinciden.');if(v.password.length<12)throw Error('Utiliza al menos 12 caracteres.');const {error}=await client.auth.updateUser({password:v.password});if(error)throw error;f.reset()});for(const [k,t] of [['password','Nueva contraseña'],['confirm','Confirmar contraseña']]){const i=field(sf.f,k,t,'','password');i.required=true;i.minLength=12;i.autocomplete='new-password'}sf.finish();
-    const privacy=panel('Privacidad y seguridad de la cuenta','Gestiona tus derechos y sesiones');
-    privacy.append(budgetNode('p',user.email_confirmed_at?'Correo electrónico verificado':'Correo electrónico pendiente de verificar'));
-    privacy.append(budgetButton('Activar o verificar doble autenticación',async()=>{try{if(await epAdminMfa(false))alert('Segundo factor verificado.');}catch{alert('No se pudo completar la verificación.')}}));
-    privacy.append(budgetButton('Cerrar todas las sesiones',async()=>{if(!confirm('¿Cerrar todas las sesiones de tu cuenta?'))return;const {error}=await client.auth.signOut({scope:'global'});if(error)alert('No se pudieron cerrar las sesiones.');else location.reload();}));
-    for(const [label,msg] of [['Solicitar copia de mis datos','Solicito acceso y copia de mis datos personales.'],['Solicitar eliminación de mi cuenta','Solicito la supresión de mi cuenta y de los datos que no deban conservarse legalmente.']])privacy.append(budgetButton(label,async()=>{if(!confirm('¿Enviar esta solicitud al administrador?'))return;const {error}=await client.from('ep_mensajes').insert({cliente_id:user.id,de_admin:false,mensaje:msg});alert(error?'No se pudo enviar la solicitud.':'Solicitud enviada. Se tramitará conforme a la normativa aplicable.');}));
-    for(const [label,key] of [['Política de privacidad','privacidad'],['Cookies y almacenamiento','cookies']]){const a=budgetNode('a',label);a.href='#ep-legal-'+key;a.dataset.epLegal=key;privacy.append(a);}
+    const privacy=panel('Privacidad y seguridad de la cuenta','Gestiona tus sesiones y consulta tus derechos');
+    const privacyContent=budgetNode('div');privacyContent.className='ep-privacy-content';privacy.append(privacyContent);
+    const emailStatus=budgetNode('p',user.email_confirmed_at?'Correo electrónico verificado':'Correo electrónico pendiente de verificar');emailStatus.className='ep-privacy-email';privacyContent.append(emailStatus);
+    const actions=budgetNode('div');actions.className='ep-privacy-actions';privacyContent.append(actions);
+    const closeSessions=budgetButton('Cerrar todas las sesiones',async()=>{
+      if(!confirm('¿Cerrar las sesiones de tu cuenta en todos tus dispositivos? Tendrás que volver a iniciar sesión.'))return;
+      closeSessions.disabled=true;
+      try{const {error}=await client.auth.signOut({scope:'global'});if(error)throw error;location.reload();}
+      catch{alert('No se pudieron cerrar las sesiones. Inténtalo de nuevo.');closeSessions.disabled=false;}
+    });actions.append(closeSessions);
+    const deleteAccount=budgetButton('Solicitar eliminación de mi cuenta',async()=>{
+      if(!confirm('¿Enviar una solicitud de eliminación de tu cuenta al administrador? Los documentos y datos de conservación obligatoria podrán conservarse durante el plazo legal.'))return;
+      deleteAccount.disabled=true;
+      try{const {error}=await client.from('ep_mensajes').insert({cliente_id:user.id,de_admin:false,mensaje:'Solicito la supresión de mi cuenta y de los datos que no deban conservarse legalmente.'});if(error)throw error;alert('Solicitud enviada. Se tramitará conforme a la normativa aplicable.');}
+      catch{alert('No se pudo enviar la solicitud. Puedes ejercer tus derechos mediante el correo indicado en la política de privacidad.');}
+      finally{deleteAccount.disabled=false;}
+    });deleteAccount.classList.add('ep-privacy-delete');actions.append(deleteAccount);
+    const rights=budgetNode('p','Para solicitar una copia de tus datos o ejercer tus demás derechos, utiliza el correo de contacto indicado en la política de privacidad.');rights.className='ep-privacy-rights';privacyContent.append(rights);
+    const legalLinks=budgetNode('div');legalLinks.className='ep-privacy-links';privacyContent.append(legalLinks);
+    for(const [label,key] of [['Política de privacidad','privacidad'],['Política de cookies y almacenamiento','cookies']]){const a=budgetNode('a',label);a.href='#ep-legal-'+key;a.dataset.epLegal=key;legalLinks.append(a);}
     const {data:saved,error:fe}=await client.from('ep_datos_fiscales').select('*').eq('cliente_id',user.id).maybeSingle();if(fe){fiscalStatus.textContent='No se pudieron cargar los datos fiscales.';return}for(const [k,i] of Object.entries(fiscalInputs))if(saved?.[k]!=null)i.value=saved[k];fiscalStatus.textContent='Los cambios no modifican facturas ni datos fiscales ya registrados en presupuestos.';fiscalButton.disabled=false;
   };
   const loadEvents=async()=>{
@@ -6487,7 +6501,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
   document.querySelectorAll('[data-home-destination]').forEach(b=>b.addEventListener('click',()=>epOpenSection(b.dataset.homeDestination)));
   document.getElementById('epBackHome').addEventListener('click',epShowHome);
   // MFA de administración: no concede permisos en la base de datos.
-  const epAdminMfa=async(admin=true)=>{
+  const epAdminMfa=async(admin=true,allowEnroll=false)=>{
     const mfa=client.auth.mfa;
     const level=await mfa.getAuthenticatorAssuranceLevel();
     if(level.error)throw level.error;
@@ -6495,38 +6509,89 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     const factors=await mfa.listFactors();
     if(factors.error)throw factors.error;
     let factor=factors.data.totp.find(f=>f.status==='verified');
+    if(!factor&&!allowEnroll)return false;
     const dialog=document.createElement('dialog');
-    dialog.style.cssText='background:#101010;color:#eee;border:1px solid #bba475;border-radius:12px;padding:24px;width:min(420px,90vw);max-height:90vh;overflow:auto;';
-    dialog.innerHTML='<h2 style="color:#d5bc87">'+(admin?'Verificación de administrador':'Verificación de seguridad')+'</h2><p data-info></p><div data-qr></div><form><label>Código de seis dígitos<input required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" style="display:block;width:100%;margin:12px 0;padding:10px;background:#222;color:white;border:1px solid #bba475"></label><button type="submit">Verificar</button> <button type="button" data-cancel>Cancelar y cerrar sesión</button></form><p role="status" data-status></p>';
+    dialog.className='ep-mfa-dialog';
+    dialog.id='epMfaDialog';
+    dialog.setAttribute('aria-labelledby','epMfaTitle');
+    dialog.innerHTML=`<style>
+      dialog#epMfaDialog.ep-mfa-dialog{visibility:visible!important;box-sizing:border-box!important;position:fixed!important;inset:0!important;margin:auto!important;width:min(440px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 28px)!important;overflow:auto!important;overscroll-behavior:contain;background:#101010!important;color:#f5f2eb!important;color-scheme:dark!important;border:1px solid #a48d62!important;border-radius:14px!important;padding:20px!important;text-align:left!important;font:15px/1.5 system-ui,sans-serif!important;box-shadow:0 12px 60px #000b!important;}
+      .ep-mfa-dialog::backdrop{background:rgba(0,0,0,.82)!important;}
+      .ep-mfa-dialog h2{color:#d5bc87!important;font-size:21px!important;line-height:1.25!important;margin:0 0 12px!important;}
+      .ep-mfa-dialog p,.ep-mfa-dialog label,.ep-mfa-dialog summary,.ep-mfa-dialog small{color:#f5f2eb!important;line-height:1.5!important;}
+      .ep-mfa-dialog p{margin:8px 0!important;}
+      .ep-mfa-dialog details{border:1px solid #494134!important;border-radius:8px!important;margin:10px 0!important;padding:10px!important;}
+      .ep-mfa-dialog summary{cursor:pointer!important;font-weight:650!important;}
+      .ep-mfa-dialog form{display:grid!important;gap:10px!important;margin-top:16px!important;}
+      .ep-mfa-dialog input{box-sizing:border-box!important;display:block!important;width:100%!important;min-height:48px!important;background:#222!important;color:#fff!important;border:1px solid #bba475!important;border-radius:8px!important;padding:10px!important;font-size:16px!important;}
+      .ep-mfa-dialog input[data-code]{font-size:26px!important;letter-spacing:5px!important;text-align:center!important;font-variant-numeric:tabular-nums!important;}
+      .ep-mfa-dialog button{appearance:none!important;display:block!important;box-sizing:border-box!important;width:100%!important;min-height:44px!important;margin:4px 0!important;padding:10px 12px!important;border-radius:8px!important;border:1px solid #bba475!important;background:#181818!important;color:#f5f2eb!important;font:600 14px/1.3 system-ui,sans-serif!important;cursor:pointer!important;white-space:normal!important;}
+      .ep-mfa-dialog button[data-verify]{background:#d5bc87!important;color:#16120b!important;}
+      .ep-mfa-dialog button:disabled{opacity:.6!important;cursor:wait!important;}
+      .ep-mfa-dialog [data-status]{min-height:1.5em;color:#e6c992!important;overflow-wrap:anywhere;}
+      .ep-mfa-dialog img{display:block!important;max-width:100%!important;height:auto!important;margin:12px auto!important;}
+      .ep-mfa-dialog [hidden]{display:none!important;}
+    </style><h2 id="epMfaTitle" tabindex="-1">${admin?'Verificación de administrador':'Verificación de seguridad'}</h2>
+    <p data-info></p>
+    <div data-setup hidden>
+      <details data-manual open><summary>Configurar desde este mismo móvil</summary>
+      <p>En tu aplicación de autenticación, añade una cuenta mediante clave de configuración manual. Nombre: Events and Parties. Tipo: basada en el tiempo (TOTP).</p>
+      <button type="button" data-reveal>Mostrar clave privada de configuración</button>
+      <div data-key-panel hidden><label>Clave de configuración<input data-key type="text" readonly autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Clave privada de configuración"></label><button type="button" data-copy>Copiar clave</button></div>
+      <small>No compartas la clave ni el QR. Si copias la clave, borra después el contenido del portapapeles de tu dispositivo.</small></details>
+      <details data-qr-detail><summary>Escanear QR desde otro dispositivo</summary><div data-qr></div></details>
+      <p>Cuando hayas añadido la cuenta, vuelve aquí e introduce el código de seis dígitos que aparece en tu aplicación.</p>
+    </div>
+    <form><label for="epMfaCode">Código de seis dígitos</label><input id="epMfaCode" data-code required type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" aria-describedby="epMfaHelp"><small id="epMfaHelp">Abre tu autenticador para consultar el código. No se envía por SMS ni por correo.</small><button type="submit" data-verify>Verificar y continuar</button><button type="button" data-cancel>Cancelar y cerrar sesión</button></form><p role="status" aria-live="polite" data-status></p>`;
     document.body.append(dialog);
     let pending=null;
     try{
+      const setup=dialog.querySelector('[data-setup]');
+      const status=dialog.querySelector('[data-status]');
+      const code=dialog.querySelector('[data-code]');
       if(!factor){
         const enrolled=await mfa.enroll({factorType:'totp',friendlyName:'Events and Parties '+Date.now()});
         if(enrolled.error)throw enrolled.error;
         factor=enrolled.data;pending=factor.id;
-        const qr=document.createElement('img');qr.alt='QR privado de configuración';qr.style.cssText='width:200px;max-width:100%;background:white';
+        if(typeof factor.totp?.secret!=='string'||!factor.totp.secret)throw Error('Clave no disponible');
+        const qr=document.createElement('img');qr.alt='QR privado de configuración';qr.width=200;qr.style.background='white';
         if(!factor.totp.qr_code.startsWith('data:image/svg+xml'))throw Error('QR no válido');
         qr.src=factor.totp.qr_code;dialog.querySelector('[data-qr]').append(qr);
-        dialog.querySelector('[data-info]').textContent='Escanea el QR con tu aplicación de autenticación. No lo compartas. Introduce el código generado.';
-      }else dialog.querySelector('[data-info]').textContent='Introduce el código de tu aplicación de autenticación.';
+        setup.hidden=false;
+        const key=dialog.querySelector('[data-key]'),panel=dialog.querySelector('[data-key-panel]'),reveal=dialog.querySelector('[data-reveal]');
+        reveal.onclick=()=>{
+          panel.hidden=!panel.hidden;
+          key.value=panel.hidden?'':factor.totp.secret;
+          reveal.textContent=panel.hidden?'Mostrar clave privada de configuración':'Ocultar clave privada';
+        };
+        dialog.querySelector('[data-copy]').onclick=async()=>{
+          try{await navigator.clipboard.writeText(factor.totp.secret);status.textContent='Clave copiada. Pégala en el autenticador y vuelve a esta pantalla.';}
+          catch{key.focus();key.select();status.textContent='Selecciona Copiar en el menú de tu móvil.';}
+        };
+        dialog.querySelector('[data-info]').textContent='Configura tu autenticador una sola vez. Puedes hacerlo con este mismo móvil, sin escanear ningún QR.';
+      }else dialog.querySelector('[data-info]').textContent='Abre la cuenta Events and Parties que ya tienes configurada en tu autenticador e introduce el código actual.';
+      code.addEventListener('input',()=>{code.value=code.value.replace(/[^0-9]/g,'').slice(0,6);});
       const ok=await new Promise(resolve=>{
-        const form=dialog.querySelector('form'),status=dialog.querySelector('[data-status]'),button=form.querySelector('[type=submit]');
+        const form=dialog.querySelector('form'),button=form.querySelector('[type=submit]');
         let busy=false;
         dialog.querySelector('[data-cancel]').onclick=()=>{if(!busy)resolve(false)};
         dialog.addEventListener('cancel',e=>{e.preventDefault();if(!busy)resolve(false)});
-        form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;button.disabled=true;
-          try{const result=await mfa.challengeAndVerify({factorId:factor.id,code:form.querySelector('input').value});
+        form.onsubmit=async e=>{e.preventDefault();if(busy)return;
+          if(!/^[0-9]{6}$/.test(code.value)){status.textContent='Introduce exactamente seis dígitos.';code.focus();return;}
+          busy=true;button.disabled=true;status.textContent='Verificando…';
+          try{const result=await mfa.challengeAndVerify({factorId:factor.id,code:code.value});
             if(result.error)throw result.error;
+            // No eliminar un factor que el servidor ya haya verificado.
+            pending=null;
             const checked=await mfa.getAuthenticatorAssuranceLevel();
             if(checked.error||checked.data.currentLevel!=='aal2')throw Error('Verificación incompleta');
-            pending=null;resolve(true);
-          }catch{status.textContent='No se pudo verificar el código. Inténtalo de nuevo.';form.querySelector('input').value='';}
+            resolve(true);
+          }catch{status.textContent='No se pudo verificar. Comprueba el código actual y que la fecha y hora del móvil sean automáticas.';code.value='';code.focus();}
           finally{busy=false;button.disabled=false;}
-        };dialog.showModal();
+        };dialog.showModal();if(setup.hidden)code.focus();else dialog.querySelector('h2').focus();
       });
       return ok;
-    }finally{dialog.remove();if(pending){try{await mfa.unenroll({factorId:pending})}catch{}}}
+    }finally{dialog.querySelector('[data-key]').value='';dialog.querySelector('[data-code]').value='';dialog.remove();if(pending){try{await mfa.unenroll({factorId:pending})}catch{}}}
   };
   let epDashboardOpening=false;
   const showDashboard=async(user)=>{
@@ -6538,12 +6603,14 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     try{
       isAdmin=false;
       await checkAdmin(user);
-      if(isAdmin){
+      // No exigir el alta de un autenticador. Respetar los factores ya verificados.
+      const factors=await client.auth.mfa.listFactors();
+      if(factors.error){await client.auth.signOut({scope:'local'});isAdmin=false;epRefreshHomeRole();showLogin();message.textContent='No se pudo comprobar la seguridad de la cuenta.';return;}
+      if(factors.data.totp.some(f=>f.status==='verified')){
         let verified=false;
-        try{verified=await epAdminMfa()}catch{message.textContent='No se pudo iniciar la verificación de seguridad.';}
-        if(!verified){await client.auth.signOut();isAdmin=false;epRefreshHomeRole();showLogin();message.textContent='Acceso administrativo no verificado. Inicia sesión de nuevo.';return;}
+        try{verified=await epAdminMfa(isAdmin,false);}catch{message.textContent='No se pudo iniciar la verificación de seguridad.';}
+        if(!verified){await client.auth.signOut({scope:'local'});isAdmin=false;epRefreshHomeRole();showLogin();message.textContent='Acceso no verificado. Inicia sesión de nuevo.';return;}
       }
-      if(!isAdmin){const factors=await client.auth.mfa.listFactors();if(factors.error){await client.auth.signOut();showLogin();message.textContent='No se pudo comprobar la seguridad de la cuenta.';return;}if(factors.data.totp.some(f=>f.status==='verified')&&!await epAdminMfa(false)){await client.auth.signOut();showLogin();return;}}
       const {data:session}=await client.auth.getUser();
       if(session?.user?.id!==user.id)return;
       epRefreshHomeRole();
@@ -7428,7 +7495,7 @@ body:has(#privateDashboard:not([hidden])) > main > :not(#privateDashboard):not(:
 </style>
 <style id="ep-legal-style">.ep-legal-links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px;padding:22px 14px;background:#080808}.ep-legal-links a,.ep-legal-notice a,#epLegalDialog a{color:#d5bc87;text-decoration:underline;text-underline-offset:3px}.ep-legal-notice{font-size:13px;line-height:1.55;color:#ddd;margin:12px 0}#epLegalDialog{position:fixed;inset:0;margin:auto;width:min(760px,94vw);max-height:88dvh;background:#101010;color:#eee;border:1px solid #786746;border-radius:12px;padding:0;overflow:auto;visibility:visible!important;z-index:2147483647;color-scheme:dark}#epLegalDialog::backdrop{background:#000c}.ep-legal-head{position:sticky;top:0;background:#101010;display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:1px solid #50452f;color:#d5bc87;gap:12px}.ep-legal-head button{background:#191919;color:#e3cfa4;border:1px solid #786746;border-radius:6px;padding:8px 12px}.ep-legal-body{padding:18px 22px 26px;line-height:1.65;font-size:15px}.ep-legal-body h2,.ep-legal-body h3{color:#d5bc87}.ep-legal-body section[hidden]{display:none!important}</style><dialog id="epLegalDialog" aria-labelledby="epLegalTitle"><div class="ep-legal-head"><strong id="epLegalTitle">Información legal</strong><button type="button" id="epLegalClose" aria-label="Cerrar información legal">Cerrar ×</button></div><div class="ep-legal-body">
 <section data-ep-legal-section="aviso"><h2>Aviso legal</h2><p>Events and Parties · www.eventsandparties.es</p><p>Titular: Diego Pérez Robeta, profesional persona física. NIF: 72064808N. Domicilio profesional: Calle Montevideo 25, bajo izquierda, Santander, Cantabria, España. Contacto: <a href="mailto:perezrobeta@gmail.com">perezrobeta@gmail.com</a> · <a href="tel:+34652799029">652 79 90 29</a>.</p><p>La web informa sobre servicios de DJ, música, sonido, iluminación y eventos y permite solicitar presupuestos y gestionar contrataciones. El acceso al área privada requiere una cuenta autorizada. No se permite acceder a cuentas ajenas ni utilizar el servicio de forma ilícita.</p><p>Los contenidos propios están protegidos por la normativa de propiedad intelectual; los contenidos de terceros pertenecen a sus respectivos titulares. Los enlaces externos se rigen por las condiciones de sus proveedores. Nada de lo anterior limita los derechos imperativos del consumidor.</p></section>
-<section data-ep-legal-section="privacidad"><h2>Política de privacidad</h2><p>Responsable: el titular identificado en el aviso legal. Contacto para ejercer derechos: <a href="mailto:perezrobeta@gmail.com">perezrobeta@gmail.com</a>.</p><h3>Datos, finalidades y bases jurídicas</h3><p>Tratamos datos de identificación y contacto, cuenta, solicitudes, fechas y lugares de eventos, preferencias musicales, mensajes, documentos, contratos y datos fiscales para atender solicitudes, gestionar la cuenta y ejecutar la contratación (art. 6.1.b RGPD). Los datos necesarios para facturación y obligaciones fiscales se tratan por obligación legal (art. 6.1.c). La seguridad y prevención de abusos pueden basarse en el interés legítimo (art. 6.1.f), sujeto a ponderación. Las comunicaciones comerciales no necesarias y tecnologías opcionales requieren la base jurídica correspondiente y, cuando proceda, consentimiento revocable.</p><p>Los campos obligatorios son necesarios para la finalidad indicada; sin ellos puede no ser posible tramitar la solicitud. No adjuntes información de terceros que no estés autorizado a facilitar ni documentación innecesaria.</p><h3>Destinatarios y servicios externos</h3><p>La gestión de cuentas, base de datos y documentos utiliza Supabase; la publicación web utiliza GitHub Pages. La página carga recursos de jsDelivr y Unsplash. Al utilizar enlaces a WhatsApp, correo, Instagram, Spotify, TIDAL o YouTube, intervienen los proveedores correspondientes, sujetos a sus propias políticas. Los datos pueden comunicarse a proveedores necesarios para prestar el servicio y a autoridades cuando exista obligación legal. No se venden datos personales. La ubicación de tratamiento y las garantías aplicables a posibles transferencias internacionales deben verificarse con cada proveedor antes de publicar esta política como definitiva.</p><h3>Conservación</h3><p>Los datos se conservarán mientras sean necesarios para la solicitud, la cuenta o la contratación y posteriormente durante los plazos legales de conservación y prescripción aplicables. Los datos que deban conservarse por obligación legal se limitarán a esa finalidad. Las preferencias opcionales se conservarán hasta su retirada o cuando dejen de ser necesarias.</p><h3>Derechos</h3><p>Puedes solicitar acceso, rectificación, supresión, limitación, oposición y portabilidad cuando procedan, y retirar el consentimiento sin afectar al tratamiento anterior. Puedes reclamar ante la <a href="https://www.aepd.es/" target="_blank" rel="noopener noreferrer">Agencia Española de Protección de Datos</a>. Podrá solicitarse acreditación proporcionada de identidad si existen dudas razonables.</p><h3>Seguridad</h3><p>El área privada utiliza autenticación y controles de acceso a registros y documentos. Ninguna medida elimina todos los riesgos. No compartas contraseñas y cierra sesión en dispositivos compartidos.</p></section>
+<section data-ep-legal-section="privacidad"><h2>Política de privacidad</h2><p>Responsable: el titular identificado en el aviso legal. Contacto para ejercer derechos: <a href="mailto:perezrobeta@gmail.com">perezrobeta@gmail.com</a>.</p><h3>Datos, finalidades y bases jurídicas</h3><p>Tratamos datos de identificación y contacto, cuenta, solicitudes, fechas y lugares de eventos, preferencias musicales, mensajes, documentos, contratos y datos fiscales para atender solicitudes, gestionar la cuenta y ejecutar la contratación (art. 6.1.b RGPD). Los datos necesarios para facturación y obligaciones fiscales se tratan por obligación legal (art. 6.1.c). La seguridad y prevención de abusos pueden basarse en el interés legítimo (art. 6.1.f), sujeto a ponderación. Las comunicaciones comerciales no necesarias y tecnologías opcionales requieren la base jurídica correspondiente y, cuando proceda, consentimiento revocable.</p><p>Los campos obligatorios son necesarios para la finalidad indicada; sin ellos puede no ser posible tramitar la solicitud. No adjuntes información de terceros que no estés autorizado a facilitar ni documentación innecesaria.</p><h3>Destinatarios y servicios externos</h3><p>La gestión de cuentas, base de datos y documentos utiliza Supabase; la publicación web utiliza GitHub Pages. La página carga recursos de jsDelivr y Unsplash. Al utilizar enlaces a WhatsApp, correo, Instagram, Spotify, TIDAL o YouTube, intervienen los proveedores correspondientes, sujetos a sus propias políticas. Los datos pueden comunicarse a proveedores necesarios para prestar el servicio y a autoridades cuando exista obligación legal. No se venden datos personales. La ubicación de tratamiento y las garantías aplicables a posibles transferencias internacionales deben verificarse con cada proveedor antes de publicar esta política como definitiva.</p><h3>Conservación</h3><p>Los datos se conservarán mientras sean necesarios para la solicitud, la cuenta o la contratación y posteriormente durante los plazos legales de conservación y prescripción aplicables. Los datos que deban conservarse por obligación legal se limitarán a esa finalidad. Las preferencias opcionales se conservarán hasta su retirada o cuando dejen de ser necesarias.</p><h3>Derechos</h3><p>Puedes solicitar acceso y copia de tus datos, rectificación, supresión, limitación, oposición y portabilidad cuando procedan, y retirar el consentimiento sin afectar al tratamiento anterior. Para ejercer estos derechos, escribe al correo de contacto indicado al principio de esta política. No es obligatorio utilizar un botón específico del área privada. Puedes reclamar ante la <a href="https://www.aepd.es/" target="_blank" rel="noopener noreferrer">Agencia Española de Protección de Datos</a>. Podrá solicitarse acreditación proporcionada de identidad si existen dudas razonables.</p><h3>Seguridad</h3><p>El área privada utiliza autenticación y controles de acceso a registros y documentos. Ninguna medida elimina todos los riesgos. No compartas contraseñas y cierra sesión en dispositivos compartidos.</p></section>
 <section data-ep-legal-section="cookies"><h2>Cookies y almacenamiento local</h2><p>La web utiliza almacenamiento del navegador para mantener la sesión de acceso mediante Supabase y guardar borradores de presupuestos en la pestaña. Estas funciones sirven para prestar el servicio solicitado. No se ha identificado en el HTML un gestor de publicidad o analítica; esto no sustituye una comprobación de las peticiones y almacenamiento efectivos del navegador.</p><p>Los recursos externos de jsDelivr y Unsplash pueden recibir información técnica de conexión. Los enlaces a servicios externos se abren bajo las condiciones de esos servicios. No se instalarán tecnologías opcionales sujetas a consentimiento antes de obtenerlo; si se incorporan, deberá habilitarse un mecanismo de aceptación, rechazo y retirada.</p><p>Puedes gestionar el almacenamiento desde los ajustes del navegador. Borrar los datos del sitio puede cerrar la sesión y eliminar borradores.</p></section>
 <section data-ep-legal-section="contratacion"><h2>Condiciones de contratación</h2><p>Las solicitudes de presupuesto no constituyen por sí mismas una reserva confirmada. Los servicios, precios totales e impuestos, fecha, duración y montaje se concretan en el presupuesto personalizado y la documentación contractual.</p><p>Las condiciones de reserva, anticipos, pagos, cambios de fecha y cancelación se detallan en el contrato individual, que deberá facilitarse antes de que el consumidor quede vinculado. No se establecen aquí porcentajes ni penalizaciones adicionales.</p><p>El área privada permite consultar presupuestos, contratos y facturas y gestionar la organización del evento. La creación de un evento en la plataforma no sustituye las condiciones de confirmación pactadas.</p><p>Se respetarán los derechos legales de los consumidores, incluida la información precontractual y el desistimiento cuando resulte aplicable. La excepción relativa a servicios de esparcimiento con fecha o periodo específico se aplicará únicamente cuando concurran los requisitos legales. Para consultas o reclamaciones, utiliza los datos de contacto del aviso legal.</p></section></div></dialog><script id="ep-legal-script">(()=>{const d=document.getElementById('epLegalDialog');function openLegal(k){const sections=[...d.querySelectorAll('[data-ep-legal-section]')];if(!sections.some(x=>x.dataset.epLegalSection===k))return;sections.forEach(x=>x.hidden=x.dataset.epLegalSection!==k);if(!d.open)d.showModal();d.scrollTop=0;}document.addEventListener('click',e=>{const a=e.target.closest('[data-ep-legal]');if(!a)return;e.preventDefault();openLegal(a.dataset.epLegal);});document.getElementById('epLegalClose').addEventListener('click',()=>d.close());const notice=()=>{const p=document.createElement('p');p.className='ep-legal-notice';p.textContent='Los datos fiscales se utilizan para gestionar la contratación y cumplir obligaciones legales. ';const a=document.createElement('a');a.href='#ep-legal-privacidad';a.dataset.epLegal='privacidad';a.textContent='Información de privacidad';p.append(a);return p;};window.epLegalFiscalNotice=notice;})();</script>
 <style>.ep-security-check{display:flex!important;align-items:flex-start;flex-wrap:wrap;gap:6px;color:#ddd;font-size:13px;line-height:1.5;margin:12px 0}.ep-security-check input{width:18px!important;height:18px!important;flex:none;accent-color:#c6ad79}.ep-security-check a{color:#d5bc87;text-decoration:underline}#epAcceptReview{background:#101010;color:#eee;border:1px solid #a68b60;border-radius:12px;padding:20px;width:min(460px,90vw)}#epAcceptReview::backdrop{background:#000b}#epAcceptReview button{margin:8px;padding:10px}</style>
@@ -7436,5 +7503,15 @@ body:has(#privateDashboard:not([hidden])) > main > :not(#privateDashboard):not(:
 window.epSecurityCheck=(text,key)=>{const l=document.createElement('label');l.className='ep-security-check';const c=document.createElement('input');c.type='checkbox';c.required=true;l.append(c,document.createTextNode(text));if(key){const a=document.createElement('a');a.href='#ep-legal-'+key;a.dataset.epLegal=key;a.textContent='Consultar política';l.append(a)}return l};
 window.epAcceptReview=()=>new Promise(resolve=>{const d=document.createElement('dialog');d.id='epAcceptReview';const h=document.createElement('h2');h.textContent='Revisar aceptación';const p=document.createElement('p');p.textContent='Revisa el presupuesto y las condiciones particulares antes de aceptar. Si aún no has recibido las condiciones esenciales, solicita una aclaración.';const f=document.createElement('form');const c=window.epSecurityCheck('Confirmo que he revisado el presupuesto y las condiciones aplicables.','contratacion');const yes=document.createElement('button');yes.type='submit';yes.textContent='Confirmar aceptación';const no=document.createElement('button');no.type='button';no.textContent='Cancelar';f.append(c,yes,no);d.append(h,p,f);document.body.append(d);const finish=v=>{d.close();d.remove();resolve(v)};f.onsubmit=e=>{e.preventDefault();finish(true)};no.onclick=()=>finish(false);d.oncancel=e=>{e.preventDefault();finish(false)};d.showModal()});
 })();</script>
+<style id="ep-privacy-compact">
+#privateDashboard .ep-profile-new .ep-privacy-content{display:grid!important;gap:14px!important;padding:4px 15px 18px!important;min-width:0!important}
+#privateDashboard .ep-profile-new .ep-privacy-content p{margin:0!important;padding:0!important;line-height:1.55!important;color:#ddd!important;font-size:13px!important}
+#privateDashboard .ep-profile-new .ep-privacy-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+#privateDashboard .ep-profile-new .ep-privacy-actions button{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:48px!important;margin:0!important;padding:12px!important;white-space:normal!important;line-height:1.4!important;background:#202020!important;color:#ead9b5!important;border:1px solid #756344!important;border-radius:7px!important;font-size:14px!important;box-shadow:none!important}
+#privateDashboard .ep-profile-new .ep-privacy-actions button.ep-privacy-delete{background:#251719!important;color:#f0b8b8!important;border:1px solid #805051!important}
+#privateDashboard .ep-profile-new .ep-privacy-links{display:flex!important;flex-wrap:wrap!important;gap:12px 22px!important}
+#privateDashboard .ep-profile-new .ep-privacy-links a{display:inline-block!important;color:#d5bc87!important;text-decoration:underline!important;text-underline-offset:3px!important;font-size:14px!important;line-height:1.5!important;padding:4px 0!important}
+@media(max-width:700px){#privateDashboard .ep-profile-new .ep-privacy-actions{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}#privateDashboard .ep-profile-new .ep-privacy-links{flex-direction:column!important;gap:8px!important;align-items:flex-start!important}}
+</style>
 </body>
 </html>
