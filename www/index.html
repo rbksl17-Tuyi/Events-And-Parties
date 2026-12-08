@@ -3962,6 +3962,11 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
     .ep-org-helper{border-left:3px solid #c9a269;padding:12px 17px;background:#241f19;border-radius:0 12px 12px 0;color:#e8ddc9;margin:10px 0 18px}
     .ep-org-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
     .ep-org-actions .ep-org-btn{margin:0}
+    .ep-org-reset-panel{box-sizing:border-box;min-width:0;max-width:100%;margin:20px 0 0;padding:16px;border:1px solid #79534c;border-radius:14px;background:#1d1716;overflow-wrap:anywhere}
+    .ep-org-reset-panel h3{margin:0 0 8px;color:#edcfad;font-size:1.04rem}
+    .ep-org-reset-panel .ep-org-btn{display:block;width:100%;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;margin:9px 0 0}
+    .ep-org-reset-panel .ep-org-reset-danger{background:#562629!important;color:#ffd9d6!important;border:1px solid #a85a5f!important}
+    .ep-org-reset-panel .ep-org-reset-danger:disabled{opacity:.55}
     .ep-org-soft{background:#1d1a17;border:1px solid #5a4a34;border-radius:20px;padding:16px;margin:15px 0}
     @media(min-width:850px){.ep-org-wedding-grid .ep-org-step:first-child{grid-column:span 2;min-height:245px}}
     @media(max-width:560px){.ep-org-wedding-grid{grid-template-columns:1fr}.ep-org-step{min-height:185px}.ep-org-hero{min-height:225px;padding:23px}.ep-org-card{padding:19px}.ep-org-actions{flex-direction:column}.ep-org-actions .ep-org-btn{width:100%}}
@@ -4085,6 +4090,64 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
     return fields;
   };
   const epOrgBudget=async(org)=>epCall(client.from('ep_presupuestos').select('titulo,descripcion,estado').eq('id',org.presupuesto_id).eq('estado','ACEPTADO').is('eliminado_en',null).single());
+  // Reinicio limitado a la organización actual; conserva presupuesto, evento, contrato e historial.
+  const epOrgEditable=state=>['BORRADOR','CAMBIOS_AUTORIZADOS'].includes(state);
+  const epOrgResetBusy=new Set();
+  const epResetOrganization=async(id,name=null)=>{
+    const key=String(id);if(epOrgResetBusy.has(key))throw Error('Ya hay un reinicio en curso.');
+    epOrgResetBusy.add(key);
+    try{
+      const {data:{user},error:authError}=await client.auth.getUser();if(authError)throw authError;
+      const org=await epGetOrg(id);
+      if(!user||String(org.cliente_id)!==String(user.id)||!epOrgEditable(org.estado))throw Error('La organización no está abierta para cambios.');
+      const budget=await epOrgBudget(org);
+      if(name&&!epOrgPlan(org,budget).includes(name))throw Error('Apartado no válido.');
+      const belongs=m=>name===null||m===name||String(m||'').startsWith(name+' · ');
+      // Los registros de adjuntos se desvinculan; los archivos históricos no se borran del almacenamiento.
+      for(const table of ['ep_canciones_evento','ep_adjuntos_evento']){
+        const rows=await epCall(client.from(table).select('id,momento').eq('organizacion_id',id).eq('cliente_id',user.id));
+        const ids=rows.filter(r=>belongs(r.momento)).map(r=>r.id);
+        for(let i=0;i<ids.length;i+=100){
+          const batch=ids.slice(i,i+100);
+          const removed=await epCall(client.from(table).delete().eq('organizacion_id',id).eq('cliente_id',user.id).in('id',batch).select('id'));
+          if(removed.length!==batch.length)throw Error('No se pudieron retirar todos los adjuntos. Revisa los permisos o vuelve a intentar el reinicio.');
+        }
+      }
+      const latest=await epGetOrg(id);if(!epOrgEditable(latest.estado))throw Error('La organización se ha bloqueado durante el reinicio.');
+      const next={...(latest.contenido||{})};
+      if(name===null){for(const k of Object.keys(next))if(!k.startsWith('__'))delete next[k];}
+      else{
+        delete next[name];
+        for(const summary of ['Documentación general','Resumen y finalización'])if(summary!==name&&next[summary]?.completado)next[summary]={...next[summary],completado:false,no_procede:false};
+      }
+      let q=client.from('ep_organizaciones').update({contenido:next}).eq('id',id).eq('cliente_id',user.id).in('estado',['BORRADOR','CAMBIOS_AUTORIZADOS']);
+      if(latest.actualizado_en)q=q.eq('actualizado_en',latest.actualizado_en);
+      const saved=await epCall(q.select('id').maybeSingle());if(!saved)throw Error('No se confirmó el reinicio de los campos. Actualiza e inténtalo de nuevo.');
+    }finally{epOrgResetBusy.delete(key)}
+  };
+  const epOrgResetControls=(id,org,name=null,beforeReset=async()=>{})=>{
+    const panel=epEl('div',undefined,'ep-org-reset-panel');
+    const editable=epOrgEditable(org.estado),scope=name?'este apartado':'toda la organización';
+    panel.append(epEl('h3',name?'Reiniciar apartado':'Editar o empezar de nuevo'));
+    if(editable){
+      panel.append(epInfo(name?'Borra los datos, canciones, enlaces y adjuntos de este apartado. Los demás apartados se conservan; el resumen deberá revisarse de nuevo.':'Borra los datos, canciones, enlaces y adjuntos de todos los apartados para comenzar de cero. No se elimina el evento, presupuesto, contrato ni historial.'));
+      const reset=epBtn(name?'Borrar apartado y empezar de nuevo':'Borrar toda la organización y empezar de nuevo',async()=>{
+        if(!confirm('¿Seguro que quieres borrar '+scope+'? Se retirarán los datos y adjuntos de la organización actual. El evento contratado y el historial se conservarán.'))return;
+        reset.disabled=true;
+        try{await beforeReset();await epResetOrganization(id,name);if(name)await epEditSection(id,name);else await epOpenOrg(id)}
+        catch(e){epShowError(e);await (name?epEditSection(id,name):epOpenOrg(id))}
+        finally{reset.disabled=false}
+      },'ep-org-reset-danger');panel.append(reset);
+    }else if(['ENVIADA','CAMBIO_RECHAZADO'].includes(org.estado)){
+      panel.append(epInfo('La organización ya se ha enviado al DJ. Solicita autorización para editar o reiniciar sin perder la versión enviada.'));
+      if(name){panel.append(epBtn('Solicitar editar este apartado',()=>epRequestChanges(id,'Quiero editar el apartado «'+name+'».')),epBtn('Solicitar borrar este apartado',()=>epRequestChanges(id,'Quiero borrar y preparar de nuevo el apartado «'+name+'».',name),'ep-org-reset-danger'))}
+      else{panel.append(epBtn('Elegir apartado para editar',()=>epChooseOrgSection(id)),epBtn('Solicitar borrar toda la organización',()=>epRequestChanges(id,'Quiero reiniciar toda la organización y prepararla desde cero.',null,true),'ep-org-reset-danger'))}
+    }else if(org.estado==='CAMBIO_SOLICITADO')panel.append(epInfo('Ya hay una solicitud pendiente. Cuando se autoricen los cambios podrás editar o reiniciar los apartados.'));
+    return panel;
+  };
+  const epChooseOrgSection=async(id)=>{
+    try{const org=await epGetOrg(id),budget=await epOrgBudget(org),root=epOrgRoot();root.append(epBtn('← Volver a la organización',()=>epOpenOrg(id)));const c=epCard('Elige el apartado que quieres editar');for(const name of epOrgPlan(org,budget))c.append(epBtn(name,()=>epEditSection(id,name)));root.append(c)}catch(e){epShowError(e)}
+  };
   const epOpenOrg=async(id)=>{
     try{
       const org=await epGetOrg(id);
@@ -4130,6 +4193,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
         if(org.estado==='CAMBIO_SOLICITADO')c.append(epInfo('Solicitud de cambios pendiente de revisión.'));
       }
       c.append(epBtn('Ver historial de versiones',()=>epVersions(id)));
+      c.append(epOrgResetControls(id,org));
       root.append(c);
     }catch(e){eventBody.replaceChildren(epInfo('No se pudo abrir el organizador: '+e.message),epBtn('Volver',epOrgList))}
   };
@@ -4170,15 +4234,16 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
   };
   const epWeddingQuick=(form,name,old,content,sections,read,check,persist,navigate)=>{
       form.classList.add('ep-wedding-quick');
-      const status=epInfo('Guardado automático de borrador');let timer,chain=Promise.resolve();
+      const status=epInfo('Guardado automático de borrador');let timer,chain=Promise.resolve(),cancelled=false,dirty=false;
       const skip=epField(form,'No procede','no_procede','checkbox');skip.checked=!!old.no_procede;
       const refresh=()=>{if(skip.checked)check.checked=true;check.disabled=skip.checked};skip.addEventListener('change',refresh);refresh();
       const start=form.querySelector('[name=inicio], [name=horario]');const prev=content[sections[sections.indexOf(name)-1]];
       if(start&&!start.value&&prev?.fin){const suggest=epBtn('Usar horario anterior: '+prev.fin,()=>{start.value=prev.fin;start.dispatchEvent(new Event('input',{bubbles:true}))});start.parentElement.append(suggest)}
       const duration=epInfo('');form.append(duration);const update=()=>{for(const t of form.querySelectorAll('textarea')){t.style.height='auto';t.style.height=Math.max(42,t.scrollHeight)+'px'}const a=form.querySelector('[name=inicio]')?.value,b=form.querySelector('[name=fin]')?.value;const mins=x=>{const [h,m]=x.split(':').map(Number);return h*60+m};const d=a&&b?(mins(b)-mins(a)+1440)%1440:0;duration.textContent=a&&b?'Duración: '+Math.floor(d/60)+' h '+d%60+' min':''};
       form.querySelectorAll('input[type=time]').forEach(x=>x.step=300);
-      const save=()=>{clearTimeout(timer);const data={...read(),completado:check.checked||skip.checked,no_procede:skip.checked};chain=chain.catch(()=>{}).then(async()=>{status.textContent='Guardando…';await persist(data);status.textContent='Cambios guardados'}).catch(e=>{status.textContent='No se pudo guardar: '+e.message;throw e});return chain};
-      const schedule=()=>{update();clearTimeout(timer);status.textContent='Cambios pendientes…';timer=setTimeout(()=>save().catch(()=>{}),650)};
+      const save=()=>{clearTimeout(timer);if(cancelled)return chain;dirty=false;const data={...read(),completado:check.checked||skip.checked,no_procede:skip.checked};chain=chain.catch(()=>{}).then(async()=>{if(cancelled)return;status.textContent='Guardando…';await persist(data);status.textContent='Cambios guardados'}).catch(e=>{dirty=true;status.textContent='No se pudo guardar: '+e.message;throw e});return chain};
+      save.cancelAndDrain=async()=>{cancelled=true;clearTimeout(timer);await chain.catch(()=>{})};save.flush=()=>dirty?save():chain;
+      const schedule=()=>{if(cancelled)return;dirty=true;update();clearTimeout(timer);status.textContent='Cambios pendientes…';timer=setTimeout(()=>{if(form.isConnected)save().catch(()=>{})},650)};
       form.addEventListener('input',schedule);form.addEventListener('change',schedule);form.addEventListener('click',e=>{if(e.target.closest('button'))schedule()});
       const nav=epEl('div',undefined,'ep-wedding-nav');const i=sections.indexOf(name);for(const [label,target] of [['← Anterior',sections[i-1]],['Siguiente →',sections[i+1]]])if(target)nav.append(epBtn(label,async()=>{try{await save();navigate(target)}catch(e){}}));form.append(status,nav);update();return save;
     };
@@ -4209,7 +4274,8 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
   const epEditSection=async(id,name)=>{
     try{
       const org=await epGetOrg(id),editable=['BORRADOR','CAMBIOS_AUTORIZADOS'].includes(org.estado);
-      const root=epOrgRoot();root.append(epBtn('← Volver al evento',()=>epOpenOrg(id)));
+      let quickSave=null;
+      const root=epOrgRoot();root.append(epBtn('← Volver al evento',async()=>{try{if(quickSave)await quickSave.flush();await epOpenOrg(id)}catch(e){epShowError(e)}}));
       const budget=await epOrgBudget(org),type=epOrgCategory(org,budget);
       const visual=epOrgVisual(type,name);
       if(visual)root.append(epWeddingHero(name,visual.subtitle,visual.image));
@@ -4235,7 +4301,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
       [...form.elements].forEach(e=>{if(e.name)e.disabled=!editable});
       if(editable){
         const save=epEl('button','Guardar apartado','ep-org-btn primary');save.type='submit';form.append(save);
-        if(compact){const quick=epWeddingQuick(form,name,old,org.contenido||{},epOrgPlan(org,budget),read,checkbox,async section=>{const latest=await epGetOrg(id);if(!['BORRADOR','CAMBIOS_AUTORIZADOS'].includes(latest.estado))throw Error('Organización bloqueada');const next={...latest.contenido,[name]:{...latest.contenido?.[name],...section}};const saved=await epCall(client.from('ep_organizaciones').update({contenido:next}).eq('id',id).select('id').maybeSingle());if(!saved)throw Error('Guardado no confirmado')},n=>epEditSection(id,n));form.addEventListener('submit',async e=>{e.preventDefault();e.stopImmediatePropagation();try{await quick();await epOpenOrg(id)}catch(err){epShowError(err)}},true);}
+        if(compact){const quick=quickSave=epWeddingQuick(form,name,old,org.contenido||{},epOrgPlan(org,budget),read,checkbox,async section=>{const latest=await epGetOrg(id);if(!['BORRADOR','CAMBIOS_AUTORIZADOS'].includes(latest.estado))throw Error('Organización bloqueada');const next={...latest.contenido,[name]:{...latest.contenido?.[name],...section}};const saved=await epCall(client.from('ep_organizaciones').update({contenido:next}).eq('id',id).select('id').maybeSingle());if(!saved)throw Error('Guardado no confirmado')},n=>epEditSection(id,n));form.addEventListener('submit',async e=>{e.preventDefault();e.stopImmediatePropagation();try{await quick();await epOpenOrg(id)}catch(err){epShowError(err)}},true);}
         form.addEventListener('submit',async e=>{
           e.preventDefault();save.disabled=true;
           const fd=new FormData(form),latest=await epGetOrg(id),next={...(latest.contenido||{})},section={...(next[name]||{})};
@@ -4251,6 +4317,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
       if(name!=='Montaje general'&&name!=='Documentación general')music.append(epBtn('♫ Añadir canciones, Spotify, TIDAL o MP3',()=>epMusic(id,name),'primary'));
       music.append(epBtn('📎 Adjuntar lista PDF o Word',()=>epAttachments(id,name)));
       root.append(c);if(!compact)root.append(music);
+      root.append(epOrgResetControls(id,org,name,async()=>{if(quickSave)await quickSave.cancelAndDrain()}));
     }catch(e){epShowError(e)}
   };
   const epAttachments=async(id,momento)=>{
@@ -4348,10 +4415,11 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
       });root.append(c);
     }catch(e){epShowError(e)}
   };
-  const epRequestChanges=async(id)=>{
+  const epRequestChanges=async(id,reason='',resetSection=null,resetAll=false)=>{
     const root=epOrgRoot();root.append(epBtn('← Volver',()=>epOpenOrg(id)));
     const c=epCard('Solicitar modificaciones'),form=epEl('form',undefined,'ep-org-form');
-    epField(form,'Explica qué necesitas cambiar','motivo','textarea','',true);
+    if(resetSection||resetAll)c.append(epInfo('Esta solicitud no borra nada todavía. Cuando el administrador la autorice, vuelve a la organización y pulsa el botón de borrar para confirmar el reinicio.'));
+    epField(form,'Explica qué necesitas cambiar','motivo','textarea',reason,true);
     const send=epEl('button','Enviar solicitud de cambios','ep-org-btn primary');send.type='submit';form.append(send);
     form.addEventListener('submit',async e=>{
       e.preventDefault();send.disabled=true;
