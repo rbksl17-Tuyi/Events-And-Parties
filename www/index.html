@@ -7916,5 +7916,36 @@ body:has(dialog[open]) #epGuideHelpFloat,body:has(dialog[open]) #epClientWhatsAp
 @media(max-width:767px){.ep-guide-panel{padding:10px}.ep-guide-actions .ep-org-btn{flex:1 1 135px}.ep-guide-field-actions .ep-org-btn{flex:1 1 95px}.ep-guide-dialog{padding:14px!important}#privateDashboard:not([hidden]):has(#epClientHome:not(.ep-is-admin))>#epGuideHelpFloat{right:calc(12px + env(safe-area-inset-right,0px))!important;bottom:calc(68px + env(safe-area-inset-bottom,0px))!important}}
 </style>
 
+
+<style id="ep-landscape-home-scroll-20261208">
+/* Solo las portadas privadas en pantallas apaisadas de poca altura.
+   El dashboard es el unico contenedor de scroll; el documento sigue bloqueado. */
+@media screen and (orientation: landscape) and (max-height: 600px) and (max-width: 1200px) {
+  #privateDashboard:not([hidden]):has(> #epClientHome:not([hidden])) {
+    position: fixed !important;
+    inset: 0 !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y pinch-zoom;
+  }
+  #privateDashboard:not([hidden]) > #epClientHome:not([hidden]) {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    flex-shrink: 0 !important;
+    padding-bottom: max(24px, env(safe-area-inset-bottom)) !important;
+  }
+  #privateDashboard:not([hidden]) > #epClientHome:not([hidden]) > :is(.ep-home-intro,.ep-home-grid,#epLuxuryMotto,.ep-home-alerts,.ep-client-alerts) {
+    flex-shrink: 0 !important;
+  }
+}
+</style>
 </body>
 </html>
