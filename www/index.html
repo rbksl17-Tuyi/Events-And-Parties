@@ -3217,33 +3217,7 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 #epPrivateInner .ep-doc-fold{background:#141414!important;border:1px solid #494033!important;border-radius:8px;padding:12px;margin:9px 0;color:#eee!important}#epPrivateInner .ep-doc-fold>summary{cursor:pointer;color:#d5bc87!important;font-weight:650}#epPrivateInner .ep-doc-fold section{padding:10px 0!important;background:#141414!important;box-shadow:none!important}#epPrivateInner[data-ep-section="Gestionar presupuestos"] .ep-b2-tabs button{background:#191919!important;color:#eee!important;box-shadow:none!important;border:1px solid #494033!important}#epPrivateInner[data-ep-section="Gestionar presupuestos"] .ep-b2-tabs button.active{background:#c6ad79!important;color:#080808!important}#epPrivateInner[data-ep-section="Gestionar presupuestos"] .ep-b2,#epPrivateInner[data-ep-section="Gestionar presupuestos"] .ep-b2-item{background:#101010!important;box-shadow:none!important;border-color:#494033!important}#epPrivateInner[data-ep-section="Gestionar presupuestos"] .ep-b2>select{background:#171717;color:#eee;border:1px solid #65563c;padding:9px;border-radius:6px;max-width:100%}
 </style>
 
-<style id="ep-client-mobile-gold-20261208">
-/* Client-only mobile palette. Existing cards, photos, layouts and event states stay intact. */
-@media screen and (max-width:700px) {
-  html:has(#privateDashboard:not([hidden]) #epClientHome:not(.ep-is-admin)), html:has(#privateDashboard:not([hidden]) #epClientHome:not(.ep-is-admin)) body {color-scheme:only dark!important;}
-  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) {color-scheme:only dark!important;}
-  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner :is(button,input[type="button"],input[type="submit"],a.ep-back-home):not(.ep-org-step):not(.ep-cc-day):not(.ep-cal-day):not(.ep-home-tile):not(:has(img)),
-  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) .private-top #privateLogout,
-  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epClientHome .ep-client-alerts button {
-    -webkit-appearance:none!important;appearance:none!important;
-    background:#17130f!important;background-image:none!important;
-    border:1px solid #9a7948!important;color:#efd3a0!important;
-    box-shadow:none!important;text-shadow:none!important;
-    border-radius:9px!important;
-  }
-  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner :is(button,input[type="button"],input[type="submit"],a.ep-back-home):not(.ep-org-step):not(.ep-cc-day):not(.ep-cal-day):not(.ep-home-tile):not(:has(img)):is(.primary,.ep-cc-primary,[type="submit"],.active,[aria-pressed="true"]) {
-    background:#c6a36b!important;background-image:linear-gradient(145deg,#d9bc86,#b68f55)!important;
-    border-color:#d8b67e!important;color:#171009!important;font-weight:650!important;
-  }
-  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner :is(button,input[type="button"],input[type="submit"],a.ep-back-home):not(.ep-org-step):not(.ep-cc-day):not(.ep-cal-day):not(.ep-home-tile):not(:has(img)):is(.ep-org-reset-danger,.danger,.ep-danger,.btn-danger,.ep-delete) {
-    background:#291416!important;background-image:none!important;border-color:#a45b60!important;color:#ffc5c5!important;
-  }
-  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner :is(button,input[type="button"],input[type="submit"],a.ep-back-home):not(.ep-org-step):not(.ep-cc-day):not(.ep-cal-day):not(.ep-home-tile):not(:has(img)):disabled {opacity:.55!important;cursor:not-allowed!important;}
-  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner :is(button,input[type="button"],input[type="submit"],a.ep-back-home):not(.ep-org-step):not(.ep-cc-day):not(.ep-cal-day):not(.ep-home-tile):not(:has(img)):focus-visible, #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) .private-top #privateLogout:focus-visible {outline:2px solid #efd3a0!important;outline-offset:2px;}
-  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner .ep-org-hero::before {background-image:linear-gradient(90deg,rgba(8,6,4,.86),rgba(8,6,4,.18)),var(--ep-photo)!important;}
-  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner .private-panel::before {color-scheme:only dark!important;}
-}
-</style>
+
 
 </head>
 <body><script>
@@ -7786,5 +7760,40 @@ window.epAcceptReview=()=>new Promise(resolve=>{const d=document.createElement('
 #privatePanelBody .ep-org-reset-panel .ep-org-btn,#privatePanelBody .ep-org-reset-shortcut{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:44px!important;margin:8px 0!important;padding:11px 12px!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important;border-radius:8px!important;border:1px solid #ad8b54!important;background:#292319!important;color:#f2d4a0!important;}
 #privatePanelBody .ep-org-reset-panel .ep-org-reset-danger{background:#572729!important;border-color:#ab6567!important;color:#ffe0dc!important;}
 </style>
+
+<style id="ep-client-mobile-palette-v3">
+@media (max-width: 700px) {
+  /* The site already has a dark theme: opt out of Chromium's automatic darkening. */
+  html:has(#privateDashboard:not([hidden]) #epClientHome:not(.ep-is-admin)),
+  html:has(#privateDashboard:not([hidden]) #epClientHome:not(.ep-is-admin)) body,
+  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)),
+  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) * {color-scheme:only light!important;}
+  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) :is(#privateLogout,#epBackHome),
+  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner :is(button,input[type=button],input[type=submit],a.ep-back-home):not(.ep-org-step,.ep-cc-day,.ep-cal-day,.ep-home-tile):not(:has(img)),
+  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epClientHome .ep-client-alerts button {
+    appearance:none!important;-webkit-appearance:none!important;background:#241a0e!important;
+    border:1px solid #ae8b53!important;color:#f2d5a0!important;
+    box-shadow:none!important;text-shadow:none!important;border-radius:9px!important;
+  }
+  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner :is(button,input[type=button],input[type=submit]):not(.ep-org-step,.ep-cc-day,.ep-cal-day,.ep-home-tile):not(:has(img)):is(.primary,.ep-cc-primary,[type=submit],.active,[aria-pressed=true]) {
+    background:linear-gradient(145deg,#e1c18b,#b38a4b)!important;border-color:#e1c18b!important;color:#1c1207!important;font-weight:700!important;
+  }
+  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner :is(button,input[type=button],input[type=submit]):not(.ep-org-step,.ep-cc-day,.ep-cal-day,.ep-home-tile):not(:has(img)):is(.ep-org-reset-danger,.danger,.ep-danger,.btn-danger,.ep-delete) {
+    background:#411b20!important;border-color:#a65860!important;color:#ffdddd!important;
+  }
+  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner :is(select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=hidden],[type=button],[type=submit],[type=color])) {
+    background-color:#21170f!important;color:#f8e6c6!important;border-color:#947344!important;caret-color:#f8e6c6!important;
+  }
+  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner select {
+    -webkit-appearance:none!important;appearance:none!important;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23e3c18a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+    background-position:right 10px center!important;background-repeat:no-repeat!important;background-size:16px!important;padding-right:32px!important;
+  }
+  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner select option {background:#21170f!important;color:#f8e6c6!important;}
+  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner :is(button,input,select,textarea):focus-visible {outline:2px solid #e8c78b!important;outline-offset:2px;}
+  #privateDashboard#privateDashboard:has(#epClientHome:not(.ep-is-admin)) #epPrivateInner#epPrivateInner :is(button,input,select,textarea):disabled {opacity:.55!important;}
+}
+</style>
+
 </body>
 </html>
