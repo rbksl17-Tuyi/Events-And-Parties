@@ -6728,7 +6728,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     };
     search.addEventListener('input',render);
     pick.addEventListener('change',()=>{const u=rows.find(r=>String(r.id)===pick.value);if(!u)return;selected=String(u.id);name.value=text(u.nombre);phone.value=text(u.telefono);onPick?.(u);render()});
-    async function load(){const seq=++request;loaded=false;search.disabled=true;pick.disabled=true;retry.disabled=true;status.textContent='Consultando clientes registrados…';try{await epFinalGuard();const result=await epReadRows(()=>client.from('ep_clientes_perfiles').select('id,nombre,email,telefono').order('id'));if(!result)throw Error('No se pudieron consultar los perfiles');if(seq!==request||!root.isConnected||!isAdmin)return;rows=result.filter(u=>u.id!=null).sort((a,b)=>label(a).localeCompare(label(b),'es',{sensitivity:'base'}));if(!rows.some(u=>String(u.id)===selected))selected=null;loaded=true;search.disabled=false;render()}catch(e){if(seq===request&&root.isConnected){rows=[];selected=null;pick.replaceChildren();status.textContent='No se han podido cargar los clientes registrados. Puedes rellenar los datos manualmente o pulsar Actualizar clientes.'}}finally{if(seq===request&&root.isConnected)retry.disabled=false}}
+    async function load(){const seq=++request;loaded=false;search.disabled=true;pick.disabled=true;retry.disabled=true;status.textContent='Consultando clientes registrados…';try{await epFinalGuard();const result=await epReadRows(()=>client.from('ep_clientes_perfiles').select('*').order('id'));if(!result)throw Error('No se pudieron consultar los perfiles');if(seq!==request||!root.isConnected||!isAdmin)return;rows=result.filter(u=>u.id!=null).map(u=>({id:u.id,nombre:u.nombre,email:u.email,telefono:u.telefono||u.phone||''})).sort((a,b)=>label(a).localeCompare(label(b),'es',{sensitivity:'base'}));if(!rows.some(u=>String(u.id)===selected))selected=null;loaded=true;search.disabled=false;render()}catch(e){if(seq===request&&root.isConnected){rows=[];selected=null;pick.replaceChildren();status.textContent='No se han podido cargar los clientes registrados. Puedes rellenar los datos manualmente o pulsar Actualizar clientes.'}}finally{if(seq===request&&root.isConnected)retry.disabled=false}}
     // El formulario puede incorporarse al documento justo después de crear el selector.
     queueMicrotask(()=>{if(root.isConnected)void load()});
   };
@@ -8523,6 +8523,111 @@ body:has(#privateDashboard:not([hidden]) #epClientHome.ep-is-admin) #epFinalDial
  mq.addEventListener('change',schedule);schedule();
 })();
 
+</script>
+<style id="ep-mobile-relaxed-v2">
+
+.ep-relax-toggle{display:none!important}
+@media screen and (max-width:700px), screen and (orientation:landscape) and (max-height:500px) and (max-width:1100px){
+html:has(#privateDashboard:not([hidden])){color-scheme:only dark!important;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) .private-top{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important;padding:5px 8px!important;min-height:44px!important;background:#100e0b!important;border-bottom:1px solid #55462f!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) .private-top > div{flex:1 1 0!important;min-width:0!important;gap:5px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) .private-top > div strong{font-family:inherit!important;font-size:10px!important;line-height:1.15!important;letter-spacing:0!important;overflow-wrap:normal!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) .private-top > div img{width:24px!important;height:24px!important;flex:none!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) .private-top button{min-height:42px!important;min-width:44px!important;font-size:11px!important;line-height:1.2!important;padding:6px 8px!important;margin:0!important;border-radius:8px!important;background:#211b13!important;color:#e8c994!important;box-shadow:none!important;flex:none!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) .private-top .ep-mobile-inner-home{font-size:12px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #epBackHome{display:none!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) > .private-panel{background:#0b0b0b!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:12px 12px 26px!important;margin:0!important;min-height:0!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) > .private-panel::before,#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) > .private-panel::after{display:none!important;content:none!important;height:0!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelTitle{font-family:inherit!important;font-size:22px!important;font-weight:650!important;letter-spacing:-.4px!important;color:#f0d7ac!important;margin:3px 0 12px!important;line-height:1.2!important;padding:0!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privateWelcome{font-size:13px!important;margin:0 0 9px!important;color:#b9b1a3!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody{background:transparent!important;box-shadow:none!important;border:0!important;min-height:0!important;color:#e9e3d8!important;line-height:1.45!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody :is(.ep-mis-premium,.ep-b2,.ep-profile-center,.ep-client-budget-pane){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important;min-height:0!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody :is(.ep-b2 > section,.ep-profile-center,.ep-b2 .ep-b2-month){padding-block:0!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody :is(.ep-b2-top,.ep-pc-stats,.ep-mis-resumen,.ep-client-tabs,.ep-rec-tabs,.ep-b2-tabs){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:0 0 12px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody :is(.ep-b2-top,.ep-pc-stats,.ep-mis-resumen,.ep-client-tabs,.ep-rec-tabs,.ep-b2-tabs)>button{min-height:44px!important;height:auto!important;width:100%!important;padding:7px 8px!important;margin:0!important;border-radius:8px!important;font-size:12px!important;font-weight:550!important;line-height:1.3!important;box-shadow:none!important;white-space:normal!important;overflow-wrap:normal!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody :is(.ep-pc-stats,.ep-mis-resumen,.ep-client-tabs,.ep-rec-tabs,.ep-b2-tabs)>button:not(.active,.ep-mis-stat-active,[aria-pressed=true],[aria-selected=true]){background:#151412!important;color:#d9cdb7!important;border:1px solid #514534!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody :is(.ep-pc-stats,.ep-mis-resumen,.ep-client-tabs,.ep-rec-tabs,.ep-b2-tabs)>button:is(.active,.ep-mis-stat-active,[aria-pressed=true],[aria-selected=true]){background:#b89a66!important;color:#15110c!important;border-color:#d6b77d!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-b2-top>button{background:#292016!important;color:#f0d8ad!important;border:1px solid #80613d!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-b2-notices{font-size:12px!important;line-height:1.4!important;margin:4px 0 12px!important;padding:8px!important;background:#151411!important;color:#c5b99f!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-mis-toolbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:0 0 12px!important;align-items:start!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-mis-toolbar>.ep-mis-search{grid-column:1/-1;width:100%!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-mis-toolbar>.ep-mis-menu{padding:0 8px!important;margin:0!important;background:#151412!important;border:1px solid #514534!important;border-radius:8px!important;min-width:0!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-mis-toolbar>.ep-mis-menu[open]{grid-column:1/-1}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-mis-toolbar>.ep-mis-menu>summary{min-height:42px!important;font-size:13px!important;padding:0!important;line-height:42px!important;white-space:normal!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-pc-bar{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:7px!important;margin:0 0 9px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-pc-user{display:flex!important;align-items:center!important;gap:10px!important;padding:10px!important;margin:0 0 6px!important;min-height:58px!important;background:#171613!important;border:1px solid #423a2d!important;border-radius:10px!important;box-shadow:none!important;color:#f3eee4!important;text-align:left!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-pc-user .ep-lux-avatar{width:35px!important;height:35px!important;min-width:35px!important;font-size:14px!important;background:#302519!important;color:#e5c38b!important;box-shadow:none!important;border-color:#6a5132!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-pc-user strong{font-size:14px!important;font-weight:600!important;line-height:1.3!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-pc-user small{font-size:11px!important;line-height:1.4!important;color:#beb4a4!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody :is(.ep-org-hero,.ep-org-hero-card){min-height:0!important;height:auto!important;padding:12px!important;margin:0 0 12px!important;border-radius:12px!important;box-shadow:none!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody :is(.ep-org-hero,.ep-org-hero-card) h2{font-size:21px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody :is(.ep-org-hero,.ep-org-hero-card) p{font-size:12px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody :is(.ep-org-card,.ep-guide-panel,.ep-ops-fold,.ep-org-reset-panel,.ep-journey,.ep-budget-card){margin-block:10px!important;padding:12px!important;box-shadow:none!important;background:#141310!important;border-color:#49402f!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody :is(.ep-org-form,.ep-client-form,.adm-form,.ep-final-form){gap:12px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=color],.ep-hour-original),select,textarea){background:#1b1813!important;color:#f0e5d2!important;border:1px solid #5b4b35!important;min-height:42px!important;font-size:16px!important;box-shadow:none!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody button:not(.ep-cal-day,.ep-cc-day,.ep-org-step,.ep-mis-stat,.ep-cal-year-month,.active,.primary,[aria-pressed=true],[aria-selected=true]){box-shadow:none!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-relax-toggle{display:flex!important;width:100%!important;align-items:center!important;justify-content:space-between!important;min-height:44px!important;background:#1a1712!important;color:#e7c994!important;border:1px solid #665135!important;padding:8px 11px!important;margin:8px 0!important;border-radius:9px!important;font-size:13px!important;font-weight:600!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-b2-tools[data-ep-relax-open=false]{display:none!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-b2-tools[data-ep-relax-open=true]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:0 0 12px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-b2-tools>button{width:100%!important;background:#211b13!important;color:#e8c994!important;border-color:#655136!important}
+/* Dialogs: form-first, simple dark surfaces; scroll stays inside the open window. */
+body:has(#privateDashboard:not([hidden])) #epFinalDialog[open]{width:min(720px,calc(100% - 12px))!important;max-width:calc(100% - 12px)!important;max-height:calc(100dvh - 12px)!important;padding:12px!important;background:#0d0d0d!important;color:#e8e1d5!important;box-shadow:none!important;color-scheme:only dark!important}
+#epFinalDialog[open] .ep-final-head{top:-12px!important;padding:4px 0 10px!important;margin:0 0 6px!important;border-bottom:1px solid #3c3325!important;background:#0d0d0d!important;flex-wrap:nowrap!important}
+#epFinalDialog[open] .ep-final-head h2{font-size:18px!important;line-height:1.25!important}
+#epFinalDialog[open] .ep-final-body,#epFinalDialog[open] .ep-final-form{gap:12px!important}
+#epFinalDialog[open] .ep-final-form>label{font-size:13px!important;line-height:1.35!important;gap:5px!important;color:#d3bc94!important}
+#epFinalDialog[open] :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea){background:#1c1914!important;color:#f4e9d7!important;border:1px solid #675337!important;min-height:42px!important;font-size:16px!important;padding:8px 10px!important;box-shadow:none!important}
+#epFinalDialog[open] textarea{min-height:88px!important}
+#epFinalDialog[open] button{min-height:44px!important;border-radius:8px!important;font-size:13px!important;line-height:1.3!important;padding:8px 10px!important;margin:0!important;background:#251d13!important;color:#e9c994!important;box-shadow:none!important}
+#epFinalDialog[open] button.primary{background:#c7a36b!important;color:#17110a!important}
+#epFinalDialog[open] button.ep-ops-danger{background:#35191b!important;color:#f5bbbb!important}
+#epFinalDialog[open] .ep-admin-contact-picker{padding:9px!important;margin:0!important;background:#14130f!important;border-color:#4f4130!important;gap:9px!important}
+#epFinalDialog[open] .ep-admin-contact-picker .ep-relax-toggle{display:flex!important;width:100%!important;justify-content:space-between!important;text-align:left!important;background:#221b12!important}
+#epFinalDialog[open] .ep-admin-contact-picker[data-ep-relax-open=false]>:not(.ep-relax-toggle,.ep-admin-contact-status){display:none!important}
+#epFinalDialog[open] .ep-admin-contact-picker[data-ep-relax-open=true]>h3,#epFinalDialog[open] .ep-admin-contact-picker[data-ep-relax-open=true]>p:not(.ep-admin-contact-status){display:none!important}
+#epFinalDialog[open] .ep-admin-contact-status{font-size:12px!important;line-height:1.4!important;color:#c8b99e!important;margin:0!important}
+#epFinalDialog[open] .ep-admin-contact-picker .ep-final-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+}
+@media screen and (orientation:landscape) and (max-height:500px) and (max-width:1100px){
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) .private-top>div strong{font-size:12px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody :is(.ep-pc-stats,.ep-mis-resumen,.ep-b2-tabs){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-mis-toolbar{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-mis-toolbar>.ep-mis-search{grid-column:auto}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #epPrivateInner#epPrivateInner:not([hidden]) #privatePanelBody .ep-mis-toolbar>.ep-mis-menu[open]{grid-column:1/-1}
+#epFinalDialog[open] .ep-final-form:has(>.ep-admin-contact-picker){grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important}
+#epFinalDialog[open] .ep-final-form:has(>.ep-admin-contact-picker)>:is(.ep-admin-contact-picker,button,p,div,label:has(textarea)){grid-column:1/-1}
+}
+</style>
+<script id="ep-mobile-relaxed-ui-v2">
+
+(()=>{
+ const dash=document.getElementById('privateDashboard'); if(!dash)return;
+ const panel=document.getElementById('privatePanelBody'),inner=document.getElementById('epPrivateInner');
+ const mq=matchMedia('(max-width:700px), (orientation:landscape) and (max-height:500px) and (max-width:1100px)');
+ dash.classList.add('ep-relax-v2');
+ function toggle(target,label,inside=false){
+   if(target.hasAttribute('data-ep-relax-open'))return;
+   target.dataset.epRelaxOpen='false';
+   const b=document.createElement('button');b.type='button';b.className='ep-relax-toggle';b.setAttribute('aria-expanded','false');
+   const update=()=>{const open=target.dataset.epRelaxOpen==='true';b.textContent=label+(open?'  −':'  +');b.setAttribute('aria-expanded',String(open));};update();
+   b.addEventListener('click',()=>{target.dataset.epRelaxOpen=String(target.dataset.epRelaxOpen!=='true');update();});
+   if(inside)target.prepend(b);else target.before(b);
+ }
+ let queued=false;
+ function enhance(){queued=false;if(!mq.matches||dash.hidden)return;
+   if(!inner.hidden)for(const t of panel.querySelectorAll('.ep-b2-tools'))toggle(t,'Más herramientas');
+   const dialog=document.getElementById('epFinalDialog');if(dialog?.open)for(const t of dialog.querySelectorAll('.ep-admin-contact-picker'))if(t.querySelector('select'))toggle(t,'Buscar cliente registrado',true);
+ }
+ const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(enhance)}};
+ new MutationObserver(schedule).observe(panel,{childList:true,subtree:true});
+ new MutationObserver(schedule).observe(dash,{attributes:true,attributeFilter:['hidden']});
+ new MutationObserver(schedule).observe(inner,{attributes:true,attributeFilter:['hidden']});
+ const dlg=document.getElementById('epFinalDialog');
+ if(dlg)new MutationObserver(schedule).observe(dlg,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+ // The final dialog may be constructed lazily. Observe only direct body additions.
+ new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1&&n.id==='epFinalDialog'){new MutationObserver(schedule).observe(n,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});schedule()}}).observe(document.body,{childList:true});
+ mq.addEventListener('change',schedule);schedule();
+})();
 </script>
 </body>
 </html>
