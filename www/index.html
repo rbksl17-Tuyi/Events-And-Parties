@@ -8131,5 +8131,54 @@ body:has(#privateDashboard:not([hidden])) > #epFinalDialog[open]{visibility:visi
 @media(prefers-reduced-motion:reduce){#ep-ventajas-privada .ep-public-create-cta{transition:none;transform:none;}}
 </style>
 
+
+<style id="ep-public-compact-champagne">
+/* Ajuste de tamaño y conservación de la paleta original; solo web pública. */
+#ep-ventajas-privada{padding-block:clamp(12px,2.4vw,30px);}
+#ep-ventajas-privada .ep-public-create-photo{min-height:260px;}
+#ep-ventajas-privada .ep-public-create-copy{padding:clamp(18px,2.7vw,36px) 8px clamp(16px,2.3vw,30px) clamp(18px,3.2vw,44px);}
+#ep-ventajas-privada .ep-public-kicker{margin-bottom:9px;}
+#ep-ventajas-privada h2{font-size:clamp(30px,4vw,56px);margin-bottom:10px;}
+#ep-ventajas-privada .ep-public-subtitle{font-size:clamp(18px,2vw,25px);margin-bottom:8px;}
+#ep-ventajas-privada .ep-public-intro{font-size:clamp(13px,1.3vw,15px);line-height:1.45;margin-bottom:12px;}
+#ep-ventajas-privada .ep-public-create-cta{min-height:44px;padding:10px 15px;gap:8px;font-size:clamp(13px,1.2vw,14px);}
+#ep-ventajas-privada .ep-public-small{font-size:11px;margin-top:7px;}
+#ep-ventajas-privada .ep-public-pillars{padding:clamp(9px,1.5vw,17px) clamp(8px,2vw,24px);gap:6px;}
+#ep-ventajas-privada .ep-public-pillar{padding:3px 4px;gap:4px;}
+#ep-ventajas-privada .ep-public-pillar svg{width:24px;height:24px;}
+#ep-ventajas-privada .ep-public-pillar strong{font-size:clamp(15px,1.7vw,19px);}
+#ep-ventajas-privada .ep-public-pillar span{font-size:clamp(11px,1.15vw,13px);}
+/* Evita el oscurecimiento automático del navegador en el bloque claro. */
+#ep-opiniones-publicas#ep-opiniones-publicas .ep-public-stories,
+#ep-opiniones-publicas#ep-opiniones-publicas .ep-public-stories *{color-scheme:only light!important;}
+#ep-opiniones-publicas#ep-opiniones-publicas .ep-public-stories{background:#f9eedb radial-gradient(ellipse at 90% 0%,#fff8e9 0%,transparent 65%)!important;background:radial-gradient(ellipse at 90% 0%,#fff8e9 0%,transparent 65%),linear-gradient(135deg,#ead8b8,#f9eedb 70%,#dfc39a)!important;color:#322417!important;}
+#ep-opiniones-publicas#ep-opiniones-publicas .ep-public-kicker{color:#78562c!important;}
+#ep-opiniones-publicas#ep-opiniones-publicas h2{color:#352416!important;}
+#ep-opiniones-publicas#ep-opiniones-publicas h2 em{color:#805626!important;}
+#ep-opiniones-publicas#ep-opiniones-publicas .ep-stories-copy p,#ep-opiniones-publicas#ep-opiniones-publicas #epFinalReviewStatus{color:#60482f!important;}
+#ep-opiniones-publicas#ep-opiniones-publicas .ep-stories-copy .ep-stories-intro{color:#412d1c!important;}
+#ep-opiniones-publicas#ep-opiniones-publicas .ep-stories-label{color:#79572c!important;}
+#ep-opiniones-publicas#ep-opiniones-publicas #epFinalReviewList .ep-final-item{background:#fffaf0 linear-gradient(#fffaf0,#fffaf0)!important;color:#453120!important;}
+#ep-opiniones-publicas#ep-opiniones-publicas #epFinalReviewList .ep-final-item p{color:#453120!important;}
+#ep-opiniones-publicas#ep-opiniones-publicas #epFinalReviewList .ep-final-item p:first-child{color:#956526!important;}
+#ep-opiniones-publicas#ep-opiniones-publicas #epFinalReviewList .ep-final-item strong{color:#694822!important;}
+@media(max-width:720px){
+ #ep-ventajas-privada .ep-public-create-photo{min-height:0;height:clamp(105px,29vw,190px);}
+ #ep-ventajas-privada .ep-public-create-copy{padding:0 12px 14px;margin-top:-8px;}
+ #ep-ventajas-privada h2{font-size:clamp(30px,7vw,43px);}
+ #ep-ventajas-privada .ep-public-intro{margin-inline:auto;}
+ #ep-ventajas-privada .ep-public-create-cta{width:auto;max-width:100%;}
+ #ep-ventajas-privada .ep-public-pillars{padding:8px 4px;gap:2px;}
+ #ep-ventajas-privada .ep-public-pillar{padding:3px 2px;}
+ #ep-ventajas-privada .ep-public-pillar svg{width:21px;height:21px;}
+ #ep-opiniones-publicas .ep-public-stories{padding:clamp(15px,5vw,32px);}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px){
+ #ep-ventajas-privada .ep-public-create{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:'copy photo' 'pillars pillars';}
+ #ep-ventajas-privada .ep-public-create-copy{padding:16px 6px 15px 20px;margin-top:0;text-align:left;}
+ #ep-ventajas-privada .ep-public-create-photo{height:auto;min-height:230px;background:linear-gradient(90deg,#100c09 0%,#100c0900 28%),linear-gradient(0deg,#100c09 0%,transparent 35%),var(--ep-final-img-16) center/cover no-repeat;}
+ #ep-ventajas-privada .ep-public-intro{margin-inline:0;}
+}
+</style>
 </body>
 </html>
