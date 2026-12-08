@@ -8341,5 +8341,66 @@ html:has(#privateDashboard:not([hidden]) #epClientHome.ep-is-admin:not([hidden])
 #privateDashboard:not([hidden]):has(> #epClientHome.ep-is-admin:not([hidden])){padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))!important;}
 }
 </style>
+<style id="ep-admin-tools-cristal-iluminado">
+/* Cambio exclusivamente visual de las cinco herramientas del inicio del administrador. */
+#privateDashboard #epClientHome.ep-is-admin:not([hidden]) > #epAdminToolsGrid {
+  padding:clamp(10px,1.4vw,18px)!important;
+  border:1px solid #6c5a40!important;
+  border-radius:17px!important;
+  background:radial-gradient(ellipse at 50% 0%,#27232a 0%,#111218 40%,#090a0d 82%)!important;
+  box-shadow:inset 0 1px 0 #cbb17c33,0 6px 24px #0005!important;
+  color-scheme:only light!important;
+}
+#epAdminToolsGrid .ep-admin-tools-heading{margin:0 0 12px!important;}
+#epAdminToolsGrid .ep-admin-tools-heading h2{color:#f1dbaf!important;letter-spacing:.015em!important;font-size:clamp(19px,2.1vw,25px)!important;}
+#epAdminToolsGrid .ep-admin-tools-heading p{color:#c6baa9!important;}
+#epAdminToolsGrid .ep-admin-tools-grid{gap:clamp(8px,1vw,13px)!important;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card {
+  --ep-glass-accent:#e8c994;
+  position:relative!important;isolation:isolate;overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;
+  gap:6px!important;padding:14px 12px 12px!important;min-height:132px!important;height:100%!important;
+  border:1px solid #aa936b!important;border-radius:15px!important;
+  background:radial-gradient(ellipse at 50% -23%,#a28b6177 0%,#62584844 30%,transparent 68%),linear-gradient(155deg,#292c36 0%,#191c25 48%,#101219 100%)!important;
+  box-shadow:inset 0 1px 0 #f1d7a761,inset 0 -1px 0 #b89c6d22,0 5px 13px #0006!important;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease!important;
+  touch-action:manipulation;
+}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(ellipse at 50% -10%,#f2d4a7a3 0%,transparent 55%),repeating-radial-gradient(ellipse at 92% -90%,transparent 0 23px,#e6cc9a19 24px 25px,transparent 26px 37px);
+  opacity:.75;
+}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card::after{
+  content:"";position:absolute;top:0;left:12%;right:12%;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#f7e1b5,transparent);box-shadow:0 0 10px 1px #e6c78a65;
+}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card:nth-child(4){--ep-glass-accent:#89e1b6;}
+#epAdminToolsGrid .ep-admin-tool-icon{
+  display:grid!important;place-items:center!important;flex:0 0 auto!important;width:48px!important;height:48px!important;
+  color:var(--ep-glass-accent)!important;border:0!important;border-radius:12px!important;
+  background:linear-gradient(155deg,#ffffff12,#ffffff02)!important;
+  box-shadow:inset 0 1px 0 #ffffff25,0 3px 12px #0003!important;
+}
+#epAdminToolsGrid .ep-admin-tool-icon svg{width:33px!important;height:33px!important;filter:drop-shadow(0 0 5px #d5b77b45);}
+#epAdminToolsGrid .ep-admin-tool-copy{flex:0 1 auto!important;align-items:center!important;gap:4px!important;width:100%!important;}
+#epAdminToolsGrid .ep-admin-tool-copy strong{color:#f6ead5!important;font-size:clamp(12px,1.2vw,16px)!important;text-align:center!important;line-height:1.2!important;}
+#epAdminToolsGrid .ep-admin-tool-copy small{color:#c9c1b6!important;font-size:11px!important;text-align:center!important;line-height:1.25!important;}
+#epAdminToolsGrid .ep-admin-tool-arrow{position:absolute!important;top:9px;right:11px;font-size:0!important;line-height:1!important;color:#d7b982!important;}
+#epAdminToolsGrid .ep-admin-tool-arrow::after{content:'↗';font-size:17px;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card:is(:hover,:focus-visible){
+  background:radial-gradient(ellipse at 50% -15%,#d1b48177 0%,transparent 69%),linear-gradient(155deg,#343640,#181b24 65%,#101219)!important;
+  border-color:#f1d5a1!important;box-shadow:inset 0 1px 0 #f7e1b588,0 0 16px #dbbd7833,0 6px 15px #0007!important;
+}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card:active{transform:scale(.985)!important;}
+@media (hover:hover) and (pointer:fine){#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card:hover{transform:translateY(-2px)!important;}}
+@media(max-width:850px){
+  #privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card:nth-child(n){min-height:112px!important;padding:11px 8px 10px!important;gap:5px!important;}
+  #epAdminToolsGrid .ep-admin-tool-icon{width:42px!important;height:42px!important;}
+  #epAdminToolsGrid .ep-admin-tool-icon svg{width:29px!important;height:29px!important;}
+  #epAdminToolsGrid .ep-admin-tool-copy small{font-size:10px!important;}
+}
+@media(prefers-reduced-motion:reduce){#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card{transition:none!important;transform:none!important;}}
+</style>
 </body>
 </html>
