@@ -8629,5 +8629,83 @@ body:has(#privateDashboard:not([hidden])) #epFinalDialog[open]{width:min(720px,c
  mq.addEventListener('change',schedule);schedule();
 })();
 </script>
+
+<style id="ep-mobile-relaxed-ui-v3">
+@media (max-width:700px), screen and (orientation:landscape) and (max-height:500px) and (max-width:1100px){
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-guide-panel>p:not(.ep-guide-mode-note){display:none!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-guide-panel .ep-guide-mode-note{font-size:11px!important;line-height:1.35!important;margin:2px 0 0!important;color:#bfb29c!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-guide-panel .ep-guide-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-guide-panel .ep-guide-actions>.ep-org-btn:last-child{grid-column:1/-1}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-org-reset-panel h3{display:none!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-org-reset-panel .ep-org-btn,#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-org-reset-shortcut{min-height:40px!important;padding:8px 10px!important;font-size:12.5px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-org-wedding-grid .ep-org-step{min-height:58px!important;padding:6px 24px 6px 63px!important;border-radius:9px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-org-wedding-grid .ep-org-step::before{width:54px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-org-step-title{font-size:14px!important;line-height:1.15!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-org-step-desc{display:none!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-org-step-state{font-size:10px!important;padding:1px 6px!important;margin-top:2px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-org-step-num{display:none!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-org-track{margin:8px 0!important;height:7px!important}
+#privateDashboard#privateDashboard.ep-relax-v2:has(#epPrivateInner:not([hidden])) #privatePanelBody .ep-org-card .ep-org-muted{font-size:12px!important;line-height:1.35!important}
+#epFinalDialog[data-ep-mobile="economy"] .ep-mobile-fold,#epFinalDialog[data-ep-mobile="reviews"] .ep-mobile-fold{border:1px solid #4f4130!important;border-radius:10px!important;background:#14130f!important;padding:0 9px!important;margin:0 0 10px!important}
+#epFinalDialog[data-ep-mobile="economy"] .ep-mobile-fold>summary,#epFinalDialog[data-ep-mobile="reviews"] .ep-mobile-fold>summary{cursor:pointer;list-style:none;min-height:42px;display:flex;align-items:center;color:#e7c994;font-weight:600;font-size:13px}
+#epFinalDialog[data-ep-mobile="economy"] .ep-mobile-fold>summary::-webkit-details-marker,#epFinalDialog[data-ep-mobile="reviews"] .ep-mobile-fold>summary::-webkit-details-marker{display:none}
+#epFinalDialog[data-ep-mobile="economy"] .ep-mobile-fold>summary::after,#epFinalDialog[data-ep-mobile="reviews"] .ep-mobile-fold>summary::after{content:'+';margin-left:auto;color:#cba76c;font-size:18px}
+#epFinalDialog[data-ep-mobile="economy"] .ep-mobile-fold[open]>summary::after,#epFinalDialog[data-ep-mobile="reviews"] .ep-mobile-fold[open]>summary::after{content:'−'}
+#epFinalDialog[data-ep-mobile="economy"] .ep-final-body>.ep-org-muted:first-child,#epFinalDialog[data-ep-mobile="reviews"] .ep-final-body>.ep-org-muted:first-child{font-size:12px!important;line-height:1.4!important;margin:0 0 8px!important;color:#c8b99e!important}
+#epFinalDialog[data-ep-mobile="economy"] .ep-final-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#epFinalDialog[data-ep-mobile="economy"] .ep-final-item{padding:10px!important}
+#epFinalDialog[data-ep-mobile="economy"] .ep-final-item h3{font-size:17px!important;line-height:1.2!important;margin:4px 0 0!important}
+#epFinalDialog[data-ep-mobile="economy"] .ep-final-item small{font-size:11px!important;line-height:1.3!important;color:#cdbb9a!important}
+#epFinalDialog[data-ep-mobile="economy"] .ep-mobile-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:8px 0 0!important}
+#epFinalDialog[data-ep-mobile="economy"] .ep-mobile-actions button{min-height:40px!important}
+#epFinalDialog[data-ep-mobile="reviews"] .ep-final-actions{display:flex!important;overflow-x:auto!important;gap:7px!important;flex-wrap:nowrap!important;padding-bottom:3px!important;scrollbar-width:none}
+#epFinalDialog[data-ep-mobile="reviews"] .ep-final-actions::-webkit-scrollbar{display:none}
+#epFinalDialog[data-ep-mobile="reviews"] .ep-final-actions button{flex:0 0 auto!important;min-width:max-content!important;min-height:38px!important;padding:7px 11px!important}
+#epFinalDialog[data-ep-mobile="reviews"] details.ep-final-item>summary{min-height:38px!important;display:flex!important;align-items:center!important;font-size:15px!important;color:#e7c994!important}
+#epFinalDialog[data-ep-mobile="reviews"] .ep-final-item{padding:10px!important}
+#epFinalDialog[data-ep-mobile="reviews"] .ep-final-item h3{font-size:15px!important;margin:0 0 4px!important}
+#epFinalDialog[data-ep-mobile="reviews"] .ep-final-item p{font-size:12px!important;line-height:1.4!important;margin:4px 0!important}
+#epFinalDialog[data-ep-mobile="reviews"] .ep-final-item input[readonly]{font-size:13px!important}
+#epFinalDialog[data-ep-mobile="reviews"] .ep-final-item .ep-org-btn{min-height:40px!important}
+}
+</style>
+<script id="ep-mobile-relaxed-ui-v3">
+(()=>{
+ const mq=matchMedia('(max-width:700px), (orientation:landscape) and (max-height:500px) and (max-width:1100px)');
+ function makeFold(summaryText, open=false){const d=document.createElement('details');d.className='ep-mobile-fold';d.open=!!open;const s=document.createElement('summary');s.textContent=summaryText;d.append(s);return d;}
+ function compactEconomy(dialog){
+   if(dialog.dataset.epEconomyReady==='1')return;dialog.dataset.epEconomyReady='1';dialog.dataset.epMobile='economy';
+   const body=dialog.querySelector('.ep-final-body'); if(!body) return;
+   const filters=[...body.children].find(el=>el.classList?.contains('ep-final-grid'));
+   const content=[...body.children].find(el=>el.tagName==='DIV' && el!==filters);
+   if(filters && !filters.closest('.ep-mobile-fold')){ const fold=makeFold('Filtros'); body.insertBefore(fold, filters); fold.append(filters); }
+   if(content){
+     const children=[...content.children];
+     const stats=children.find(el=>el.classList?.contains('ep-final-grid'));
+     const articles=children.filter(el=>el.classList?.contains('ep-final-item'));
+     const misc=children.filter(el=> (el.tagName==='BUTTON'||el.tagName==='P') && el!==stats);
+     if(misc.length){ const box=document.createElement('div'); box.className='ep-mobile-actions'; misc.forEach(el=>box.append(el)); if(stats) stats.after(box); else content.prepend(box); }
+     if(articles.length && !content.querySelector('.ep-mobile-fold')){ const fold=makeFold('Ver expedientes ('+articles.length+')'); articles.forEach(el=>fold.append(el)); content.append(fold); }
+   }
+ }
+ function compactReviews(dialog){
+   if(dialog.dataset.epReviewsReady==='1')return;dialog.dataset.epReviewsReady='1';dialog.dataset.epMobile='reviews';
+   const body=dialog.querySelector('.ep-final-body'); if(!body) return;
+   const invite=body.querySelector('details.ep-final-item');
+   if(invite){invite.open=false; const sum=invite.querySelector('summary'); if(sum) sum.textContent='Solicitar nueva valoración';}
+ }
+ function scheduleDialogCompact(){
+   if(!mq.matches) return;
+   const dialog=document.getElementById('epFinalDialog');
+   if(!dialog?.open) return;
+   const title=(dialog.querySelector('.ep-final-head h2')?.textContent||'').trim();
+   if(/Control económico general/i.test(title)) compactEconomy(dialog);
+   else if(/Valoraciones/i.test(title)) compactReviews(dialog);
+ }
+ const run=()=>requestAnimationFrame(scheduleDialogCompact);
+ new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+ mq.addEventListener('change',run);run();
+})();
+</script>
 </body>
 </html>
