@@ -6738,15 +6738,33 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     for(const r of rows.sort((a,b)=>kind==='tasks'?Number(a.hecho)-Number(b.hecho)||String(a.fecha||'9999').localeCompare(String(b.fecha||'9999')):0)){const card=epEl('article',undefined,'ep-final-item');card.append(epEl('strong',r.nombre),epInfo(r.descripcion||''));if(kind==='tasks'){card.append(epInfo((r.hecho?'Realizada':'Pendiente')+' · '+(r.fecha||'Sin fecha')+' · '+(r.responsable||'Sin asignar')),epBtn(r.hecho?'Reabrir':'Marcar realizada',()=>mutate(()=>epCall(client.from(settings[1]).update({hecho:!r.hecho}).eq('id',r.id).select('id').single()))))}if(kind==='templates'){card.append(epInfo(r.titulo+' · '+(r.importe===null?'Sin importe':epOpsMoney(r.importe))),epBtn('Usar · cliente registrado',()=>{d.close();epFinalBudgetRoute();createBudget('',null,false,r)}),epBtn('Usar · cliente nuevo',()=>{d.close();epFinalBudgetRoute();createExternalBudget(r)}),epBtn('Duplicar',()=>mutate(()=>epCall(client.from(settings[1]).insert({nombre:r.nombre+' (copia)',descripcion:r.descripcion,titulo:r.titulo,importe:r.importe,tipo:r.tipo}).select('id').single()))))}if(kind==='reviews')card.append(epInfo('★'.repeat(r.estrellas)+' · '+(r.publicado?'Publicada':'Oculta')));card.append(epBtn('Editar',()=>{editing=r;for(const i of form.elements){if(!i.name)continue;if(i.type==='checkbox')i.checked=!!r[i.name];else i.value=r[i.name]??''}save.textContent='Guardar cambios';form.scrollIntoView({block:'start',behavior:'smooth'});name.focus()}),epBtn('Eliminar',()=>{if(confirm('¿Eliminar definitivamente este registro?'))mutate(()=>epCall(client.from(settings[1]).delete().eq('id',r.id).select('id').single()))},'ep-ops-danger'));body.append(card)}if(!rows.length)body.append(epInfo('Todavía no hay registros. Puedes crear el primero arriba.'))}catch(e){body.replaceChildren();epFinalError(body,e)}};await load()};
   const epFinalWhats=(phone='',name='',event='')=>{const {body}=epFinalDialog('Mensajes de WhatsApp');const form=epEl('form',undefined,'ep-final-form');const add=(label,tag,value)=>{const l=epEl('label',label),i=epEl(tag);i.value=value;l.append(i);form.append(l);return i};const tel=add('Teléfono del cliente (con prefijo si es internacional)','input',phone);tel.type='tel';tel.required=true;const who=add('Nombre (opcional)','input',name);const ev=add('Evento (opcional)','input',event);const sel=add('Plantilla','select','');const messages=[['Presupuesto preparado','Ya tienes disponible tu presupuesto en el área privada.'],['Presupuesto pendiente','¿Has podido revisar nuestro presupuesto? Estamos a tu disposición.'],['Contrato disponible','Tienes disponible el contrato para revisar y firmar.'],['Organización pendiente','Te recordamos que puedes completar la organización desde tu área privada.'],['Organización revisada','Hemos revisado la organización. Muchas gracias.'],['Pago pendiente','Te recordamos que puedes consultar el saldo pendiente en tu área privada.'],['Agradecimiento','Muchas gracias por confiar en Events and Parties.'],['Solicitar valoración','Nos encantaría conocer tu opinión sobre nuestro servicio. ¿Te animas a compartirla?']];messages.forEach(([t],i)=>{const o=epEl('option',t);o.value=i;sel.append(o)});const msg=add('Mensaje editable','textarea','');msg.required=true;const update=()=>msg.value='Hola'+(who.value.trim()?', '+who.value.trim():'')+'. '+(ev.value.trim()?'Sobre '+ev.value.trim()+': ':'')+messages[Number(sel.value)][1]+' Un saludo, Events and Parties.';[sel,who,ev].forEach(i=>i.onchange=update);update();const send=epEl('button','Abrir WhatsApp','ep-org-btn primary');send.type='submit';form.append(send,epInfo('Se abrirá WhatsApp con el texto preparado. Tú decides si lo envías.'));form.onsubmit=e=>{e.preventDefault();let n=tel.value.replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===9)n='34'+n;if(!/^\d{10,15}$/.test(n)){alert('Comprueba el teléfono y el prefijo.');return}window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg.value),'_blank','noopener,noreferrer')};body.append(form)};
   const epFinalBudgetRoute=()=>{epClientHome.hidden=true;epPrivateInner.hidden=false;++eventsRequest;++calRequest;eventTitle.textContent='Gestionar presupuestos';document.querySelectorAll('[data-private-tab]').forEach(b=>b.classList.toggle('active',b.dataset.privateTab==='Gestionar presupuestos'))};
-  const epFinalAdminTools=()=>{const root=epEl('div',undefined,'ep-final-actions');root.append(epBtn('Control económico',epFinalEconomy),epBtn('Plantillas',()=>epFinalTable('templates')),epBtn('Agenda interna',()=>epFinalTable('tasks')),epBtn('Mensajes WhatsApp',()=>epFinalWhats()),epBtn('Opiniones web · valoraciones',()=>epValAdmin()));return root};
+  const epFinalAdminTools=()=>{
+    const root=epEl('section',undefined,'ep-admin-tools-section');root.id='epAdminToolsGrid';root.setAttribute('aria-labelledby','epAdminToolsTitle');
+    const heading=epEl('div',undefined,'ep-admin-tools-heading');const title=epEl('h2','Herramientas de gestión');title.id='epAdminToolsTitle';heading.append(title,epEl('p','Accesos directos para organizar tu trabajo diario.'));root.append(heading);
+    const grid=epEl('div',undefined,'ep-admin-tools-grid');
+    const entries=[
+      ['Control económico','Cobros y saldos pendientes','<path d="M3 7h16a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2V7zm0 0 14-4v4m4 5h-5a2 2 0 0 0 0 4h5"/>',epFinalEconomy],
+      ['Plantillas','Presupuestos reutilizables','<rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v13a1 1 0 0 0 1 1h11M10 8h7m-7 4h7m-7 4h4"/>',()=>epFinalTable('templates')],
+      ['Agenda interna','Tareas y seguimiento','<rect x="5" y="5" width="15" height="16" rx="2"/><path d="M9 3v4m7-4v4M8 11l1 1 2-2m2 1h4m-9 5 1 1 2-2m2 1h4"/>',()=>epFinalTable('tasks')],
+      ['Mensajes WhatsApp','Mensajes listos para enviar','<path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.1A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8.5 8.2c-.7.4-.7 1.1-.2 2.2 1.2 2.3 2.8 3.9 5 4.7 1.1.4 1.7.1 2.2-.8l-2.2-1.6-.9 1a7 7 0 0 1-3.1-3l1-.9-1.5-2.3Z"/>',()=>epFinalWhats()],
+      ['Opiniones web · valoraciones','Invitar, revisar y publicar','<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',()=>epValAdmin()]
+    ];
+    for(const [label,description,icon,action] of entries){
+      const button=epEl('button',undefined,'ep-admin-tool-card');button.type='button';button.setAttribute('aria-label',label);button.addEventListener('click',()=>action());
+      const symbol=epEl('span',undefined,'ep-admin-tool-icon');symbol.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg>';
+      const copy=epEl('span',undefined,'ep-admin-tool-copy');copy.append(epEl('strong',label),epEl('small',description));const arrow=epEl('span','›','ep-admin-tool-arrow');arrow.setAttribute('aria-hidden','true');button.append(symbol,copy,arrow);grid.append(button);
+    }root.append(grid);return root;
+  };
 
   let epHomeBusy=false,epHomeEpoch=0;window.epHomeTarget='';
   const epHomeRefresh=async()=>{
     const home=document.getElementById('epClientHome'),dash=document.getElementById('privateDashboard');
     const old=home.querySelector('.ep-home-alerts');
-    if(!isAdmin||dash.hidden){old?.remove();epHomeEpoch++;void epClientHomeRefresh();return}
+    if(!isAdmin||dash.hidden){old?.remove();home.querySelector('#epAdminToolsGrid')?.remove();epHomeEpoch++;void epClientHomeRefresh();return}
     void epClientHomeRefresh();
-    if(home.hidden||epHomeBusy)return;
+    if(home.hidden)return;
+    if(!home.querySelector('#epAdminToolsGrid'))home.querySelector('.ep-home-grid').after(epFinalAdminTools());
+    if(epHomeBusy)return;
     epHomeBusy=true;const epoch=++epHomeEpoch;
     const bar=old||document.createElement('div');bar.className='ep-home-alerts';bar.setAttribute('aria-label','Avisos de administración');
     if(!old){bar.textContent='Consultando actividad…';home.querySelector('.ep-home-grid').before(bar)}
@@ -6770,7 +6788,6 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       const taskDetails=document.createElement('details');taskDetails.className='ep-premium-task-details';const summary=document.createElement('summary');summary.textContent='Detalle de tareas y avisos';taskDetails.append(summary);
       const taskGrid=document.createElement('div');taskGrid.className='ep-task-horizontal-grid';for(const i of [0,1,3,4,5,7]){const [label,n]=items[i];const button=make(label,n,'›',()=>go(i));if(n>0)button.classList.add('ep-task-has-pending');taskGrid.append(button)}taskDetails.append(taskGrid);taskDetails.append(epBtn('Abrir centro de gestión · Mis eventos',()=>epOpenSection('Mis eventos')));if(active){const next=active.filter(p=>date(p)>=today).sort((a,b)=>date(a).localeCompare(date(b))).slice(0,3);if(next.length){const upcoming=epEl('div',undefined,'ep-ops-home-next');upcoming.append(epEl('strong','Próximos eventos'));for(const p of next){const event=e.find(v=>epSame(v.presupuesto_id,p.id));const req=r.find(v=>epSame(v.id,p.solicitud_id));upcoming.append(epBtn(formatDate(date(p))+' · '+(event?.datos?.nombrecliente||p.titulo||'Presupuesto #'+p.id),()=>{epCalendarFocusBudget=p.id;epOpenSection('Mis eventos')}));}taskDetails.append(upcoming)}}
       bar.append(make('Tareas pendientes',taskCount,'♧',()=>{taskDetails.open=!taskDetails.open}),make('Próximos eventos · 30 días',items[2][1],'▦',()=>go(2)),make('Mensajes nuevos',items[6][1],'✉',()=>go(6)),taskDetails);
-      taskDetails.append(epFinalAdminTools());
       void client.from('ep_valoraciones_invitaciones').select('id').not('recibido_en','is',null).is('revisado_en',null).then(async({data,error})=>{if(error||!data?.length||!taskDetails.isConnected||!isAdmin)return;const {data:pubs,error:err}=await client.from('ep_final_opiniones').select('id');if(err||!taskDetails.isConnected||!isAdmin)return;const seen=new Set((pubs||[]).map(x=>x.id));const n=data.filter(x=>!seen.has(x.id)).length;if(n){const alert=epBtn('★ '+n+' valoraciones recibidas por revisar',()=>epValAdmin(),'primary');taskDetails.prepend(alert);const summary=taskDetails.querySelector('summary');if(summary)taskDetails.prepend(summary);const taskStat=bar.querySelector('.ep-premium-stat strong');if(taskStat&&taskCount!==null)taskStat.textContent=String(taskCount+n)}}).catch(()=>{});
       for(const [name,i] of [['events',3],['calendar',2],['organizers',5],['manage',0],['profile',6]]){const tile=home.querySelector('.ep-home-'+name);if(!tile)continue;let count=tile.querySelector('.ep-premium-count');if(!count){count=document.createElement('span');count.className='ep-premium-count';tile.append(count)}count.textContent=(items[i][1]===null?'—':items[i][1])+' · '+items[i][0];}
       if(failures.length){const details=document.createElement('details');details.className='ep-premium-task-details';const summary=document.createElement('summary');summary.textContent='Algunos indicadores no están disponibles · Ver diagnóstico';details.append(summary);for(const failure of failures){const line=document.createElement('div');line.textContent=failure;details.append(line)}bar.append(details)}
@@ -8244,5 +8261,42 @@ function openLink(){const m=location.hash.match(/^#valorar=([0-9a-f]{8}-[0-9a-f]
 })();
 
 </script>
+
+<style id="ep-admin-independent-tools-grid">
+/* New independent administrator section. Existing photo tiles and all handlers are preserved. */
+#epAdminToolsGrid{display:none!important;}
+#privateDashboard #epClientHome.ep-is-admin:not([hidden]) > #epAdminToolsGrid{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;flex:0 0 auto!important;overflow:visible!important;margin:6px 0!important;padding:12px!important;border:1px solid #695332;border-radius:12px;background:#100d09 linear-gradient(125deg,#18130e,#090909 65%);color-scheme:only light!important;}
+#epAdminToolsGrid .ep-admin-tools-heading{margin:0 0 10px!important;display:block!important;}
+#epAdminToolsGrid .ep-admin-tools-heading h2{color:#e2c28b!important;font-family:Georgia,serif!important;font-size:clamp(19px,2.1vw,25px)!important;font-weight:500!important;line-height:1.15!important;margin:0 0 3px!important;}
+#epAdminToolsGrid .ep-admin-tools-heading p{color:#bfae93!important;font-size:12px!important;line-height:1.35!important;margin:0!important;}
+#epAdminToolsGrid .ep-admin-tools-grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important;min-width:0!important;max-width:100%!important;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card{grid-column:span 2;display:flex!important;align-items:center!important;text-align:left!important;justify-content:flex-start!important;gap:9px!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:64px!important;height:auto!important;white-space:normal!important;margin:0!important;padding:10px!important;border:1px solid #8e7147!important;border-radius:10px!important;background:#15110c linear-gradient(120deg,#251b10,#100e0b 60%)!important;color:#f0dfc0!important;box-shadow:none!important;filter:none!important;opacity:1!important;appearance:none!important;-webkit-appearance:none!important;color-scheme:only light!important;cursor:pointer!important;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card:nth-child(n+4){grid-column:span 3;}
+#epAdminToolsGrid .ep-admin-tool-icon{display:grid!important;place-items:center!important;flex:0 0 32px;width:32px;height:32px;color:#dfb978!important;border:1px solid #72552e;border-radius:8px;background:#24190e;}
+#epAdminToolsGrid .ep-admin-tool-icon svg{display:block;width:22px;height:22px;}
+#epAdminToolsGrid .ep-admin-tool-copy{display:flex!important;flex-direction:column!important;flex:1 1 auto;min-width:0;gap:3px;overflow-wrap:anywhere;}
+#epAdminToolsGrid .ep-admin-tool-copy strong{color:#f3e5cd!important;font-size:clamp(13px,1.3vw,16px)!important;font-weight:650!important;line-height:1.2!important;white-space:normal!important;}
+#epAdminToolsGrid .ep-admin-tool-copy small{color:#c1ae91!important;font-size:11px!important;line-height:1.2!important;white-space:normal!important;}
+#epAdminToolsGrid .ep-admin-tool-arrow{flex:none;color:#d4ad6f;font-size:23px;line-height:1;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card:is(:hover,:focus-visible){border-color:#e4c28a!important;background:#302317 linear-gradient(120deg,#302317,#17110b)!important;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card:focus-visible{outline:2px solid #e4c28a;outline-offset:2px;}
+/* An extra grid needs vertical scrolling; this is only enabled on administrator home. */
+html:has(#privateDashboard:not([hidden]) #epClientHome.ep-is-admin:not([hidden])),body:has(#privateDashboard:not([hidden]) #epClientHome.ep-is-admin:not([hidden])){overflow:hidden!important;}
+#privateDashboard:not([hidden]):has(> #epClientHome.ep-is-admin:not([hidden])){overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;}
+#privateDashboard #epClientHome.ep-is-admin:not([hidden]){height:auto!important;max-height:none!important;overflow:visible!important;flex-shrink:0!important;}
+#privateDashboard #epClientHome.ep-is-admin:not([hidden]) > :is(.ep-home-intro,.ep-home-alerts,.ep-home-grid,#epLuxuryMotto,#epAdminToolsGrid){flex-shrink:0!important;}
+@media(max-width:850px){
+#epAdminToolsGrid .ep-admin-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card:nth-child(n){grid-column:span 1;min-height:68px!important;padding:8px!important;gap:7px!important;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card:last-child{grid-column:1/-1;}
+#epAdminToolsGrid .ep-admin-tool-copy small{font-size:10px!important;}
+#epAdminToolsGrid .ep-admin-tool-icon{flex-basis:28px;width:28px;height:28px;}
+#epAdminToolsGrid .ep-admin-tool-icon svg{width:19px;height:19px;}
+}
+@media(max-width:700px){
+#privateDashboard #epClientHome.ep-is-admin:not([hidden]) > #epAdminToolsGrid{padding:9px!important;}
+#privateDashboard:not([hidden]):has(> #epClientHome.ep-is-admin:not([hidden])){padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))!important;}
+}
+</style>
 </body>
 </html>
