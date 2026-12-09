@@ -3440,35 +3440,30 @@ window.epMessages=function(cl,id,admin,root,event=null){
 <a aria-label="Abrir Instagram" class="hero-shortcut" href="https://www.instagram.com/diegoeventsandparties/" rel="noopener noreferrer" target="_blank"><span class="shortcut-circle"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="18" rx="5" width="18" x="3" y="3"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" fill="currentColor" r=".8" stroke="none"></circle></svg></span><span>Instagram</span></a>
 </nav>
 </div></section>
+<div class="ep-zonas-compactas" aria-label="Ámbito de actuación">
 <section class="cantabria-premium" id="dj-cantabria">
 <div class="cantabria-content">
 <p class="cantabria-eyebrow">MÚSICA · EMOCIONES · PASIÓN</p>
 <h2>DJ ANIMADOR PARA BODAS Y EVENTOS <span>EN CANTABRIA</span></h2>
-<p>
-      Música, sonido e iluminación para bodas, fiestas privadas,
-      celebraciones y eventos en Santander y toda Cantabria.
-      Creamos experiencias únicas, adaptadas a cada momento y
-      a cada público, con un equipo profesional y la mejor selección musical.
-    </p>
-<a class="cantabria-button" href="#contacto">
-      Solicita tu presupuesto →
-    </a>
+<p>Música, sonido e iluminación profesional para bodas, fiestas privadas y eventos en Santander y toda Cantabria.</p>
 <div class="cantabria-features">
-<div>⌖<small>SANTANDER Y TODA CANTABRIA</small></div>
-<div>♫<small>TODO TIPO DE EVENTOS</small></div>
-<div>◖))<small>SONIDO E ILUMINACIÓN</small></div>
-<div>☆<small>EXPERIENCIAS ÚNICAS</small></div>
+<div><span aria-hidden="true">⌖</span><small>Santander y Cantabria</small></div>
+<div><span aria-hidden="true">♫</span><small>Todo tipo de eventos</small></div>
+<div><span aria-hidden="true">◖))</span><small>Sonido e iluminación</small></div>
+<div><span aria-hidden="true">☆</span><small>Experiencias únicas</small></div>
 </div>
+<a class="cantabria-button" href="#contacto">Solicita tu presupuesto →</a>
 </div>
 </section>
 <section aria-labelledby="titulo-dj-espana" class="espana-premium" id="dj-espana">
 <div class="cantabria-content">
 <p class="cantabria-eyebrow">EVENTOS POR TODA ESPAÑA</p>
 <h2 id="titulo-dj-espana">DJ ANIMADOR PARA BODAS Y EVENTOS <span>EN ESPAÑA</span></h2>
-<p>¿Organizas una boda o fiesta fuera de Cantabria? Indícanos la localidad, fecha y servicios que necesitas y prepararemos una propuesta teniendo en cuenta el desplazamiento y el montaje.</p>
+<p>¿Tu evento fuera de Cantabria? Indícanos la fecha y localidad. Preparamos una propuesta adaptada al desplazamiento y montaje.</p>
 <a class="cantabria-button" href="#contacto">Solicita tu presupuesto →</a>
 </div>
 </section>
+</div>
 <section class="wrap" id="servicios">
 <div class="eyebrow">Qué hacemos</div><h2 class="section-title">Servicios de DJ, sonido e iluminación para eventos</h2>
 <p class="lead">Ofrecemos servicios de DJ para bodas, fiestas privadas, cumpleaños y eventos en Santander y Cantabria, con música, sonido e iluminación adaptados a cada celebración.</p>
@@ -9509,6 +9504,43 @@ html.ep-mirror-intro-lock{overflow:hidden!important;}
  #contacto-directo .epcf-ornament{margin:7px 0 0;font-size:16px;}
 }
 @media (prefers-reduced-motion:reduce){#contacto-directo .epcf-whatsapp{transition:none!important;}}
+</style>
+
+
+<style id="ep-zonas-compactas-css">
+/* Dos zonas de actuación: diseño compacto y separación suave. */
+.ep-zonas-compactas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1280px;width:100%;margin:0 auto;padding:16px clamp(14px,3vw,32px);box-sizing:border-box;align-items:stretch;background:#080808;}
+.ep-zonas-compactas > :is(#dj-cantabria,#dj-espana){box-sizing:border-box;position:relative;isolation:isolate;display:flex;align-items:center;min-height:0!important;height:auto!important;margin:0!important;padding:clamp(20px,3vw,32px)!important;border:0!important;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(205,171,103,.18);overflow:hidden;min-width:0;background:#080808!important;}
+.ep-zonas-compactas > :is(#dj-cantabria,#dj-espana)::before{content:""!important;position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;background-position:center right!important;background-size:cover!important;background-repeat:no-repeat!important;}
+.ep-zonas-compactas > #dj-cantabria::before{background-image:url("media/optimizado/santander.webp")!important;}
+.ep-zonas-compactas > #dj-espana::before{background-image:url("media/optimizado/boda-dorada.webp")!important;}
+.ep-zonas-compactas > :is(#dj-cantabria,#dj-espana)::after{content:""!important;position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,8,8,.95),rgba(8,8,8,.75) 62%,rgba(8,8,8,.36)),linear-gradient(0deg,#08080890,transparent 70%);pointer-events:none;}
+.ep-zonas-compactas .cantabria-content{width:100%;max-width:none;position:relative;z-index:1;margin:0;min-width:0;}
+.ep-zonas-compactas .cantabria-content .cantabria-eyebrow{font-size:11px!important;line-height:1.3!important;letter-spacing:1.8px!important;margin:0 0 7px!important;color:#e3bf77;}
+.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2{font-size:clamp(22px,2.4vw,34px)!important;line-height:1.12!important;max-width:100%;margin:0 0 9px!important;letter-spacing:0!important;text-shadow:0 2px 6px #0008;}
+.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2 span{color:#d7ad55;display:block;}
+.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-content>p:not(.cantabria-eyebrow){font-size:clamp(14px,1.2vw,16px)!important;line-height:1.45!important;max-width:520px;margin:0 0 10px!important;color:#eee9df;}
+.ep-zonas-compactas .cantabria-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px!important;margin:9px 0 11px!important;text-align:left;font-size:inherit!important;max-width:440px;}
+.ep-zonas-compactas .cantabria-features>div{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.2;}
+.ep-zonas-compactas .cantabria-features>div>span{font-size:18px;line-height:1;flex:0 0 23px;text-align:center;color:#d7ad55;}
+.ep-zonas-compactas .cantabria-features small{margin:0!important;display:block;font-size:11px!important;line-height:1.3;color:#e9e4dc;text-transform:none;}
+.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-button{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;margin:3px 0 0!important;padding:9px 16px!important;font-size:14px!important;line-height:1.2!important;border-radius:24px;max-width:100%;}
+@media(max-width:639px){
+ .ep-zonas-compactas{grid-template-columns:minmax(0,1fr);padding:10px 12px;gap:9px;}
+ .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana){padding:15px 16px!important;border-radius:13px;}
+ .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2{font-size:clamp(20px,5.6vw,25px)!important;margin-bottom:7px!important;}
+ .ep-zonas-compactas .cantabria-content .cantabria-eyebrow{font-size:10px!important;margin-bottom:5px!important;}
+ .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-content>p:not(.cantabria-eyebrow){font-size:14px!important;line-height:1.4!important;margin-bottom:8px!important;}
+ .ep-zonas-compactas .cantabria-features{margin:7px 0 9px!important;gap:5px 8px!important;}
+ .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana)::after{background:linear-gradient(90deg,#080808e8,#080808ae 63%,#08080855),linear-gradient(0deg,#08080855,transparent 80%);}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .ep-zonas-compactas{padding:9px 12px;gap:9px;}
+ .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana){padding:14px 15px!important;}
+ .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2{font-size:clamp(19px,2.9vw,25px)!important;}
+ .ep-zonas-compactas .cantabria-content .cantabria-eyebrow{font-size:10px!important;}
+ .ep-zonas-compactas .cantabria-features{gap:4px 7px!important;margin:6px 0 8px!important;}
+}
 </style>
 
 </body>
