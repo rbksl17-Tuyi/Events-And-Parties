@@ -3415,13 +3415,13 @@ window.epMessages=function(cl,id,admin,root,event=null){
 <button aria-label="Entrar ahora" class="splash-enter" id="splashEnter" type="button"><span class="ep-sr-only">Entrar ahora</span></button>
 </div>
 </div>
-<header class="wrap nav">
-<div class="brand"><div class="brand-mark"><img alt="Logo Events and Parties" src="media/optimizado/logo.webp"/></div><div class="brand-name">EVENTS <span>AND PARTIES</span><small>MÚSICA · LUCES · EMOCIONES</small></div></div>
+<header class="wrap nav" id="inicio">
+<a class="brand" href="#inicio" aria-label="Events and Parties, inicio"><div class="brand-mark"><img alt="Logo Events and Parties" src="media/optimizado/logo.webp"/></div><div class="brand-name">EVENTS <span>AND PARTIES</span><small>MÚSICA · LUCES · EMOCIONES</small></div></a>
 <a class="private-link" href="#area-privada" id="openPrivate"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="5"></rect><path d="M7 3v4M17 3v4M3 10h18M8 14h2M14 14h2M8 18h2"></path></svg> CREA TU EVENTO</a>
 <button aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menú" class="menu-toggle" type="button">
   ☰
 </button>
-<nav id="menu-principal"><a href="#servicios">Servicios</a><a href="#dosier-montajes">Nuestros montajes</a><a href="#galeria">Galería</a><a href="#contacto">Presupuesto</a>
+<nav id="menu-principal"><a href="#inicio">Inicio</a><a href="#servicios">Servicios</a><a href="#dosier-montajes">Nuestros montajes</a><a href="#galeria">Galería</a><a href="#contacto">Presupuesto</a>
 <a href="#contacto-directo">Contacto</a><a aria-label="Instagram de Events and Parties" href="https://www.instagram.com/diegoeventsandparties/" rel="noopener noreferrer" target="_blank">Instagram</a>
 </nav>
 </header>
@@ -3444,22 +3444,16 @@ window.epMessages=function(cl,id,admin,root,event=null){
 <section class="cantabria-premium" id="dj-cantabria">
 <div class="cantabria-content">
 <p class="cantabria-eyebrow">MÚSICA · EMOCIONES · PASIÓN</p>
-<h2>DJ ANIMADOR PARA BODAS Y EVENTOS <span>EN CANTABRIA</span></h2>
-<p>Música, sonido e iluminación profesional para bodas, fiestas privadas y eventos en Santander y toda Cantabria.</p>
-<div class="cantabria-features">
-<div><span aria-hidden="true">⌖</span><small>Santander y Cantabria</small></div>
-<div><span aria-hidden="true">♫</span><small>Todo tipo de eventos</small></div>
-<div><span aria-hidden="true">◖))</span><small>Sonido e iluminación</small></div>
-<div><span aria-hidden="true">☆</span><small>Experiencias únicas</small></div>
-</div>
+<h2>DJ para bodas y eventos <span>en Cantabria</span></h2>
+<p>Música, sonido e iluminación para bodas, fiestas privadas y eventos en Santander y toda Cantabria.</p>
 <a class="cantabria-button" href="#contacto">Solicita tu presupuesto →</a>
 </div>
 </section>
 <section aria-labelledby="titulo-dj-espana" class="espana-premium" id="dj-espana">
 <div class="cantabria-content">
 <p class="cantabria-eyebrow">EVENTOS POR TODA ESPAÑA</p>
-<h2 id="titulo-dj-espana">DJ ANIMADOR PARA BODAS Y EVENTOS <span>EN ESPAÑA</span></h2>
-<p>¿Tu evento fuera de Cantabria? Indícanos la fecha y localidad. Preparamos una propuesta adaptada al desplazamiento y montaje.</p>
+<h2 id="titulo-dj-espana">También en <span>toda España</span></h2>
+<p>¿Tu evento fuera de Cantabria? DJ, sonido y montaje adaptados a tu localidad y fecha.</p>
 <a class="cantabria-button" href="#contacto">Solicita tu presupuesto →</a>
 </div>
 </section>
@@ -3716,35 +3710,38 @@ Consultar política de privacidad
 <script>
 
 (function(){
-document.documentElement.style.overflow='hidden';
- const splash=document.getElementById('splash');
- const enter=document.getElementById('splashEnter');
- let timer;
- function resetScroll(){window.scrollTo({top:0,left:0,behavior:'instant'});}
- function dismiss(){document.documentElement.style.overflow='';clearTimeout(timer);resetScroll();splash.classList.add('hidden');splash.setAttribute('aria-hidden','true');}
- enter.addEventListener('click',dismiss);
- function returnToServices(){
-   if(!['#servicios','#ep-servicios-detalle'].includes(location.hash))return false;
-   if(['privateOverlay','privateDashboard'].some(id=>{const el=document.getElementById(id);return el&&!el.hidden;}))return false;
-   clearTimeout(timer);
-   document.documentElement.style.overflow='';
-   splash.classList.add('hidden');splash.setAttribute('aria-hidden','true');
-   const target=document.getElementById(location.hash.slice(1));
-   if(target)requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
-   return true;
+ const splash=document.getElementById('splash'), enter=document.getElementById('splashEnter');
+ const publicHashes=new Set(['','#','#inicio','#servicios','#ep-servicios-detalle','#ep-elegance','#dj-cantabria','#dj-espana','#dosier-montajes','#galeria','#ep-ventajas-privada','#ep-opiniones-publicas','#ep-preguntas-publicas','#contacto','#contacto-directo']);
+ const servicePages=new Set(['/dj-bodas-cantabria.html','/dj-fiestas-privadas-cantabria.html','/alquiler-sonido-iluminacion-cantabria.html','/dj-cumpleanos-cantabria.html','/dj-eventos-escolares-cantabria.html','/dj-ayuntamientos-eventos-empresa-cantabria.html']);
+ const isPrivate=()=>['privateOverlay','privateDashboard'].some(id=>{const el=document.getElementById(id);return el&&!el.hidden;});
+ const recovery=()=>new URLSearchParams(location.search).get('type')==='recovery';
+ const cleanHash=()=>{if(location.hash&&publicHashes.has(location.hash))history.replaceState(history.state,'',location.pathname+location.search);};
+ const top=()=>window.scrollTo({top:0,left:0,behavior:'instant'});
+ const hide=()=>{document.documentElement.style.overflow='';splash.classList.add('hidden');splash.setAttribute('aria-hidden','true');};
+ const welcome=()=>{cleanHash();top();splash.classList.remove('hidden');splash.removeAttribute('aria-hidden');document.documentElement.style.overflow='hidden';};
+ function fromService(){try{const ref=new URL(document.referrer);return ref.origin===location.origin&&servicePages.has(ref.pathname);}catch{return false;}}
+ function backNavigation(){return performance.getEntriesByType('navigation')[0]?.type==='back_forward';}
+ function visit(restored=false){
+   if(!splash.isConnected||isPrivate()||recovery()||!publicHashes.has(location.hash)){hide();return;}
+   const returnFromLink=location.hash==='#ep-servicios-detalle'&&fromService()&&!restored&&!backNavigation();
+   const returnFromBack=(restored||backNavigation())&&history.state?.epServiceReturn===true;
+   if(returnFromBack||returnFromLink){
+     const state={...(history.state||{})};delete state.epServiceReturn;history.replaceState(state,'',location.pathname+location.search);
+     hide();requestAnimationFrame(()=>document.getElementById('ep-servicios-detalle')?.scrollIntoView({block:'start',behavior:'instant'}));return;
+   }
+   const state={...(history.state||{})};delete state.epServiceReturn;history.replaceState(state,'',location.pathname+location.search);welcome();
  }
- function resetVisit(){
-   if(returnToServices())return;
-   if(location.hash==='#acceso'||(location.hash&&location.hash!=='#inicio'))return;
-   if(['privateOverlay','privateDashboard'].some(id=>{const el=document.getElementById(id);return el&&!el.hidden;}))return;
-   resetScroll();
-   if(splash.isConnected){splash.classList.remove('hidden');splash.removeAttribute('aria-hidden');document.documentElement.style.overflow='hidden';}
- }
- window.addEventListener('pageshow',resetVisit);
- returnToServices();
- window.addEventListener('hashchange',returnToServices);
- document.getElementById('ep-servicios-detalle')?.addEventListener('click',e=>{const link=e.target.closest('a[href]');if(link&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)history.replaceState(history.state,'',location.pathname+location.search+'#ep-servicios-detalle');});
-
+ enter.addEventListener('click',()=>{if(publicHashes.has(location.hash))cleanHash();hide();top();});
+ visit();
+ window.addEventListener('pageshow',e=>{if(e.persisted)visit(true);});
+ // A section link is a navigation within this visit, not the next visit's landing page.
+ window.addEventListener('hashchange',()=>{if(!splash.classList.contains('hidden')||isPrivate())return;if(location.hash&&publicHashes.has(location.hash)){if(location.hash==='#inicio')top();cleanHash();}});
+ document.addEventListener('click',e=>{
+   const a=e.target.closest?.('a[href]');if(!a||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||isPrivate())return;
+   const href=a.getAttribute('href');
+   if((href==='#inicio'||(href==='#'&&a.closest('.ep-mobile-nav')))&&splash.classList.contains('hidden')){e.preventDefault();cleanHash();top();return;}
+   if(a.closest('#ep-servicios-detalle')&&servicePages.has(a.pathname))history.replaceState({...history.state,epServiceReturn:true},'',location.pathname+location.search);
+ });
 })();
 
 document.getElementById('year').textContent=new Date().getFullYear();
@@ -9261,13 +9258,13 @@ html.ep-mirror-intro-lock{overflow:hidden!important;}
  const publicHome=()=>splash.classList.contains('hidden')&&(!location.hash||location.hash==='#inicio')&&!['privateDashboard','privateOverlay'].some(id=>{const el=document.getElementById(id);return el&&!el.hidden;})&&!document.body.classList.contains('ep-menu-open');
  function cleanup(){clearTimeout(timer);clearTimeout(finish);clearTimeout(delay);intro.classList.remove('ep-intro-exit');document.documentElement.classList.remove('ep-mirror-intro-lock');closing=false;}
  function close(immediate=false){clearTimeout(timer);clearTimeout(delay);if(!intro.open){cleanup();return;}if(immediate||reduced()){intro.close();cleanup();return;}if(closing)return;closing=true;intro.classList.add('ep-intro-exit');finish=setTimeout(()=>{if(intro.open)intro.close();cleanup();},550);}
- function show(){if(shown||!publicHome())return;intro.querySelector('img').src=source.src;try{intro.showModal();}catch(e){return;}shown=true;document.documentElement.classList.add('ep-mirror-intro-lock');timer=setTimeout(close,4500);}
+ function show(){if(shown||!publicHome()||window.scrollY>5)return;window.scrollTo({top:0,left:0,behavior:'instant'});intro.querySelector('img').src=source.src;try{intro.showModal();}catch(e){return;}shown=true;document.documentElement.classList.add('ep-mirror-intro-lock');timer=setTimeout(close,4500);}
  enter.addEventListener('click',()=>{clearTimeout(delay);delay=setTimeout(show,80);});
  intro.querySelector('.epi-close').addEventListener('click',()=>close(true));
  intro.addEventListener('click',e=>{if(!e.target.closest('button'))close(true);});
- intro.addEventListener('cancel',e=>{e.preventDefault();close(true);});intro.addEventListener('close',cleanup);
+ intro.addEventListener('cancel',e=>{e.preventDefault();close(true);});intro.addEventListener('close',()=>{cleanup();if(publicHome()){const home=document.getElementById('inicio');home?.querySelector('a.brand')?.focus({preventScroll:true});window.scrollTo({top:0,left:0,behavior:'instant'});}});
  window.addEventListener('hashchange',()=>{if(!publicHome())close(true);});window.addEventListener('pagehide',()=>close(true));
- for(const id of ['splash','privateDashboard','privateOverlay']){const el=document.getElementById(id);if(el)new MutationObserver(()=>{if(!publicHome()&&(intro.open||delay))close(true);}).observe(el,{attributes:true,attributeFilter:['hidden','class']});}
+ for(const id of ['splash','privateDashboard','privateOverlay']){const el=document.getElementById(id);if(el)new MutationObserver(()=>{if(!splash.classList.contains('hidden'))shown=false;if(!publicHome()&&(intro.open||delay))close(true);}).observe(el,{attributes:true,attributeFilter:['hidden','class']});}
 })();
 </script>
 
@@ -9508,39 +9505,32 @@ html.ep-mirror-intro-lock{overflow:hidden!important;}
 
 
 <style id="ep-zonas-compactas-css">
-/* Dos zonas de actuación: diseño compacto y separación suave. */
-.ep-zonas-compactas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1280px;width:100%;margin:0 auto;padding:16px clamp(14px,3vw,32px);box-sizing:border-box;align-items:stretch;background:#080808;}
-.ep-zonas-compactas > :is(#dj-cantabria,#dj-espana){box-sizing:border-box;position:relative;isolation:isolate;display:flex;align-items:center;min-height:0!important;height:auto!important;margin:0!important;padding:clamp(20px,3vw,32px)!important;border:0!important;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(205,171,103,.18);overflow:hidden;min-width:0;background:#080808!important;}
-.ep-zonas-compactas > :is(#dj-cantabria,#dj-espana)::before{content:""!important;position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;background-position:center right!important;background-size:cover!important;background-repeat:no-repeat!important;}
+/* Dos franjas editoriales, sin tarjetas ni líneas divisorias. */
+.ep-zonas-compactas{display:block;width:100%;margin:0;padding:0;box-sizing:border-box;background:#080808;}
+.ep-zonas-compactas > :is(#dj-cantabria,#dj-espana){box-sizing:border-box;position:relative;isolation:isolate;display:flex;align-items:center;min-height:0!important;height:auto!important;margin:0!important;padding:clamp(22px,3vw,42px) max(5%,calc((100% - 1120px)/2))!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden;background:#080808!important;}
+.ep-zonas-compactas > :is(#dj-cantabria,#dj-espana)::before{content:""!important;position:absolute;inset:0 0 0 auto!important;width:62%!important;height:100%!important;z-index:-2!important;pointer-events:none;background-position:center 55%!important;background-size:cover!important;background-repeat:no-repeat!important;opacity:1!important;transform:none!important;}
 .ep-zonas-compactas > #dj-cantabria::before{background-image:url("media/optimizado/santander.webp")!important;}
-.ep-zonas-compactas > #dj-espana::before{background-image:url("media/optimizado/boda-dorada.webp")!important;}
-.ep-zonas-compactas > :is(#dj-cantabria,#dj-espana)::after{content:""!important;position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,8,8,.95),rgba(8,8,8,.75) 62%,rgba(8,8,8,.36)),linear-gradient(0deg,#08080890,transparent 70%);pointer-events:none;}
-.ep-zonas-compactas .cantabria-content{width:100%;max-width:none;position:relative;z-index:1;margin:0;min-width:0;}
-.ep-zonas-compactas .cantabria-content .cantabria-eyebrow{font-size:11px!important;line-height:1.3!important;letter-spacing:1.8px!important;margin:0 0 7px!important;color:#e3bf77;}
-.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2{font-size:clamp(22px,2.4vw,34px)!important;line-height:1.12!important;max-width:100%;margin:0 0 9px!important;letter-spacing:0!important;text-shadow:0 2px 6px #0008;}
-.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2 span{color:#d7ad55;display:block;}
-.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-content>p:not(.cantabria-eyebrow){font-size:clamp(14px,1.2vw,16px)!important;line-height:1.45!important;max-width:520px;margin:0 0 10px!important;color:#eee9df;}
-.ep-zonas-compactas .cantabria-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px!important;margin:9px 0 11px!important;text-align:left;font-size:inherit!important;max-width:440px;}
-.ep-zonas-compactas .cantabria-features>div{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.2;}
-.ep-zonas-compactas .cantabria-features>div>span{font-size:18px;line-height:1;flex:0 0 23px;text-align:center;color:#d7ad55;}
-.ep-zonas-compactas .cantabria-features small{margin:0!important;display:block;font-size:11px!important;line-height:1.3;color:#e9e4dc;text-transform:none;}
-.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-button{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;margin:3px 0 0!important;padding:9px 16px!important;font-size:14px!important;line-height:1.2!important;border-radius:24px;max-width:100%;}
-@media(max-width:639px){
- .ep-zonas-compactas{grid-template-columns:minmax(0,1fr);padding:10px 12px;gap:9px;}
- .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana){padding:15px 16px!important;border-radius:13px;}
- .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2{font-size:clamp(20px,5.6vw,25px)!important;margin-bottom:7px!important;}
- .ep-zonas-compactas .cantabria-content .cantabria-eyebrow{font-size:10px!important;margin-bottom:5px!important;}
- .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-content>p:not(.cantabria-eyebrow){font-size:14px!important;line-height:1.4!important;margin-bottom:8px!important;}
- .ep-zonas-compactas .cantabria-features{margin:7px 0 9px!important;gap:5px 8px!important;}
- .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana)::after{background:linear-gradient(90deg,#080808e8,#080808ae 63%,#08080855),linear-gradient(0deg,#08080855,transparent 80%);}
+.ep-zonas-compactas > #dj-espana::before{background-image:url("media/optimizado/boda-dorada.webp")!important;background-position:center 48%!important;}
+.ep-zonas-compactas > :is(#dj-cantabria,#dj-espana)::after{content:""!important;position:absolute;inset:0!important;width:100%!important;height:100%!important;z-index:-1!important;background:linear-gradient(90deg,#080808 0%,#080808 34%,rgba(8,8,8,.93) 43%,rgba(8,8,8,.28) 67%,transparent 100%),linear-gradient(0deg,#080808 0%,transparent 16%,transparent 84%,#080808 100%)!important;pointer-events:none;opacity:1!important;}
+.ep-zonas-compactas .cantabria-content{width:100%;max-width:560px;position:relative;z-index:1;margin:0;min-width:0;}
+.ep-zonas-compactas .cantabria-content .cantabria-eyebrow{font-size:10px!important;line-height:1.3!important;letter-spacing:1.8px!important;margin:0 0 6px!important;color:#d7ad55;}
+.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2{font-size:clamp(25px,3.2vw,40px)!important;font-weight:650!important;line-height:1.12!important;max-width:100%;margin:0 0 8px!important;letter-spacing:-.02em!important;text-transform:none!important;color:#fff4e3!important;text-shadow:0 2px 6px #0008;}
+.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2 span{color:#d7ad55;display:inline!important;}
+.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-content>p:not(.cantabria-eyebrow){font-size:clamp(14px,1.3vw,16px)!important;line-height:1.45!important;max-width:450px;margin:0 0 10px!important;color:#ece8e1;}
+.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-button{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;min-height:42px;margin:0!important;padding:8px 16px!important;font-size:13px!important;line-height:1.2!important;border-radius:24px;max-width:100%;}
+@media(max-width:700px){
+ .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana){padding:20px 5%!important;}
+ .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana)::before{width:100%!important;background-position:center!important;}
+ .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana)::after{background:linear-gradient(90deg,#080808e8 0%,#080808b3 52%,#08080836 100%),linear-gradient(0deg,#080808 0%,transparent 20%,transparent 80%,#080808 100%)!important;}
+ .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2{font-size:clamp(23px,6.1vw,30px)!important;max-width:25ch;}
+ .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-content>p:not(.cantabria-eyebrow){font-size:14px!important;max-width:39ch;line-height:1.35!important;}
 }
 @media(orientation:landscape) and (max-height:520px){
- .ep-zonas-compactas{padding:9px 12px;gap:9px;}
- .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana){padding:14px 15px!important;}
- .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2{font-size:clamp(19px,2.9vw,25px)!important;}
- .ep-zonas-compactas .cantabria-content .cantabria-eyebrow{font-size:10px!important;}
- .ep-zonas-compactas .cantabria-features{gap:4px 7px!important;margin:6px 0 8px!important;}
+ .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana){padding:16px 5%!important;}
+ .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2{font-size:clamp(23px,3.4vw,30px)!important;}
+ .ep-zonas-compactas .cantabria-content{max-width:52%;}
 }
+header.wrap.nav .brand{color:inherit;text-decoration:none;}
 </style>
 
 </body>
