@@ -6741,24 +6741,30 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
   const epValPending=async()=>{try{const {data,error}=await client.rpc('ep_val_pendientes');if(error)throw error;return Array.isArray(data)?data:[]}catch(e){console.warn('Valoraciones:',e.message);return null}};
   const epValOpenClient=(r)=>window.epValForm({event:r,cl:client,onDone:()=>{if(!isAdmin&&!dashboard.hidden){if(epClientHome.hidden)void epClientEvents();else void epClientHomeRefresh()}}});
   const epValAdmin=async(prefill={})=>{
-    const {d,body}=epFinalDialog('Valoraciones · Momentos que dejan huella');d.classList.add('ep-v4-reviews');
-    let busy=false,filter='all';
+    const {d,body}=epFinalDialog('Valoraciones · Momentos que dejan huella');d.classList.add('ep-v4-reviews','ep-v7-reviews');
+    let busy=false,filter='active';
     const load=async()=>{
       body.replaceChildren(epInfo('Consultando valoraciones…'));
       try{await epFinalGuard();const [rows,pubs]=await Promise.all([epReadRows(()=>client.from('ep_valoraciones_invitaciones').select('*').order('creado_en',{ascending:false})),epReadRows(()=>client.from('ep_final_opiniones').select('id,publicado').order('id'))]);if(!rows||!pubs)throw Error('No se han podido consultar las valoraciones. Comprueba la ampliación SQL.');if(!body.isConnected)return;
-      body.replaceChildren(epInfo('Solicita opiniones a clientes registrados o externos. Solo se publicarán las autorizadas y revisadas.'));
-      const invite=epEl('details',undefined,'ep-final-item');invite.append(epEl('summary','+ Solicitar nueva valoración por WhatsApp'));const existing=rows.find(r=>prefill.eventoId&&r.evento_id===String(prefill.eventoId));invite.classList.add('ep-v4-invite');invite.open=!existing&&(!!prefill.nombre||(!window.epV4Mobile()&&rows.length===0));if(existing)body.append(epInfo('Este evento ya tiene una invitación o valoración. Puedes gestionarla en la lista.')); 
+      body.replaceChildren(epInfo('Gestiona tus invitaciones y opiniones. Las ya revisadas pasan al historial.'));
+      const invite=epEl('details',undefined,'ep-final-item');invite.append(epEl('summary','+ Nueva solicitud de valoración'));const existing=rows.find(r=>prefill.eventoId&&r.evento_id===String(prefill.eventoId));invite.classList.add('ep-v4-invite');invite.open=!existing&&!!prefill.nombre;if(existing)body.append(epInfo('Este evento ya tiene una invitación o valoración. Puedes gestionarla en la lista.')); 
       const form=epEl('form',undefined,'ep-final-form');const field=(label,type,value='',required=false)=>{const l=epEl('label',label),i=epEl('input');i.type=type;i.value=value;i.required=required;l.append(i);form.append(l);return i};
       const name=field('Nombre del cliente','text',prefill.nombre||'',true);name.maxLength=160;const kind=field('Tipo de evento','text',prefill.tipo||'');kind.maxLength=160;const date=field('Fecha del evento','date',prefill.fecha||'');date.max=epToday();const phone=field('Teléfono (opcional, con prefijo)','tel',prefill.telefono||'');phone.maxLength=40;
       const submit=epEl('button','Generar enlace individual','ep-org-btn primary');submit.type='submit';form.append(submit);invite.append(form);body.append(invite);
       epAdminContactPicker(form,{name,phone,locked:!!prefill.eventoId});
       const mutate=async(action)=>{if(busy)return;busy=true;try{await epFinalGuard();await action();if(body.isConnected)await load();window.epRefreshPublicReviews?.()}catch(e){epFinalError(body,e)}finally{busy=false}};
-      if(existing){submit.disabled=true;submit.textContent='Ya existe una invitación para este evento'}form.onsubmit=async e=>{e.preventDefault();if(busy||existing)return;submit.disabled=true;busy=true;try{await epFinalGuard();await epCall(client.from('ep_valoraciones_invitaciones').insert({evento_id:prefill.eventoId?String(prefill.eventoId):null,nombre:name.value.trim(),tipo:kind.value.trim(),fecha:date.value||null,telefono:phone.value.trim()}).select('id').single());prefill={};if(body.isConnected)await load()}catch(e){epFinalError(body,e)}finally{busy=false;submit.disabled=false}};
+      if(existing){submit.disabled=true;submit.textContent='Ya existe una invitación para este evento'}form.onsubmit=async e=>{e.preventDefault();if(busy||existing)return;submit.disabled=true;busy=true;try{await epFinalGuard();await epCall(client.from('ep_valoraciones_invitaciones').insert({evento_id:prefill.eventoId?String(prefill.eventoId):null,nombre:name.value.trim(),tipo:kind.value.trim(),fecha:date.value||null,telefono:phone.value.trim()}).select('id').single());prefill={};filter='pending';if(body.isConnected)await load()}catch(e){epFinalError(body,e)}finally{busy=false;submit.disabled=false}};
       const states=r=>r.recibido_en?(pubs.some(p=>p.id===r.id&&p.publicado)?'published':(r.revisado_en||pubs.some(p=>p.id===r.id))?'hidden':'received'):r.cancelado?'cancelled':Date.parse(r.caduca_en)<=Date.now()?'expired':'pending';
-      const labels={all:'Todas',received:'Por revisar',published:'Publicadas',hidden:'Ocultas',pending:'Invitaciones pendientes',expired:'Caducadas',cancelled:'Canceladas'};
-      const filters=epEl('div',undefined,'ep-final-actions ep-v4-review-buttons');const selector=epEl('select',undefined,'ep-v4-review-select');selector.setAttribute('aria-label','Filtrar valoraciones por estado');for(const [k,l] of Object.entries(labels)){const text=l+' ('+(k==='all'?rows.length:rows.filter(r=>states(r)===k).length)+')';const b=epBtn(text,()=>{filter=k;render()},filter===k?'primary':'');b.dataset.valFilter=k;filters.append(b);const o=epEl('option',text);o.value=k;selector.append(o)}selector.onchange=()=>{filter=selector.value;render()};const selectorLabel=epEl('label','Estado de las valoraciones','ep-v4-review-selector');selectorLabel.append(selector);body.append(filters,selectorLabel);
-      const list=epEl('div',undefined,'ep-final-body');body.append(list);const render=()=>{list.replaceChildren();selector.value=filter;filters.querySelectorAll('button').forEach(b=>b.classList.toggle('primary',b.dataset.valFilter===filter));
-      for(const r of rows.filter(r=>filter==='all'||states(r)===filter)){const state=states(r),card=epEl('article',undefined,'ep-final-item ep-v5-review-card');card.dataset.reviewState=state;let showMore=()=>{};card.append(epEl('h3',r.nombre),epInfo([r.tipo,r.fecha?formatDate(r.fecha):'',labels[state]].filter(Boolean).join(' · ')));
+      const labels={active:'En curso',received:'Por revisar',published:'Publicadas',hidden:'Ocultas',pending:'Invitaciones pendientes',expired:'Caducadas',cancelled:'Canceladas',archive:'Historial'};
+      const activeKeys=['pending','received'],archiveKeys=['published','hidden','expired','cancelled'];
+      const matches=(r,k)=>k==='active'?activeKeys.includes(states(r)):k==='archive'?archiveKeys.includes(states(r)):states(r)===k;
+      const count=k=>rows.filter(r=>matches(r,k)).length;
+      const nav=epEl('div',undefined,'ep-v7-nav');const sub=epEl('div',undefined,'ep-v7-sub');const heading=epEl('h3',undefined,'ep-v7-heading');const list=epEl('div',undefined,'ep-v7-list');body.append(nav,sub,heading,list);
+      const tab=(label,k,root)=>{const b=epBtn(label+' ('+count(k)+')',()=>{filter=k;render()},filter===k?'primary':'');b.setAttribute('aria-pressed',String(filter===k));root.append(b);return b};
+      const render=()=>{list.replaceChildren();nav.replaceChildren();sub.replaceChildren();const archive=filter==='archive'||archiveKeys.includes(filter);const main=tab('En curso','active',nav),hist=tab('Historial','archive',nav);main.classList.toggle('primary',!archive);hist.classList.toggle('primary',archive);main.setAttribute('aria-pressed',String(!archive));hist.setAttribute('aria-pressed',String(archive));
+      for(const k of archive?['archive',...archiveKeys]:['active',...activeKeys])tab(k==='active'?'Todas activas':k==='archive'?'Todo el historial':k==='pending'?'Por responder':labels[k],k,sub);
+      heading.textContent=labels[filter]+' · '+count(filter);
+      for(const r of rows.filter(r=>matches(r,filter))){const state=states(r),card=epEl('article',undefined,'ep-final-item ep-v5-review-card');card.dataset.reviewState=state;let showMore=()=>{};card.append(epInfo([r.tipo,r.fecha?formatDate(r.fecha):'',labels[state]].filter(Boolean).join(' · ')));
       const act=(label,key,cls='')=>epBtn(label,()=>{if(['eliminar','cancelar','publicar'].includes(key)&&!confirm(key==='publicar'?'¿Publicar esta valoración real con su autorización?':key==='eliminar'?'¿Eliminar definitivamente la invitación, valoración y su copia pública?':'¿Cancelar el enlace de invitación?'))return;mutate(()=>epCall(client.rpc('ep_val_moderar',{p_id:r.id,p_accion:key})))},cls);
       if(state==='pending'){
         const url=new URL(location.pathname,location.origin);url.hash='valorar='+r.id;
@@ -6782,8 +6788,8 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
         }else if(state==='pending'&&(child.tagName==='INPUT'||(child.tagName==='P'&&child.textContent.startsWith('Válido hasta '))))secondary.push(child);
       }
       if(secondary.length){secondary.forEach(n=>n.classList.add('ep-v5-review-secondary'));card.dataset.epV5Expanded='false';const more=epBtn('Más opciones',()=>setMore(card.dataset.epV5Expanded!=='true'),'ep-v5-review-more');const setMore=open=>{card.dataset.epV5Expanded=String(open);more.setAttribute('aria-expanded',String(open));more.textContent=open?'Menos opciones −':'Más opciones +';};showMore=()=>setMore(true);setMore(false);card.append(more);}
-      list.append(window.epV4Fold(r.nombre+' · '+labels[state],card,'ep-v4-review-record'))}if(!list.childElementCount)list.append(epInfo('No hay valoraciones en este apartado.'))};render();
-      const older=epBtn('Gestionar opiniones anteriores o añadidas manualmente',()=>{d.close();epFinalTable('reviews')},'ep-v5-review-older');older.setAttribute('aria-label','Gestionar opiniones anteriores o añadidas manualmente');older.replaceChildren(epEl('span','Gestionar opiniones anteriores o añadidas manualmente','ep-v5-wide-label'),epEl('span','Opiniones anteriores','ep-v5-short-label'));body.append(older);
+      const record=epEl('details',undefined,'ep-v4-fold ep-v4-review-record ep-v7-record');const summary=epEl('summary');summary.append(epEl('span',r.nombre),epEl('span',state==='pending'?'Por responder':labels[state],'ep-v7-state'));record.append(summary,card);list.append(record)}if(!list.childElementCount)list.append(epInfo(filter==='active'?'No tienes valoraciones pendientes de gestionar.':'No hay registros en este apartado.'))};render();
+      const older=epBtn('Gestionar opiniones anteriores o añadidas manualmente',()=>{d.close();epFinalTable('reviews')},'ep-v5-review-older');older.setAttribute('aria-label','Gestionar opiniones anteriores o añadidas manualmente');older.replaceChildren(epEl('span','Gestionar opiniones añadidas manualmente','ep-v5-wide-label'),epEl('span','Opiniones manuales','ep-v5-short-label'));body.append(older);
       }catch(e){body.replaceChildren();epFinalError(body,e);body.append(epBtn('Opiniones anteriores',()=>{d.close();epFinalTable('reviews')}))}
     };await load();
   };
@@ -8801,6 +8807,23 @@ body:has(#privateDashboard:not([hidden])) #epFinalDialog[open]{width:min(720px,c
   #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid > button.ep-org-step:nth-child(n) {grid-template-columns:43px minmax(0,1fr) max-content 8px!important;gap:5px!important;}
   #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid > button.ep-org-step:nth-child(n) > .ep-org-step-state {max-width:58px!important;font-size:9px!important;}
 }
+</style>
+
+<style id="ep-review-admin-v7">
+#epFinalDialog.ep-v7-reviews .ep-v7-nav,#epFinalDialog.ep-v7-reviews .ep-v7-sub{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important;margin:6px 0!important;min-width:0}
+#epFinalDialog.ep-v7-reviews .ep-v7-sub{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:5px!important}
+#epFinalDialog.ep-v7-reviews :is(.ep-v7-nav,.ep-v7-sub) button{width:100%!important;min-width:0!important;margin:0!important;padding:8px 6px!important;min-height:44px!important;height:auto!important;line-height:1.25!important;white-space:normal!important;font-size:13px!important;border-radius:8px!important;background:#191613 linear-gradient(#191613,#191613)!important;color:#dcc7a5!important;border:1px solid #62523c!important}
+#epFinalDialog.ep-v7-reviews :is(.ep-v7-nav,.ep-v7-sub) button.primary{background:#69502c linear-gradient(#69502c,#69502c)!important;color:#fff4e1!important;border-color:#bb9b65!important}
+#epFinalDialog.ep-v7-reviews .ep-v7-nav button{font-weight:700!important;font-size:15px!important}
+#epFinalDialog.ep-v7-reviews .ep-v7-heading{font-size:13px!important;margin:8px 0!important;color:#d4be98!important}
+#epFinalDialog.ep-v7-reviews .ep-v7-list{display:grid;gap:7px;min-width:0}
+#epFinalDialog.ep-v7-reviews .ep-v7-record{border:1px solid #66543d!important;border-radius:9px!important;padding:4px 8px!important;background:#13110e!important;margin:0!important}
+#epFinalDialog.ep-v7-reviews .ep-v7-record>summary{display:flex!important;align-items:center!important;gap:8px!important;min-height:44px!important;font-size:13px!important;line-height:1.3!important;white-space:normal!important}
+#epFinalDialog.ep-v7-reviews .ep-v7-record>summary>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+#epFinalDialog.ep-v7-reviews .ep-v7-state{font-size:11px;color:#cdb794;text-align:right;font-weight:500;max-width:42%}
+#epFinalDialog.ep-v7-reviews .ep-v4-invite{margin:5px 0!important;padding:6px 9px!important;border-radius:9px!important}
+#epFinalDialog.ep-v7-reviews .ep-v5-review-older{width:100%!important;margin-top:8px!important;min-height:44px!important}
+@media (max-width:700px), (orientation:landscape) and (max-height:500px) and (max-width:1100px){#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v7-sub{grid-template-columns:repeat(2,minmax(0,1fr))!important}#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v4-invite .ep-final-form{gap:7px!important}#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v4-invite input{min-height:44px!important;font-size:16px!important;padding:6px 8px!important}#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v4-invite label{font-size:12px!important}#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v4-invite>summary{min-height:44px!important}}
 </style>
 </body>
 </html>
