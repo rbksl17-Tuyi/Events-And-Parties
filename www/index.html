@@ -3386,7 +3386,7 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 @media(max-width:600px){.ep-final-dialog .ep-admin-contact-picker{padding:10px}.ep-final-dialog .ep-admin-contact-picker .ep-final-actions button{flex:1 1 125px;}}
 </style>
 
-<style id="ep-seo-services-style">#servicios .ep-seo-service-links{margin:16px 0 0;padding:12px 0 4px;color:#d7ad55}#servicios .ep-seo-service-links p{margin:0 0 8px;font-size:13px;font-weight:650;letter-spacing:.04em}#servicios .ep-seo-service-links div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#servicios .ep-seo-service-links a{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 10px;border:1px solid #d7ad5540;border-radius:8px;font-size:13px;text-decoration:none;color:#f5e8ca;background:#0e0d0b}#servicios .ep-seo-service-links a:hover,#servicios .ep-seo-service-links a:focus-visible{border-color:#d7ad55;color:#fff9ec} @media(max-width:600px){#servicios .ep-seo-service-links div{grid-template-columns:repeat(2,minmax(0,1fr))}#servicios .ep-seo-service-links a{font-size:11.5px;padding:7px 8px}}</style>
+<style id="ep-seo-services-style">#servicios .ep-seo-service-links{scroll-margin-top:100px;margin:16px 0 0;padding:12px 0 4px;color:#d7ad55}#servicios .ep-seo-service-links p{margin:0 0 8px;font-size:13px;font-weight:650;letter-spacing:.04em}#servicios .ep-seo-service-links div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#servicios .ep-seo-service-links a{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 10px;border:1px solid #d7ad5540;border-radius:8px;font-size:13px;text-decoration:none;color:#f5e8ca;background:#0e0d0b}#servicios .ep-seo-service-links a:hover,#servicios .ep-seo-service-links a:focus-visible{border-color:#d7ad55;color:#fff9ec} @media(max-width:600px){#servicios .ep-seo-service-links div{grid-template-columns:repeat(2,minmax(0,1fr))}#servicios .ep-seo-service-links a{font-size:11.5px;padding:7px 8px}}</style>
 </head>
 <body><script>
 window.epMessages=function(cl,id,admin,root,event=null){
@@ -3545,7 +3545,7 @@ window.epMessages=function(cl,id,admin,root,event=null){
 <p class="ep-service-compact-text">Empresas y festejos.</p></article>
 </div>
 
-<nav class="ep-seo-service-links" aria-label="Información detallada de nuestros servicios"><p>Descubre cada servicio</p><div><a href="/dj-bodas-cantabria.html">DJ para bodas <span aria-hidden="true">›</span></a>
+<nav id="ep-servicios-detalle" class="ep-seo-service-links" aria-label="Información detallada de nuestros servicios"><p>Descubre cada servicio</p><div><a href="/dj-bodas-cantabria.html">DJ para bodas <span aria-hidden="true">›</span></a>
 <a href="/dj-fiestas-privadas-cantabria.html">Fiestas privadas <span aria-hidden="true">›</span></a>
 <a href="/alquiler-sonido-iluminacion-cantabria.html">Sonido e iluminación <span aria-hidden="true">›</span></a>
 <a href="/dj-cumpleanos-cantabria.html">Cumpleaños <span aria-hidden="true">›</span></a>
@@ -3728,13 +3728,27 @@ document.documentElement.style.overflow='hidden';
  function resetScroll(){window.scrollTo({top:0,left:0,behavior:'instant'});}
  function dismiss(){document.documentElement.style.overflow='';clearTimeout(timer);resetScroll();splash.classList.add('hidden');splash.setAttribute('aria-hidden','true');}
  enter.addEventListener('click',dismiss);
+ function returnToServices(){
+   if(!['#servicios','#ep-servicios-detalle'].includes(location.hash))return false;
+   if(['privateOverlay','privateDashboard'].some(id=>{const el=document.getElementById(id);return el&&!el.hidden;}))return false;
+   clearTimeout(timer);
+   document.documentElement.style.overflow='';
+   splash.classList.add('hidden');splash.setAttribute('aria-hidden','true');
+   const target=document.getElementById(location.hash.slice(1));
+   if(target)requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
+   return true;
+ }
  function resetVisit(){
+   if(returnToServices())return;
    if(location.hash==='#acceso'||(location.hash&&location.hash!=='#inicio'))return;
    if(['privateOverlay','privateDashboard'].some(id=>{const el=document.getElementById(id);return el&&!el.hidden;}))return;
    resetScroll();
    if(splash.isConnected){splash.classList.remove('hidden');splash.removeAttribute('aria-hidden');document.documentElement.style.overflow='hidden';}
  }
  window.addEventListener('pageshow',resetVisit);
+ returnToServices();
+ window.addEventListener('hashchange',returnToServices);
+ document.getElementById('ep-servicios-detalle')?.addEventListener('click',e=>{const link=e.target.closest('a[href]');if(link&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)history.replaceState(history.state,'',location.pathname+location.search+'#ep-servicios-detalle');});
 
 })();
 
