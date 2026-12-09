@@ -8168,7 +8168,7 @@ body:has(dialog[open]) #epGuideHelpFloat,body:has(dialog[open]) #epClientWhatsAp
  const result=await cl.from('ep_final_opiniones').select('nombre,descripcion,estrellas,tipo_evento,foto').eq('publicado',true).order('creado_en',{ascending:false}).limit(30);let {data,error}=result;
  if(error){const old=await cl.from('ep_final_opiniones').select('nombre,descripcion,estrellas').eq('publicado',true).order('creado_en',{ascending:false}).limit(30);data=old.data;error=old.error}
  if(request!==seq)return;if(error)throw error;const reviews=data||[];index=0;root.replaceChildren();controls.replaceChildren();status.hidden=!!reviews.length;status.textContent=empty;controls.hidden=reviews.length<2;if(!reviews.length)return;
- const build=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};const count=build('span','');const show=()=>{const r=reviews[index],a=build('article','');a.className='ep-final-item';a.append(build('p','★'.repeat(Math.max(1,Math.min(5,Number(r.estrellas)||1)))),build('p',r.descripcion),build('strong',r.nombre));if(r.tipo_evento)a.append(build('div',r.tipo_evento));if(typeof r.foto==='string'&&r.foto.length<=400000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(r.foto)){const im=document.createElement('img');im.src=r.foto;im.alt='Recuerdo de la celebración';im.loading='lazy';im.className='ep-val-photo';a.append(im)}root.replaceChildren(a);count.textContent=(index+1)+' / '+reviews.length;};const move=n=>{index=(index+n+reviews.length)%reviews.length;show()};const btn=(t,action)=>{const b=build('button',t);b.type='button';b.onclick=action;return b};let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;const pause=btn(paused?'Reproducir':'Pausar',()=>{paused=!paused;pause.textContent=paused?'Reproducir':'Pausar'});controls.append(btn('‹ Anterior',()=>move(-1)),count,btn('Siguiente ›',()=>move(1)),pause);show();if(reviews.length>1)timer=setInterval(()=>{if(!paused&&!document.hidden&&!section.matches(':hover')&&!section.contains(document.activeElement))move(1)},9000);
+ const build=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};const count=build('span','');const show=()=>{const r=reviews[index],a=build('article','');a.className='ep-final-item';a.append(build('p','★'.repeat(Math.max(1,Math.min(5,Number(r.estrellas)||1)))),build('p',r.descripcion),build('strong',r.nombre));if(String(r.descripcion||'').length>180){a.classList.add('ep-review-long-v11');const more=build('button','Leer opinión completa');more.type='button';more.className='ep-review-expand-v11';more.setAttribute('aria-expanded','false');more.onclick=()=>{const open=a.classList.toggle('ep-review-open-v11');more.setAttribute('aria-expanded',String(open));more.textContent=open?'Leer menos':'Leer opinión completa'};a.insertBefore(more,a.querySelector('strong'));}if(r.tipo_evento)a.append(build('div',r.tipo_evento));if(typeof r.foto==='string'&&r.foto.length<=400000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(r.foto)){const im=document.createElement('img');im.src=r.foto;im.alt='Recuerdo de la celebración';im.loading='lazy';im.className='ep-val-photo';a.append(im)}root.replaceChildren(a);count.textContent=(index+1)+' / '+reviews.length;};const move=n=>{index=(index+n+reviews.length)%reviews.length;show()};const btn=(t,action)=>{const b=build('button',t);b.type='button';b.onclick=action;return b};let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;const pause=btn(paused?'Reproducir':'Pausar',()=>{paused=!paused;pause.textContent=paused?'Reproducir':'Pausar'});controls.append(btn('‹ Anterior',()=>move(-1)),count,btn('Siguiente ›',()=>move(1)),pause);show();if(reviews.length>1)timer=setInterval(()=>{if(!paused&&!document.hidden&&!section.matches(':hover')&&!section.contains(document.activeElement)&&!(matchMedia('(max-width:767px), (orientation:landscape) and (max-height:500px) and (max-width:1100px)').matches&&root.querySelector('.ep-review-open-v11')))move(1)},9000);
  }catch(e){if(request!==seq)return;root.replaceChildren();controls.hidden=true;status.hidden=false;status.textContent='Las opiniones no están disponibles en este momento.';console.warn('Opiniones públicas:',e?.message||e)}};
  window.epRefreshPublicReviews=refresh;const dashboard=document.getElementById('privateDashboard');if(dashboard)new MutationObserver(()=>{if(dashboard.hidden)refresh()}).observe(dashboard,{attributes:true,attributeFilter:['hidden']});refresh();
 })();
@@ -8952,5 +8952,115 @@ body:has(#privateDashboard:not([hidden])) #epFinalDialog[open]{width:min(720px,c
 @media (min-width:720px) and (max-height:550px){#epFinalDialog#epFinalDialog#epFinalDialog[open].ep-v10-whats .ep-v9-whats-form{grid-template-columns:repeat(2,minmax(0,1fr))!important}#epFinalDialog#epFinalDialog#epFinalDialog[open].ep-v10-whats .ep-v9-footer{grid-column:1/-1!important}}
 
 </style>
+
+<style id="ep-public-mobile-v11">
+/* Novedad: aviso no modal, solo en la portada pública. */
+#epMirrorNotice[hidden]{display:none!important}
+#epMirrorNotice{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));z-index:1100;box-sizing:border-box;display:grid;grid-template-columns:78px minmax(0,1fr) 32px;align-items:center;gap:10px;padding:10px;border:1px solid #aa9067;border-radius:13px;background:#11100f;color:#f5eee4;box-shadow:0 12px 40px #000b;color-scheme:dark;animation:epMirrorIn .25s ease-out;}
+#epMirrorNotice img{width:78px;height:68px;object-fit:cover;border-radius:7px;display:block;}
+#epMirrorNotice .ep-mirror-copy{min-width:0;display:grid;gap:3px;}
+#epMirrorNotice .ep-mirror-kicker{font-size:10px;letter-spacing:.13em;font-weight:700;color:#d2b88b;line-height:1.3;}
+#epMirrorNotice strong{font:400 21px/1.1 Georgia,serif;color:#f5eee4;}
+#epMirrorNotice a{color:#e2c99d;text-decoration:underline;text-underline-offset:3px;font-size:12px;line-height:1.4;padding:4px 0;justify-self:start;}
+#epMirrorNotice button{align-self:start;display:grid;place-items:center;min-height:32px;min-width:32px;width:32px;height:32px;padding:0;border:1px solid #65543c;background:#171410;color:#dbc299;border-radius:7px;font:22px/1 system-ui;cursor:pointer;}
+#epMirrorNotice :focus-visible{outline:2px solid #f3d9ac;outline-offset:2px;}
+body:has(#splash:not(.hidden)) #epMirrorNotice,body:has(#privateDashboard:not([hidden])) #epMirrorNotice,body:has(#privateOverlay:not([hidden])) #epMirrorNotice,body.ep-menu-open #epMirrorNotice{display:none!important}
+@keyframes epMirrorIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){#epMirrorNotice{animation:none}}
+#ep-opiniones-publicas .ep-review-expand-v11{display:none!important}
+@media(max-width:767px), (orientation:landscape) and (max-height:500px) and (max-width:1100px){
+ #ep-elegance#ep-elegance,#dosier-montajes#dosier-montajes,#ep-ventajas-privada#ep-ventajas-privada,#ep-opiniones-publicas#ep-opiniones-publicas,#ep-preguntas-publicas#ep-preguntas-publicas{padding-block:10px!important;scroll-margin-top:66px;}
+ #ep-elegance#ep-elegance .ee-layout{display:flex!important;flex-direction:column!important;gap:0!important;border:1px solid #ad9369;border-radius:15px;overflow:hidden;background:linear-gradient(145deg,#191410,#080808 58%);box-shadow:none;}
+ #ep-elegance#ep-elegance .ee-copy{width:100%!important;padding:13px 12px 9px!important;box-sizing:border-box;}
+ #ep-elegance#ep-elegance .ee-kicker{font-size:10px!important;letter-spacing:.12em!important;margin:0 auto 6px!important;padding:4px 8px;display:table;background:#30261a;border:1px solid #826b48;border-radius:20px;}
+ #ep-elegance#ep-elegance .ee-label{font-size:9px;letter-spacing:.18em;}
+ #ep-elegance#ep-elegance h2{font-size:clamp(25px,6.6vw,34px)!important;margin:5px 0 7px!important;}
+ #ep-elegance#ep-elegance .ee-line{margin:0 auto 7px!important;}
+ #ep-elegance#ep-elegance .ee-tagline{font-size:15px!important;margin:0 0 6px!important;}
+ #ep-elegance#ep-elegance p{font-size:12px!important;line-height:1.4!important;margin:0 auto 9px!important;padding:0!important;}
+ #ep-elegance#ep-elegance .ee-cta{font-size:12px!important;min-height:40px;padding:7px 12px!important;gap:10px!important;box-sizing:border-box;}
+ #ep-elegance#ep-elegance .ee-photos{width:100%!important;min-height:0!important;height:clamp(125px,43vw,205px)!important;aspect-ratio:auto!important;margin:0!important;mask-image:none!important;-webkit-mask-image:none!important;background:#080808;border-top:1px solid #5b4831;}
+ #ep-elegance#ep-elegance .ee-photos:after{background:none!important;}
+ #ep-elegance#ep-elegance .ee-photos img{object-fit:contain!important;}
+ #dosier-montajes#dosier-montajes .ep-dosier-banner{display:grid!important;grid-template-columns:minmax(0,35%) minmax(0,1fr);align-items:stretch;min-height:0!important;padding:0!important;border:1px solid #645744!important;border-radius:15px!important;background:#100e0c!important;mask-image:none!important;-webkit-mask-image:none!important;box-shadow:none!important;}
+ #dosier-montajes#dosier-montajes .ep-dosier-banner:before{display:none!important;}
+ #dosier-montajes#dosier-montajes .ep-dosier-photo{position:relative!important;inset:auto!important;z-index:0!important;width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;object-fit:cover!important;object-position:50% 50%!important;margin:0!important;}
+ #dosier-montajes#dosier-montajes .ep-dosier-copy{width:100%!important;padding:12px 10px!important;box-sizing:border-box;text-align:left!important;align-self:center;}
+ #dosier-montajes#dosier-montajes .eyebrow{font-size:9px!important;letter-spacing:.08em!important;line-height:1.3!important;}
+ #dosier-montajes#dosier-montajes h2{font-size:clamp(17px,4.6vw,23px)!important;line-height:1.13!important;margin:5px 0 6px!important;}
+ #dosier-montajes#dosier-montajes p{font-size:11.5px!important;line-height:1.4!important;margin:0 0 8px!important;}
+ #dosier-montajes#dosier-montajes .ep-dosier-download{font-size:11.5px!important;min-height:40px!important;padding:6px 9px!important;gap:5px!important;width:100%!important;}
+ #dosier-montajes#dosier-montajes .ep-dosier-download svg{width:14px!important;height:14px!important;}
+ #dosier-montajes#dosier-montajes .ep-mobile-view.ep-mobile-only{min-height:34px!important;justify-content:flex-start!important;margin:0!important;font-size:11px!important;}
+ #dosier-montajes#dosier-montajes .ep-dosier-note{font-size:9px!important;margin:2px 0 0!important;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-create{border-radius:15px!important;box-shadow:none!important;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-create-photo{min-height:0!important;height:clamp(80px,24vw,145px)!important;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-create-copy{padding:0 10px 9px!important;margin-top:0!important;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-kicker{font-size:9px!important;margin-bottom:5px!important;}
+ #ep-ventajas-privada#ep-ventajas-privada h2{font-size:clamp(24px,6vw,32px)!important;margin:0 0 6px!important;line-height:1.1!important;}
+ #ep-ventajas-privada#ep-ventajas-privada h2 span{display:inline!important;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-subtitle{font-size:16px!important;margin-bottom:5px!important;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-intro{font-size:12px!important;line-height:1.4!important;margin-bottom:8px!important;max-width:46ch;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-create-cta{min-height:40px!important;padding:7px 11px!important;font-size:12px!important;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-small{font-size:10px!important;margin-top:4px!important;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-pillars{padding:6px 3px!important;gap:2px!important;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-pillar{gap:3px!important;padding:3px 2px!important;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-pillar svg{width:17px!important;height:17px!important;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-pillar strong{font-size:13px!important;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-pillar span{font-size:10px!important;line-height:1.25!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas .ep-public-stories{padding:12px!important;gap:10px!important;border-radius:15px!important;box-shadow:none!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas .ep-public-kicker{font-size:9px!important;margin:0 0 6px!important;line-height:1.3!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas h2{font-size:clamp(24px,6.5vw,34px)!important;line-height:1.1!important;margin:0 0 6px!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas .ep-stories-copy p{font-size:12px!important;line-height:1.4!important;margin:0 0 3px!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas .ep-stories-copy .ep-stories-intro{font-size:16px!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas .ep-stories-photos{height:clamp(95px,32vw,145px)!important;gap:5px!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas .ep-stories-photo{border-radius:7px!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas .ep-stories-reviews{padding-top:9px!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas .ep-stories-label{font-size:9px!important;margin-bottom:6px!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas #epFinalReviewList .ep-final-item{padding:10px!important;gap:5px!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas #epFinalReviewList .ep-final-item p{font-size:13px!important;line-height:1.45!important;margin:0 0 5px!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas #epFinalReviewList .ep-final-item p:first-child{font-size:16px!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas #epFinalReviewList .ep-final-item strong,#ep-opiniones-publicas#ep-opiniones-publicas #epFinalReviewList .ep-final-item>div{font-size:12px!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas #epFinalReviewList .ep-review-long-v11:not(.ep-review-open-v11)>p:nth-child(2){display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;}
+ #ep-opiniones-publicas#ep-opiniones-publicas .ep-review-expand-v11{display:inline-flex!important;justify-content:center;align-items:center;min-height:34px;background:transparent!important;color:#694822!important;border:0!important;text-decoration:underline;text-underline-offset:3px;padding:3px 8px;font-size:12px!important;margin:0 auto 4px!important;cursor:pointer;}
+ #ep-opiniones-publicas .ep-val-photo{max-height:120px!important;}
+ #ep-opiniones-publicas .ep-val-carousel-controls{gap:5px;margin-top:5px;}
+ #ep-opiniones-publicas .ep-val-carousel-controls button{font-size:11px!important;padding:4px 7px!important;min-height:34px;}
+ #ep-preguntas-publicas#ep-preguntas-publicas .ep-public-faq summary{padding:8px 10px!important;gap:8px!important;}
+ #ep-preguntas-publicas#ep-preguntas-publicas .ep-public-faq-icon{width:30px!important;height:30px!important;font-size:20px!important;}
+ #ep-preguntas-publicas#ep-preguntas-publicas .ep-public-faq-copy strong{font-size:17px!important;}
+ #ep-preguntas-publicas#ep-preguntas-publicas .ep-public-faq-copy small{font-size:11px!important;}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:1100px){
+ #ep-elegance#ep-elegance .ee-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;}
+ #ep-elegance#ep-elegance .ee-photos{height:100%!important;min-height:140px!important;border-top:0;border-left:1px solid #5b4831;}
+ #dosier-montajes#dosier-montajes .ep-dosier-banner{grid-template-columns:minmax(0,30%) minmax(0,1fr);}
+ #dosier-montajes#dosier-montajes .ep-dosier-photo{max-height:185px!important;}
+ #dosier-montajes#dosier-montajes .ep-dosier-download{width:auto!important;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-create-photo{height:100%!important;min-height:135px!important;}
+ #ep-ventajas-privada#ep-ventajas-privada .ep-public-create-copy{padding:10px!important;}
+ #ep-opiniones-publicas#ep-opiniones-publicas .ep-public-stories{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center;}
+}
+</style>
+
+<aside id="epMirrorNotice" hidden aria-label="Novedad de la temporada 2027">
+ <img alt="" decoding="async" />
+ <div class="ep-mirror-copy"><span class="ep-mirror-kicker" role="status">NOVEDAD · TEMPORADA 2027</span><strong>Elegance Espejo</strong><a href="#ep-elegance">Descubre nuestro nuevo montaje ›</a></div>
+ <button type="button" aria-label="Cerrar aviso de novedad">×</button>
+</aside>
+<script id="ep-public-mirror-notice-v11">
+(()=>{const notice=document.getElementById('epMirrorNotice'),splash=document.getElementById('splash'),enter=document.getElementById('splashEnter'),target=document.getElementById('ep-elegance');if(!notice||!splash||!enter||!target)return;
+ let shown=false,timer=0,delay=0;const publicHome=()=>!['privateDashboard','privateOverlay'].some(id=>{const el=document.getElementById(id);return el&&!el.hidden})&&splash.classList.contains('hidden')&&(!location.hash||location.hash==='#inicio')&&!document.body.classList.contains('ep-menu-open');
+ const close=()=>{clearTimeout(timer);clearTimeout(delay);notice.hidden=true;};const schedule=()=>{clearTimeout(timer);timer=setTimeout(close,6000);};
+ const show=()=>{if(shown||!publicHome())return;shown=true;const source=target.querySelector('.ee-photos img');if(source)notice.querySelector('img').src=source.src;notice.hidden=false;schedule();};
+ enter.addEventListener('click',()=>{clearTimeout(delay);delay=setTimeout(show,350)});
+ notice.querySelector('button').addEventListener('click',close);notice.querySelector('a').addEventListener('click',close);
+ notice.addEventListener('focusin',()=>clearTimeout(timer));notice.addEventListener('focusout',()=>{setTimeout(()=>{if(!notice.hidden&&!notice.contains(document.activeElement))schedule()},0)});
+ notice.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')clearTimeout(timer)});notice.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!notice.contains(document.activeElement)&&!notice.hidden)schedule()});
+ window.addEventListener('hashchange',()=>{if(!publicHome())close()});
+ for(const id of ['splash','privateDashboard','privateOverlay']){const el=document.getElementById(id);if(el)new MutationObserver(()=>{if(!publicHome())close()}).observe(el,{attributes:true,attributeFilter:['hidden','class']})}
+})();
+</script>
+
 </body>
 </html>
