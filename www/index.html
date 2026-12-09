@@ -9533,5 +9533,49 @@ html.ep-mirror-intro-lock{overflow:hidden!important;}
 header.wrap.nav .brand{color:inherit;text-decoration:none;}
 </style>
 
+
+<style id="ep-ajuste-zonas-pc-20261209">
+@media (min-width:701px){
+  .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana){
+    padding:clamp(24px,2.8vw,40px) 4% !important;
+  }
+  .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana)::before{
+    width:58% !important;
+  }
+  .ep-zonas-compactas > #dj-cantabria::before{
+    background-position:center center !important;
+  }
+  .ep-zonas-compactas > #dj-espana::before{
+    width:60% !important;
+    background-size:contain !important;
+    background-position:right center !important;
+    opacity:.96 !important;
+  }
+  .ep-zonas-compactas > #dj-espana::after{
+    background:linear-gradient(90deg,#080808 0%,#080808 29%,rgba(8,8,8,.93) 40%,rgba(8,8,8,.58) 56%,rgba(8,8,8,.14) 78%,transparent 100%),linear-gradient(0deg,#080808 0%,transparent 16%,transparent 84%,#080808 100%) !important;
+  }
+  .ep-zonas-compactas .cantabria-content{
+    max-width:620px !important;
+  }
+  #servicios.wrap{
+    width:min(1240px,92%) !important;
+    padding-left:4% !important;
+    padding-right:4% !important;
+  }
+  #servicios > .eyebrow,
+  #servicios > .section-title,
+  #servicios > .lead,
+  #servicios > .ep-service-compact-lead{
+    max-width:920px;
+  }
+}
+@media (max-width:700px){
+  .ep-zonas-compactas > #dj-espana::before{
+    background-position:center 24% !important;
+    background-size:cover !important;
+  }
+}
+</style>
+
 </body>
 </html>
