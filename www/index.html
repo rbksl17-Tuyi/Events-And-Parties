@@ -8753,5 +8753,54 @@ body:has(#privateDashboard:not([hidden])) #epFinalDialog[open]{width:min(720px,c
 }
 @media (orientation:landscape) and (max-height:500px) and (max-width:1100px){#epAdminToolsGrid .ep-admin-tools-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 </style>
+
+<style id="ep-mobile-organizer-v6">
+/* Organizador real y demostración: sólo móvil; las fotos ocupan su propia columna. */
+@media (max-width:700px), (orientation:landscape) and (max-height:500px) and (max-width:1100px) {
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-card:has(>.ep-org-wedding-grid) {
+    background:#10100f linear-gradient(#10100f,#10100f)!important; padding:9px!important; border:1px solid #554b3b!important; border-radius:12px!important; min-width:0!important;
+  }
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid {
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important;margin:8px 0!important;border:0!important;min-width:0!important;width:100%!important;
+  }
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid > button.ep-org-step:nth-child(n) {
+    display:grid!important;grid-template-columns:52px minmax(0,1fr) max-content 10px!important;grid-template-rows:auto!important;grid-column:auto!important;align-items:center!important;align-content:center!important;justify-content:stretch!important;justify-items:stretch!important;gap:7px!important;
+    appearance:none!important;-webkit-appearance:none!important;color-scheme:only light!important;forced-color-adjust:none;
+    background:#151310 linear-gradient(#151310,#151310)!important;color:#f5eee3!important;border:1px solid #594b37!important;border-radius:9px!important;box-shadow:none!important;
+    box-sizing:border-box!important;min-width:0!important;max-width:100%!important;width:100%!important;min-height:54px!important;height:auto!important;max-height:none!important;padding:4px 7px 4px 4px!important;margin:0!important;position:relative!important;overflow:hidden!important;isolation:isolate!important;transform:none!important;text-align:left!important;white-space:normal!important;
+  }
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid > button.ep-org-step:nth-child(n)::before {
+    content:''!important;display:block!important;position:static!important;inset:auto!important;grid-column:1!important;grid-row:1!important;align-self:stretch!important;justify-self:stretch!important;min-height:44px!important;width:100%!important;height:auto!important;max-width:100%!important;z-index:auto!important;
+    background:var(--ep-photo) center center/cover no-repeat!important;opacity:1!important;filter:none!important;transform:none!important;border-radius:5px!important;pointer-events:none!important;
+  }
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid > button.ep-org-step:nth-child(n) > .ep-org-step-title {
+    grid-column:2!important;grid-row:1!important;display:block!important;position:static!important;inset:auto!important;align-self:center!important;min-width:0!important;max-width:100%!important;width:auto!important;margin:0!important;padding:0!important;transform:none!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:anywhere!important;font:600 13px/1.22 system-ui,sans-serif!important;color:#f5eee3!important;text-shadow:none!important;
+  }
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid > button.ep-org-step:nth-child(n) > :is(.ep-org-step-num,.ep-org-step-desc) {display:none!important;}
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid > button.ep-org-step:nth-child(n) > .ep-org-step-state {
+    grid-column:3!important;grid-row:1!important;display:block!important;position:static!important;inset:auto!important;align-self:center!important;justify-self:end!important;min-width:0!important;max-width:82px!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;color:#cbb48d!important;font:600 10px/1.2 system-ui,sans-serif!important;text-align:right!important;white-space:normal!important;overflow-wrap:normal!important;transform:none!important;
+  }
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid > button.ep-org-step[data-ep-plus-state="done"] > .ep-org-step-state{color:#a7d7b4!important;}
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid > button.ep-org-step[data-ep-plus-state="draft"] > .ep-org-step-state{color:#e6c58e!important;}
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid > button.ep-org-step:nth-child(n)::after {
+    content:'›'!important;display:block!important;grid-column:4!important;grid-row:1!important;position:static!important;inset:auto!important;align-self:center!important;justify-self:end!important;transform:none!important;color:#cbb48d!important;font:400 19px/1 system-ui,sans-serif!important;pointer-events:none!important;
+  }
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid > button.ep-org-step:focus-visible{outline:2px solid #dcc18f!important;outline-offset:1px!important;}
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-card:has(>.ep-org-wedding-grid) :is(.ep-plus-continue,.ep-org-reset-shortcut) {min-height:42px!important;padding:7px 9px!important;margin:3px 0!important;font-size:12px!important;line-height:1.25!important;box-shadow:none!important;}
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-card:has(>.ep-org-wedding-grid) .ep-plus-fold {margin:5px 0!important;padding:3px 8px!important;min-height:0!important;border-radius:8px!important;}
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-card:has(>.ep-org-wedding-grid) .ep-plus-fold>summary {min-height:40px!important;font-size:12px!important;line-height:1.3!important;}
+  /* Los accesos conservan su acción y pasan al flujo normal mientras se muestra el listado. */
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard:has(#epPrivateInner:not([hidden]) #privatePanelBody .ep-org-wedding-grid)>:is(#epClientWhatsAppFloat,#epGuideHelpFloat) {
+    position:static!important;inset:auto!important;float:none!important;display:inline-grid!important;vertical-align:middle!important;margin:4px 6px 12px!important;transform:none!important;
+  }
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:600px) and (max-width:1100px) {
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;}
+}
+@media (max-width:350px) {
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid > button.ep-org-step:nth-child(n) {grid-template-columns:43px minmax(0,1fr) max-content 8px!important;gap:5px!important;}
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-wedding-grid > button.ep-org-step:nth-child(n) > .ep-org-step-state {max-width:58px!important;font-size:9px!important;}
+}
+</style>
 </body>
 </html>
