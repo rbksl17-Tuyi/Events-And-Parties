@@ -8825,5 +8825,37 @@ body:has(#privateDashboard:not([hidden])) #epFinalDialog[open]{width:min(720px,c
 #epFinalDialog.ep-v7-reviews .ep-v5-review-older{width:100%!important;margin-top:8px!important;min-height:44px!important}
 @media (max-width:700px), (orientation:landscape) and (max-height:500px) and (max-width:1100px){#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v7-sub{grid-template-columns:repeat(2,minmax(0,1fr))!important}#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v4-invite .ep-final-form{gap:7px!important}#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v4-invite input{min-height:44px!important;font-size:16px!important;padding:6px 8px!important}#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v4-invite label{font-size:12px!important}#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v4-invite>summary{min-height:44px!important}}
 </style>
+
+<style id="ep-home-black-controls-v8">
+/* Shared black-and-antique-gold controls for the administrator and client. */
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard .private-top #privateLogout,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epClientHome .ep-client-stats > button,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epClientHome .ep-premium-stat,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epClientHome .ep-client-task-list > button {
+  background:#000 linear-gradient(#000,#000)!important;
+  color:#e1c99b!important;
+  border-color:#78674a!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  color-scheme:only light!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epClientHome .ep-client-task-list,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epClientHome .ep-premium-task-details > summary {
+  background:#000 linear-gradient(#000,#000)!important;
+  border-color:#78674a!important;
+  color:#e1c99b!important;
+  box-shadow:none!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epClientHome .ep-client-stats > button strong,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epClientHome .ep-premium-stat strong,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epClientHome .ep-stat-icon,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epClientHome .ep-client-task-list > summary {color:#dfc79b!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epClientHome .ep-client-stats > button small,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epClientHome .ep-premium-stat > span:last-child {color:#f3eee6!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard .private-top #privateLogout:focus-visible,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epClientHome :is(.ep-client-stats > button,.ep-premium-stat,.ep-client-task-list > button):focus-visible {outline:2px solid #d5bc87!important;outline-offset:2px;}
+</style>
 </body>
 </html>
