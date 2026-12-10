@@ -9729,5 +9729,184 @@ header.wrap.nav .brand{color:inherit;text-decoration:none;}
 }
 </style>
 
+
+<style id="ep-zonas-sin-bordes-v2">
+/* Nuevo rediseño visual de bloques Cantabria / España */
+.ep-zonas-compactas{
+  width:min(1240px,92%) !important;
+  margin:20px auto 8px !important;
+  padding:0 !important;
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:18px !important;
+  background:transparent !important;
+  align-items:stretch !important;
+}
+
+.ep-zonas-compactas > :is(#dj-cantabria,#dj-espana){
+  position:relative !important;
+  min-height:275px !important;
+  display:flex !important;
+  align-items:flex-end !important;
+  padding:28px !important;
+  margin:0 !important;
+  border:none !important;
+  border-radius:26px !important;
+  overflow:hidden !important;
+  background:#090909 !important;
+  box-shadow:0 18px 42px rgba(0,0,0,.24) !important;
+  isolation:isolate !important;
+}
+
+.ep-zonas-compactas > :is(#dj-cantabria,#dj-espana)::before{
+  content:"" !important;
+  position:absolute !important;
+  inset:0 !important;
+  z-index:-2 !important;
+  background-size:cover !important;
+  background-repeat:no-repeat !important;
+  transform:scale(1.02) !important;
+}
+
+.ep-zonas-compactas > #dj-cantabria::before{
+  background-image:url("media/optimizado/santander.webp") !important;
+  background-position:center center !important;
+}
+
+.ep-zonas-compactas > #dj-espana::before{
+  background-image:url("media/optimizado/boda-dorada.webp") !important;
+  background-position:center 28% !important;
+}
+
+.ep-zonas-compactas > :is(#dj-cantabria,#dj-espana)::after{
+  content:"" !important;
+  position:absolute !important;
+  inset:0 !important;
+  z-index:-1 !important;
+  background:
+    linear-gradient(180deg, rgba(5,5,5,.18) 0%, rgba(5,5,5,.44) 42%, rgba(5,5,5,.82) 100%),
+    linear-gradient(90deg, rgba(5,5,5,.90) 0%, rgba(5,5,5,.78) 32%, rgba(5,5,5,.45) 58%, rgba(5,5,5,.14) 100%) !important;
+}
+
+.ep-zonas-compactas .cantabria-content{
+  width:100% !important;
+  max-width:470px !important;
+  margin:0 !important;
+}
+
+.ep-zonas-compactas .cantabria-eyebrow{
+  margin:0 0 10px !important;
+  color:#d0aa57 !important;
+  font-size:11px !important;
+  letter-spacing:2.3px !important;
+  line-height:1.15 !important;
+}
+
+.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2{
+  margin:0 0 10px !important;
+  max-width:13ch !important;
+  color:#fff8ea !important;
+  font-size:clamp(30px,2.6vw,42px) !important;
+  line-height:1.04 !important;
+  letter-spacing:-.03em !important;
+  text-shadow:0 2px 10px rgba(0,0,0,.33) !important;
+}
+
+.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2 span{
+  color:#d7ad55 !important;
+}
+
+.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-content > p:not(.cantabria-eyebrow){
+  margin:0 0 14px !important;
+  max-width:38ch !important;
+  color:#f2efe7 !important;
+  font-size:15px !important;
+  line-height:1.44 !important;
+  text-shadow:0 1px 8px rgba(0,0,0,.35) !important;
+}
+
+.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-button{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:8px !important;
+  min-height:42px !important;
+  padding:11px 18px !important;
+  border:none !important;
+  border-radius:999px !important;
+  background:linear-gradient(180deg, rgba(20,18,15,.72), rgba(10,10,10,.84)) !important;
+  color:#f1d28b !important;
+  box-shadow:inset 0 0 0 1px rgba(215,173,85,.18), 0 10px 20px rgba(0,0,0,.18) !important;
+  font-size:14px !important;
+  font-weight:700 !important;
+  text-decoration:none !important;
+  transition:transform .2s ease, box-shadow .2s ease !important;
+}
+
+.ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-button:hover{
+  transform:translateY(-1px) !important;
+  box-shadow:inset 0 0 0 1px rgba(215,173,85,.24), 0 12px 24px rgba(0,0,0,.24) !important;
+}
+
+#servicios.wrap{
+  width:min(1240px,92%) !important;
+  margin-top:10px !important;
+  padding-left:0 !important;
+  padding-right:0 !important;
+}
+
+#servicios > .eyebrow,
+#servicios > .section-title,
+#servicios > .lead,
+#servicios > .ep-service-compact-lead{
+  max-width:920px !important;
+  margin-left:0 !important;
+  margin-right:0 !important;
+}
+
+@media (max-width:980px){
+  .ep-zonas-compactas{grid-template-columns:1fr !important; gap:14px !important;}
+  .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana){min-height:238px !important;}
+}
+
+@media (max-width:700px){
+  .ep-zonas-compactas{width:92% !important; gap:12px !important; margin:14px auto 6px !important;}
+  .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana){
+    min-height:206px !important;
+    padding:20px 18px 18px !important;
+    border-radius:24px !important;
+    box-shadow:none !important;
+  }
+  .ep-zonas-compactas > #dj-cantabria::before{background-position:center center !important;}
+  .ep-zonas-compactas > #dj-espana::before{background-position:center 24% !important;}
+  .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana)::after{
+    background:
+      linear-gradient(180deg, rgba(5,5,5,.16) 0%, rgba(5,5,5,.42) 38%, rgba(5,5,5,.84) 100%),
+      linear-gradient(90deg, rgba(5,5,5,.92) 0%, rgba(5,5,5,.72) 48%, rgba(5,5,5,.30) 100%) !important;
+  }
+  .ep-zonas-compactas .cantabria-content{max-width:100% !important;}
+  .ep-zonas-compactas .cantabria-eyebrow{font-size:10px !important; letter-spacing:1.8px !important; margin-bottom:8px !important;}
+  .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2{font-size:clamp(25px,8vw,34px) !important; max-width:10ch !important; margin-bottom:8px !important;}
+  .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-content > p:not(.cantabria-eyebrow){font-size:13px !important; line-height:1.34 !important; max-width:31ch !important; margin-bottom:12px !important;}
+  .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-button{
+    min-height:40px !important;
+    padding:10px 16px !important;
+    font-size:13px !important;
+    background:rgba(11,11,11,.72) !important;
+    color:#efcf87 !important;
+    box-shadow:inset 0 0 0 1px rgba(215,173,85,.16) !important;
+  }
+  #servicios.wrap{width:92% !important;}
+}
+
+@media (max-width:900px) and (orientation:landscape){
+  .ep-zonas-compactas{grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:12px !important; width:94% !important;}
+  .ep-zonas-compactas > :is(#dj-cantabria,#dj-espana){min-height:190px !important; padding:18px 16px !important;}
+  .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) h2{font-size:clamp(22px,3.2vw,30px) !important; max-width:11ch !important;}
+  .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-content > p:not(.cantabria-eyebrow){font-size:12.5px !important; line-height:1.3 !important; margin-bottom:10px !important;}
+  .ep-zonas-compactas :is(#dj-cantabria,#dj-espana) .cantabria-button{min-height:36px !important; padding:9px 14px !important; font-size:12px !important;}
+}
+</style>
+
 </body>
 </html>
