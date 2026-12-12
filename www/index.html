@@ -3392,6 +3392,20 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 <style id="ep9-attachments-style">
 .ep9-asset-badge:not(:empty){display:block!important;font-size:12px!important;color:#c6dfbd!important;overflow-wrap:anywhere;line-height:1.45;margin:4px 0 7px}.ep9-asset-badge:empty{display:none!important}.ep9-upload-status{white-space:pre-wrap;overflow-wrap:anywhere;color:#e5cc98;font-size:13px;font-weight:600}.ep9-saved-files,.ep9-saved-row{display:grid;gap:7px;min-width:0;overflow-wrap:anywhere}.ep9-saved-row{padding:9px;background:#1a1a1a;border:1px solid #554b39;border-radius:8px}.ep9-timing{background:#ece5d7!important;color:#29241c!important;padding:8px!important;border-radius:5px;line-height:1.5}.ep9-pdf-pages{min-width:0;max-width:100%;overflow:hidden}.ep9-pdf-pages canvas{max-width:100%}.ep-wedding-attach .ep7-files-grid input[type=file]{display:block!important;max-width:100%!important}.ep-wedding-attach .ep7-files-grid p{overflow-wrap:anywhere;font-size:12px}.ep7-song-field .ep9-asset-badge{grid-column:1/-1}
 </style>
+
+<!-- Instalación PWA: conserva el acceso privado y el worker de notificaciones. -->
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="192x192" href="./app-icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Events &amp; Parties">
+<script id="ep-pwa-register">
+(function(){
+  if(!window.isSecureContext || !('serviceWorker' in navigator))return;
+  function register(){navigator.serviceWorker.register('./sw.js').catch(function(error){console.warn('No se pudo registrar la aplicación:',error);});}
+  if(document.readyState==='complete')register();else window.addEventListener('load',register,{once:true});
+})();
+</script>
 </head>
 <body><script>
 window.epMessages=function(cl,id,admin,root,event=null){

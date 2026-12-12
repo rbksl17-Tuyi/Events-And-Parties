@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "Events & Parties",
+  "short_name": "Events & Parties",
+  "lang": "es",
+  "description": "Área privada de gestión de eventos, presupuestos y organizaciones.",
+  "start_url": "./#acceso",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./favicon-original.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
