@@ -3387,6 +3387,164 @@ header.nav{min-height:0!important;padding-block:6px!important;gap:6px!important}
 </style>
 
 <style id="ep-seo-services-style">#servicios .ep-seo-service-links{scroll-margin-top:100px;margin:16px 0 0;padding:12px 0 4px;color:#d7ad55}#servicios .ep-seo-service-links p{margin:0 0 8px;font-size:13px;font-weight:650;letter-spacing:.04em}#servicios .ep-seo-service-links div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#servicios .ep-seo-service-links a{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 10px;border:1px solid #d7ad5540;border-radius:8px;font-size:13px;text-decoration:none;color:#f5e8ca;background:#0e0d0b}#servicios .ep-seo-service-links a:hover,#servicios .ep-seo-service-links a:focus-visible{border-color:#d7ad55;color:#fff9ec} @media(max-width:600px){#servicios .ep-seo-service-links div{grid-template-columns:repeat(2,minmax(0,1fr))}#servicios .ep-seo-service-links a{font-size:11.5px;padding:7px 8px}}</style>
+
+<style id="ep-admin-events-synth-v1">
+/* Sintetizar tarjetas de eventos pendientes de organizar */
+#epPrivateInner .ep-mis-premium .ep-mis-card,
+#privateDashboard #epPrivateInner #privatePanelBody .ep-mis-premium .ep-mis-card{
+  display:grid!important;
+  grid-template-columns:120px minmax(0,1fr)!important;
+  gap:12px!important;
+  align-items:start!important;
+  padding:12px!important;
+  margin:10px 0!important;
+  border-radius:16px!important;
+  min-height:0!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card>.ep-mis-photo,
+#privateDashboard #epPrivateInner #privatePanelBody .ep-mis-premium .ep-mis-card>.ep-mis-photo{
+  grid-column:1!important;
+  grid-row:1!important;
+  width:120px!important;
+  height:148px!important;
+  min-height:148px!important;
+  max-height:148px!important;
+  border-radius:12px!important;
+  background-size:cover!important;
+  background-position:center!important;
+  float:none!important;
+  margin:0!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card>.ep-mis-card-body,
+#privateDashboard #epPrivateInner #privatePanelBody .ep-mis-premium .ep-mis-card>.ep-mis-card-body{
+  grid-column:2!important;
+  grid-row:1!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:4px!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card>.ep-mis-card-body>*{margin:0!important}
+#epPrivateInner .ep-mis-premium .ep-mis-card>.ep-mis-card-body h3,
+#epPrivateInner .ep-mis-premium .ep-mis-card>.ep-mis-card-body h4{
+  font-size:clamp(18px,1.7vw,25px)!important;
+  line-height:1.08!important;
+  margin-bottom:4px!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-org-pill{
+  width:max-content!important;
+  max-width:100%!important;
+  padding:5px 10px!important;
+  font-size:12px!important;
+  margin-top:2px!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-progress,
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-missing,
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-info{
+  font-size:12px!important;
+  line-height:1.35!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-progress-line{
+  max-width:420px!important;
+  margin-top:2px!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card details.ep-journey,
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-ops-card{
+  margin-top:4px!important;
+  border-radius:10px!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card details.ep-journey summary,
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-ops-card summary{
+  padding:8px 10px!important;
+  font-size:12px!important;
+  line-height:1.25!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-actions{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(128px,max-content))!important;
+  gap:8px!important;
+  align-items:start!important;
+  justify-content:start!important;
+  margin-top:8px!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-actions>button{
+  min-height:34px!important;
+  padding:8px 11px!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+  border-radius:10px!important;
+}
+/* Más opciones en panel completo debajo, no lateral */
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-more{
+  grid-column:1 / -1!important;
+  width:100%!important;
+  min-width:0!important;
+  display:block!important;
+  padding:0!important;
+  margin-top:2px!important;
+  border-radius:12px!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-more summary{
+  padding:9px 12px!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-more[open]{
+  padding-bottom:10px!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-more[open] > :not(summary){
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr))!important;
+  gap:8px!important;
+  padding:0 10px!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-more>button{
+  margin:0!important;
+  max-width:none!important;
+  width:100%!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-more>details{
+  grid-column:1 / -1!important;
+  margin:0!important;
+  border:1px solid #5d4b31!important;
+  border-radius:10px!important;
+  padding:0!important;
+  background:#171513!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-more>details summary{
+  padding:8px 10px!important;
+}
+#epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-more textarea{min-height:72px!important}
+/* Tablet */
+@media(max-width:900px){
+  #epPrivateInner .ep-mis-premium .ep-mis-card{grid-template-columns:100px minmax(0,1fr)!important;gap:10px!important;padding:10px!important}
+  #epPrivateInner .ep-mis-premium .ep-mis-card>.ep-mis-photo{width:100px!important;height:126px!important;min-height:126px!important;max-height:126px!important}
+  #epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-actions{grid-template-columns:repeat(auto-fit,minmax(122px,max-content))!important}
+}
+/* Móvil horizontal y vertical */
+@media(max-width:700px){
+  #epPrivateInner .ep-mis-premium .ep-mis-card{grid-template-columns:1fr!important;gap:8px!important;padding:9px!important;margin:8px 0!important}
+  #epPrivateInner .ep-mis-premium .ep-mis-card>.ep-mis-photo{grid-column:1!important;grid-row:auto!important;width:100%!important;height:96px!important;min-height:96px!important;max-height:96px!important;border-radius:10px!important}
+  #epPrivateInner .ep-mis-premium .ep-mis-card>.ep-mis-card-body{grid-column:1!important;grid-row:auto!important}
+  #epPrivateInner .ep-mis-premium .ep-mis-card>.ep-mis-card-body h3,
+  #epPrivateInner .ep-mis-premium .ep-mis-card>.ep-mis-card-body h4{font-size:18px!important}
+  #epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  #epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-more[open] > :not(summary){grid-template-columns:1fr!important}
+}
+@media(max-width:430px){
+  #epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-actions{grid-template-columns:1fr 1fr!important}
+  #epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-actions>button,
+  #epPrivateInner .ep-mis-premium .ep-mis-card .ep-mis-more summary{font-size:11px!important;padding:8px 10px!important}
+}
+</style>
+<script id="ep-admin-events-synth-js">
+document.addEventListener('click',function(ev){
+  const summary = ev.target.closest('.ep-mis-more > summary');
+  if(!summary) return;
+  const current = summary.parentElement;
+  document.querySelectorAll('#epPrivateInner .ep-mis-more[open]').forEach(d=>{ if(d!==current) d.open=false; });
+});
+</script>
 </head>
 <body><script>
 window.epMessages=function(cl,id,admin,root,event=null){
