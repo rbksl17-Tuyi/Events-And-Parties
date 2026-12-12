@@ -4507,11 +4507,11 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
       if(start&&!start.value&&prev?.fin){const suggest=epBtn('Usar horario anterior: '+prev.fin,()=>{start.value=prev.fin;start.dispatchEvent(new Event('input',{bubbles:true}))});start.parentElement.append(suggest)}
       const duration=epInfo('');form.append(duration);const update=()=>{for(const t of form.querySelectorAll('textarea')){t.style.height='auto';t.style.height=Math.max(42,t.scrollHeight)+'px'}const a=form.querySelector('[name=inicio]')?.value,b=form.querySelector('[name=fin]')?.value;const mins=x=>{const [h,m]=x.split(':').map(Number);return h*60+m};const d=a&&b?(mins(b)-mins(a)+1440)%1440:0;duration.textContent=a&&b?'Duración: '+Math.floor(d/60)+' h '+d%60+' min':''};
       form.querySelectorAll('input[type=time]').forEach(x=>x.step=300);
-      const save=()=>{clearTimeout(timer);if(cancelled)return chain;dirty=false;pending++;const data={...read(),completado:check.checked||skip.checked,no_procede:skip.checked};chain=chain.catch(()=>{}).then(async()=>{if(cancelled)return;status.textContent='Guardando…';await persist(data);status.textContent='✓ Cambios guardados · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}).catch(e=>{dirty=true;status.textContent='No se pudo guardar: '+e.message;throw e}).finally(()=>pending--);return chain};
-      save.cancelAndDrain=async()=>{cancelled=true;clearTimeout(timer);await chain.catch(()=>{})};save.flush=()=>dirty?save():chain;
+      const save=()=>{clearTimeout(timer);if(cancelled)return chain;dirty=false;pending++;const data=structuredClone({...read(),completado:check.checked||skip.checked,no_procede:skip.checked});chain=chain.catch(()=>{}).then(async()=>{if(cancelled)return;status.textContent='Guardando…';await persist(data);status.textContent='✓ Cambios guardados · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}).catch(e=>{dirty=true;status.textContent='No se pudo guardar: '+e.message;throw e}).finally(()=>pending--);return chain};
+      save.cancelAndDrain=async()=>{cancelled=true;clearTimeout(timer);await chain.catch(()=>{})};save.flush=async()=>{do{if(dirty)await save();else await chain}while(dirty&&!cancelled)};
       const schedule=()=>{if(cancelled)return;dirty=true;update();clearTimeout(timer);status.textContent='Cambios pendientes…';timer=setTimeout(()=>{if(form.isConnected)save().catch(()=>{})},650)};
       form.addEventListener('input',schedule);form.addEventListener('change',schedule);form.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.type!=='submit'&&!b.closest('.ep-wedding-nav')&&!b.closest('.ep-wedding-attach')&&!b.closest('.ep-guide-field-actions'))schedule()});
-      const nav=epEl('div',undefined,'ep-wedding-nav');const i=sections.indexOf(name);for(const [label,target] of [['← Anterior',sections[i-1]],['Siguiente →',sections[i+1]]])if(target)nav.append(epBtn(label,async()=>{try{await save();navigate(target)}catch(e){}}));form.append(status,nav);update();return save;
+      const nav=epEl('div',undefined,'ep-wedding-nav');const i=sections.indexOf(name);for(const [label,target] of [['← Anterior',sections[i-1]],['Siguiente →',sections[i+1]]])if(target)nav.append(epBtn(label,async()=>{try{await save();await save.flush();navigate(target)}catch(e){epShowError(e)}}));form.append(status,nav);update();return save;
     };
     const epWeddingCompact=(form,name,old,budget,editable,attach,summaryContent,type='BODA')=>{
     const readers=[];const attachButton=(parent,label,moment)=>{const slot=epEl('div',undefined,'ep-wedding-attach-slot');slot.hidden=true;const btn=epBtn(label,()=>{if(slot.hidden){slot.hidden=false;if(!slot.childNodes.length)attach(moment,slot)}else slot.hidden=true});parent.append(btn,slot);return btn};const field=(label,key,kind='text',parent=form,initial=old[key]||'')=>{const el=epField(parent,label,key,kind,initial);readers.push(()=>[key,el.type==='checkbox'?el.checked:el.value]);return el};
@@ -4537,6 +4537,24 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
     return ()=>Object.fromEntries(readers.map(f=>f()));
   };
   const epWeddingAttachPanel=(parent,moment,editable,org,demo)=>{const panel=epEl('div',undefined,'ep-wedding-attach');parent.append(panel);const head=epEl('div',undefined,'ep-wedding-head');head.append(epEl('strong','Adjuntar · '+moment),epBtn('✕',()=>parent.hidden=true));panel.append(head);const links=[];for(const [brand,host,color,mark] of [['Spotify','https://open.spotify.com','#1ed760','≋'],['TIDAL','https://tidal.com','#ffffff','◆'],['YouTube','https://www.youtube.com','#ff0033','▶']]){const card=epEl('div',undefined,'ep-wedding-platform'),bar=epEl('div',undefined,'ep-wedding-head'),logo=epEl('span',mark,'ep-wedding-logo');logo.style.color=color;bar.append(logo,epEl('strong',brand));const open=epEl('a','Abrir ↗');open.href=host;open.target='_blank';open.rel='noopener noreferrer';bar.append(open);card.append(bar);const input=epField(card,'Enlace de canción o playlist','', 'text');input.placeholder='Pegar enlace de '+brand;links.push(input);if(editable)card.append(epBtn('Pegar enlace',async()=>{try{input.value=await navigator.clipboard.readText()}catch(e){input.focus();status.textContent='Pega el enlace manualmente en el campo.'}}));panel.append(card)}const files=[];for(const [label,accept,mark] of [['Archivos MP3','.mp3','♫'],['Documentos PDF','.pdf','PDF'],['Documentos Word','.doc,.docx','W']]){const card=epEl('div',undefined,'ep-wedding-platform');const f=epField(card,mark+' · '+label,'','file');f.accept=accept;f.multiple=true;files.push(f);panel.append(card)};const status=epEl('p');panel.append(status);const badge=epEl('small','','ep-wedding-saved');parent.before(badge);const show=async()=>{if(demo){status.textContent=(demo.archivos[moment]||[]).join(' · ');badge.textContent=(demo.archivos[moment]||[]).length? '✓ '+demo.archivos[moment].length+' adjuntos guardados':'';return}try{const docs=await epCall(client.from('ep_adjuntos_evento').select('*').eq('organizacion_id',org.id).eq('momento',moment));const songs=await epCall(client.from('ep_canciones_evento').select('*').eq('organizacion_id',org.id).eq('momento',moment));badge.textContent=docs.length+songs.length?'✓ '+(docs.length+songs.length)+' adjuntos guardados':'';status.replaceChildren();for(const d of docs)status.append(epBtn(d.nombre,async()=>{const r=await epCall(client.storage.from('ep-documentos-evento').createSignedUrl(d.archivo_path,120));window.open(r.signedUrl,'_blank','noopener,noreferrer')}));for(const s of songs)status.append(epEl('p',s.enlace||s.titulo));}catch(e){status.textContent=e.message}};show();if(!editable){[...links,...files].forEach(x=>x.disabled=true);return}const save=epBtn('Guardar adjuntos',async()=>{save.disabled=true;try{const urls=links.map(x=>x.value.trim()).filter(Boolean);for(const url of urls)if(!/^https:\/\/(open\.spotify\.com|(?:www\.|listen\.)?tidal\.com|(?:www\.)?(youtube\.com|youtu\.be|music\.youtube\.com))\//i.test(url))throw Error('Enlace musical no válido');if(demo){demo.archivos[moment]=[...(demo.archivos[moment]||[]),...urls,...files.flatMap(x=>Array.from(x.files,f=>f.name))]}else{for(const url of urls)await epCall(client.from('ep_canciones_evento').insert({organizacion_id:org.id,cliente_id:org.cliente_id,momento:moment,titulo:'Enlace musical',enlace:url,preferencia:'Imprescindible',orden:0}));for(const f of files.flatMap(x=>Array.from(x.files))){const ext=f.name.split('.').pop().toLowerCase(),mp3=ext==='mp3',mime={mp3:'audio/mpeg',pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}[ext];if(!mime||f.size>(mp3?20:10)*1024*1024)throw Error('Archivo no admitido o demasiado grande');const bucket=mp3?'ep-musica':'ep-documentos-evento',path=org.cliente_id+'/'+org.id+'/'+crypto.randomUUID()+'.'+ext;await epCall(client.storage.from(bucket).upload(path,f,{contentType:mime,upsert:false}));try{await epCall(mp3?client.from('ep_canciones_evento').insert({organizacion_id:org.id,cliente_id:org.cliente_id,momento:moment,titulo:f.name,preferencia:'Imprescindible',orden:0,mp3_path:path}):client.from('ep_adjuntos_evento').insert({organizacion_id:org.id,cliente_id:org.cliente_id,momento:moment,nombre:f.name,archivo_path:path}))}catch(e){await client.storage.from(bucket).remove([path]);throw e}}}[...links,...files].forEach(x=>x.value='');await show();parent.hidden=true}catch(e){status.textContent=e.message}finally{save.disabled=false}});panel.append(save)};
+  // Compare only detached, server-confirmed section snapshots. Keep the existing optimistic concurrency check.
+  const epSectionPersister=(id,name,initial)=>{
+    let baseline=structuredClone(initial||{});
+    return async section=>{
+      const latest=await epGetOrg(id);
+      if(!['BORRADOR','CAMBIOS_AUTORIZADOS'].includes(latest.estado))throw Error('Organización bloqueada');
+      const current=latest.contenido?.[name]||{};
+      if(!epOpsEqual(current,baseline))throw Error('Este apartado ha cambiado en otra sesión. Copia tus cambios y vuelve a abrirlo antes de guardar.');
+      const nextSection={...current,...structuredClone(section)};
+      if(epOpsEqual(current,nextSection))return;
+      const next={...(latest.contenido||{}),[name]:nextSection};
+      let query=client.from('ep_organizaciones').update({contenido:next}).eq('id',id).in('estado',['BORRADOR','CAMBIOS_AUTORIZADOS']);
+      if(latest.actualizado_en)query=query.eq('actualizado_en',latest.actualizado_en);
+      const saved=await epCall(query.select('id,contenido').maybeSingle());
+      if(!saved)throw Error('Guardado no confirmado: la organización pudo cambiar en otra sesión.');
+      baseline=structuredClone(saved.contenido?.[name]||{});
+    };
+  };
   const epEditSection=async(id,name)=>{
     try{
       const org=await epGetOrg(id),editable=['BORRADOR','CAMBIOS_AUTORIZADOS'].includes(org.estado);
@@ -4567,15 +4585,15 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
       [...form.elements].forEach(e=>{if(e.name)e.disabled=!editable});
       if(editable){
         const save=epEl('button','Guardar apartado','ep-org-btn primary');save.type='submit';form.append(save);
-        {const readAll=()=>({...Object.fromEntries(fields.map(([,key])=>[key,form.elements.namedItem(key)?.value||''])),...read()});const quick=quickSave=epWeddingQuick(form,name,old,org.contenido||{},epOrgPlan(org,budget),readAll,checkbox,async section=>{const latest=await epGetOrg(id);if(!['BORRADOR','CAMBIOS_AUTORIZADOS'].includes(latest.estado))throw Error('Organización bloqueada');if(!epOpsEqual(latest.contenido?.[name]||{},old))throw Error('Este apartado ha cambiado en otra sesión. Copia tus cambios y vuelve a abrirlo antes de guardar.');const next={...latest.contenido,[name]:{...latest.contenido?.[name],...section}};let query=client.from('ep_organizaciones').update({contenido:next}).eq('id',id).in('estado',['BORRADOR','CAMBIOS_AUTORIZADOS']);if(latest.actualizado_en)query=query.eq('actualizado_en',latest.actualizado_en);const saved=await epCall(query.select('id').maybeSingle());if(!saved)throw Error('Guardado no confirmado: la organización pudo cambiar en otra sesión.');Object.assign(old,next[name])},n=>epEditSection(id,n));form.addEventListener('submit',async e=>{e.preventDefault();e.stopImmediatePropagation();try{await quick();await epOpenOrg(id)}catch(err){epShowError(err)}},true);}
+        const readAll=()=>({...Object.fromEntries(fields.map(([,key])=>[key,form.elements.namedItem(key)?.value||''])),...read()});
+        const quick=quickSave=epWeddingQuick(form,name,old,org.contenido||{},epOrgPlan(org,budget),readAll,checkbox,epSectionPersister(id,name,old),n=>epEditSection(id,n));
+        let submitting=false;
         form.addEventListener('submit',async e=>{
-          e.preventDefault();save.disabled=true;
-          const fd=new FormData(form),latest=await epGetOrg(id),next={...(latest.contenido||{})},section={...(next[name]||{})};
-          fields.forEach(([,key])=>section[key]=String(fd.get(key)||''));
-          Object.assign(section,read());section.completado=fd.has('completado');next[name]=section;
-          try{const saved=await epCall(client.from('ep_organizaciones').update({contenido:next}).eq('id',id).select('id').maybeSingle());if(!saved)throw Error('No se confirmó el guardado');await epOpenOrg(id)}
-          catch(err){epShowError(err);save.disabled=false}
-        });
+          e.preventDefault();e.stopImmediatePropagation();
+          if(submitting)return;
+          submitting=true;save.disabled=true;
+          try{await quick();await quick.flush();await epOpenOrg(id)}catch(err){epShowError(err)}finally{submitting=false;if(save.isConnected)save.disabled=false}
+        },true);
       }else c.append(epInfo('Organización enviada: apartado de solo lectura.'));
       c.append(form);epGuideForm(form,name,epOrgPlan(org,budget),'real.'+id,editable,checkbox,quickSave);
       const music=epCard('Música y archivos · '+name);
@@ -10390,5 +10408,165 @@ header.wrap.nav .brand{color:inherit;text-decoration:none;}
 }
 @media (pointer:coarse){#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody :is(.ep-ae-card,.ep-ce-v3) :is(.ep-doc-actions>button,.ep-journey-doc>button,.ep-pay-save,.ep-ce-secondary>button){min-height:44px!important;}}
 </style>
+
+<style id="ep-compact-visual-v5">
+/* EVENTS & PARTIES · Compactación visual integral v5
+   Mantiene el fix de guardado y reorganiza visualmente Mis eventos,
+   Cobros y los formularios de organización en móvil, tablet y PC. */
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody :is(.ep-org-card,.ep-guide-panel,.ep-ops-fold,.ep-journey,.ep-org-reset-panel,.ep-wedding-attach,.ep-plus-fold){border-radius:14px!important;}
+
+/* ===== Organización del evento: formularios más visuales y compactos ===== */
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-card{padding:14px!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-card h3{font-size:clamp(1.05rem,2.2vw,1.35rem)!important;margin:0 0 10px!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-guide-panel{padding:12px!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-guide-nav,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-guide-actions{
+  display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-guide-nav{
+  position:sticky!important;top:10px!important;z-index:4!important;padding:10px!important;background:#11100e!important;border:1px solid #4e4333!important;border-radius:12px!important;margin:0 0 12px!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-guide-nav .ep-org-btn,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-guide-actions .ep-org-btn,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-guide-actions .ep-guide-contact{
+  margin:0!important;min-height:40px!important;padding:8px 12px!important;border-radius:10px!important;font-size:12px!important;line-height:1.25!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-guide-status{font-size:12px!important;color:#e5cfaa!important;}
+
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 12px!important;max-width:none!important;margin:10px 0!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form>label{
+  display:grid!important;gap:6px!important;margin:0!important;padding:10px!important;background:#171513!important;border:1px solid #4d4232!important;border-radius:12px!important;min-width:0!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form>label:has(textarea),
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form>label:has(input[type=file]),
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form>.ep-org-muted,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form>.ep-guide-panel,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form>.ep-org-soft,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form>.ep-org-reset-shortcut,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form>.ep-org-reset-panel,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form>.ep-wedding-attach,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form>button[type=submit]{grid-column:1/-1!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form>label:has(input[type=checkbox]){
+  grid-column:1/-1!important;display:flex!important;align-items:center!important;gap:10px!important;padding:12px 14px!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form>label:has(input[type=checkbox]) input{
+  width:18px!important;height:18px!important;min-height:0!important;flex:0 0 auto!important;margin:0!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form :is(input,select,textarea){
+  margin:0!important;padding:10px 12px!important;min-height:44px!important;border-radius:10px!important;font-size:14px!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form textarea{min-height:92px!important;resize:vertical!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form>button[type=submit]{
+  position:sticky!important;bottom:10px!important;z-index:5!important;width:min(100%,420px)!important;justify-self:center!important;min-height:46px!important;margin-top:4px!important;box-shadow:0 10px 25px #0008!important;
+}
+
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-song{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px 10px!important;padding:12px!important;margin:8px 0!important;border:1px solid #544831!important;border-radius:14px!important;background:#12110f!important;border-bottom:1px solid #544831!important;min-width:0!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody details.ep-org-song>summary,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-song>strong,
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-song>.ep-wedding-attach-slot{grid-column:1/-1!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody details.ep-org-song>summary{
+  list-style:none!important;cursor:pointer!important;padding:2px 0 4px!important;font-size:1rem!important;font-weight:700!important;color:#efd199!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody details.ep-org-song>summary::-webkit-details-marker{display:none!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-song>label{
+  display:grid!important;gap:5px!important;margin:0!important;padding:9px!important;background:#171513!important;border:1px solid #483d2e!important;border-radius:10px!important;min-width:0!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-song>.ep-org-btn{margin:0!important;min-height:38px!important;padding:8px 10px!important;border-radius:10px!important;font-size:12px!important;line-height:1.25!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-wedding-attach-slot{margin-top:0!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-wedding-attach{padding:10px!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-reset-shortcut{margin:0 0 6px!important;min-height:40px!important;font-size:12px!important;}
+
+/* ===== Cliente · Mis eventos más directo hacia organizar ===== */
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ce-v3{padding:14px!important;border-radius:16px!important;gap:12px!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ce-v3 .ep-ce-head{align-items:center!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ce-v3 .ep-ce-next{grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ce-v3 button.ep-ce-organize{
+  width:min(100%,290px)!important;justify-self:end!important;align-self:stretch!important;display:flex!important;align-items:center!important;justify-content:center!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ce-v3 .ep-ce-quick{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ce-v3 .ep-ce-panels>details{
+  border:1px solid #4f4433!important;border-radius:12px!important;background:#141311!important;padding:0 10px!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ce-v3 .ep-ce-panels>details>summary{
+  padding:11px 4px!important;cursor:pointer!important;font-weight:700!important;color:#e8cca0!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ce-v3 .ep-ce-panels>details[open]{padding-bottom:12px!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ce-v3 .ep-ce-secondary{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(165px,1fr))!important;gap:8px!important;align-items:stretch!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ce-v3 .ep-ce-secondary>button{width:100%!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ce-v3 .ep-ce-secondary>p{grid-column:1/-1!important;}
+
+/* ===== Administrador · Mis eventos más compacto y útil ===== */
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ae-card{padding:14px!important;border-radius:16px!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ae-card .ep-ae-controls{
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(132px,1fr))!important;gap:8px!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ae-card .ep-ae-controls>button{
+  width:100%!important;min-height:40px!important;justify-content:center!important;text-align:center!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ae-card .ep-ae-notes{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;padding:8px!important;border-radius:10px!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ae-card .ep-ae-folds{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:8px!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ae-card :is(.ep-ae-folds>details,.ep-ae-more){border-radius:10px!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ae-card :is(.ep-ae-folds>details,.ep-ae-more)>summary{
+  text-align:center!important;font-weight:700!important;background:#1d1b18!important;border-radius:10px!important;
+}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ae-card .ep-ae-menu{gap:10px!important;padding:10px!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ae-card .ep-ae-group{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important;}
+
+/* ===== Cobros compactos ===== */
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-pay-compact{gap:10px!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-pay-compact .ep-pay-total{grid-template-columns:minmax(0,1fr) auto!important;max-width:none!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-pay-compact .ep-pay-add{grid-template-columns:1.1fr 1.1fr .9fr auto!important;max-width:none!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-pay-compact .ep-pay-save{min-width:130px!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-pay-compact .ep-ops-line{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;align-items:center!important;}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-pay-compact .ep-ops-line span{overflow-wrap:anywhere!important;}
+
+/* ===== Responsive ===== */
+@media (max-width:980px){
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form{grid-template-columns:1fr!important;}
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-song{grid-template-columns:1fr!important;}
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ce-v3 .ep-ce-next{grid-template-columns:1fr!important;}
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ce-v3 button.ep-ce-organize{width:100%!important;justify-self:stretch!important;}
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ae-card .ep-ae-notes{grid-template-columns:1fr!important;}
+}
+@media (max-width:700px){
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-guide-nav{top:6px!important;}
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner #privatePanelBody .ep-org-form>button[type=submit]{width:100%!important;bottom:6px!important;}
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ae-card .ep-ae-controls,
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-ae-card .ep-ae-group,
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-pay-compact .ep-pay-add,
+  #privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner#epPrivateInner #privatePanelBody .ep-pay-compact .ep-pay-total{grid-template-columns:1fr!important;}
+}
+</style>
+<script id="ep-compact-visual-v5-js">
+(function(){
+  const rootSel='#privateDashboard #privatePanelBody';
+  const shorten=(btn,map)=>{if(!btn||btn.dataset.epShort)return;const t=btn.textContent.trim();for(const [find,replace] of map){if(t===find||t.startsWith(find)){btn.textContent=replace;break;}}btn.dataset.epShort='1';};
+  const enhance=()=>{
+    document.querySelectorAll(rootSel+' .ep-pay-total .ep-pay-save').forEach(btn=>shorten(btn,[['Actualizar importe','Guardar importe'],['Guardar importe','Guardar importe']]));
+    document.querySelectorAll(rootSel+' .ep-pay-add .ep-pay-save').forEach(btn=>shorten(btn,[['+ Registrar cobro','Registrar cobro'],['Registrar cobro','Registrar cobro']]));
+    document.querySelectorAll(rootSel+' .ep-ae-more > summary').forEach(s=>{if(!s.dataset.epShort){s.textContent='Más';s.dataset.epShort='1';}});
+    document.querySelectorAll(rootSel+' .ep-ce-v3 .ep-ce-access').forEach(btn=>shorten(btn,[['Documentación','Documentos'],['Mis pagos','Pagos'],['Consultas del evento','Consultas']]));
+    document.querySelectorAll(rootSel+' details.ep-org-song').forEach(card=>{
+      if(card.dataset.epOnce)return; card.dataset.epOnce='1';
+      card.addEventListener('toggle',()=>{
+        if(!card.open)return;
+        const parent=card.parentElement;
+        if(!parent)return;
+        parent.querySelectorAll(':scope > details.ep-org-song[open]').forEach(other=>{if(other!==card)other.open=false;});
+      });
+    });
+  };
+  new MutationObserver(()=>requestAnimationFrame(enhance)).observe(document.documentElement,{childList:true,subtree:true});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enhance,{once:true});
+  enhance();
+})();
+</script>
+
 </body>
 </html>
