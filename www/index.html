@@ -5965,7 +5965,20 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
   const budgetNode=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e};
   const budgetButton=(txt,fn)=>{const b=budgetNode('button',txt);b.type='button';b.addEventListener('click',fn);return b};
   const euro=n=>n==null?'Consultar PDF':new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(Number(n));
-  const budgetCard=p=>{const card=budgetNode('article');card.className='ep-budget-card';card.append(budgetNode('h3',p.titulo),budgetNode('p',p.descripcion||'Sin descripción'),budgetNode('p','Importe: '+euro(p.importe)),budgetNode('p','Estado: '+p.estado));for(const [label,value] of [['Referencia',p.referencia],['Fecha del evento',p.fecha_evento],['Localidad',p.localidad]])if(value)card.append(budgetNode('p',label+': '+value));if(p.pdf_path){const open=budgetButton('📄 Ver / descargar PDF',async()=>{open.disabled=true;try{const {data,error}=await client.storage.from('ep-presupuestos').createSignedUrl(p.pdf_path,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer')}catch(e){alert('No se pudo abrir el PDF: '+e.message)}finally{open.disabled=false}});card.append(open)}return card};
+  const budgetCard=(p,external=false)=>{
+    const card=budgetNode('article');card.className='ep-budget-card ep-client-budget-compact';
+    const head=budgetNode('div');head.className='ep-cb-head';
+    const title=budgetNode('h3',p.titulo||(external?'Presupuesto externo':'Presupuesto'));head.append(title);
+    const amount=budgetNode('strong',euro(p.importe));amount.className='ep-cb-amount';head.append(amount);card.append(head);
+    const meta=budgetNode('div');meta.className='ep-cb-meta';
+    const state=budgetNode('span',p.estado||'PENDIENTE');state.className='ep-cb-state';state.dataset.state=p.estado||'PENDIENTE';meta.append(state);
+    for(const [label,value] of [['Referencia',p.referencia],['Fecha',p.fecha_evento],['Localidad',p.localidad]])if(value){const item=budgetNode('span',label+': '+value);meta.append(item)}
+    card.append(meta);
+    if(p.descripcion?.trim()){const description=budgetNode('p',p.descripcion);description.className='ep-cb-description';card.append(description)}
+    const actions=budgetNode('div');actions.className='ep-budget-actions ep-cb-actions';card.append(actions);
+    if(p.pdf_path){const open=budgetButton('📄 Ver / descargar PDF',async()=>{open.disabled=true;try{const {data,error}=await client.storage.from('ep-presupuestos').createSignedUrl(p.pdf_path,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer')}catch(e){alert('No se pudo abrir el PDF: '+e.message)}finally{open.disabled=false}});open.className='ep-cb-pdf';actions.append(open)}
+    return card;
+  };
   // Contratos: documentos privados asociados al presupuesto aceptado.
   const epContractBucket='ep-contratos';
   const epContractError=e=>{alert('No se ha podido completar la operación del contrato: '+e.message+'\nComprueba la configuración de ep_contratos, el bucket privado y las políticas RLS de Supabase.');};
@@ -6242,7 +6255,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     if(requestResult.error)requested.append(budgetNode('p','No se pudieron consultar las solicitudes: '+requestResult.error.message));
     else if(!requestResult.data?.filter(r=>!(budgetResult.data||[]).some(p=>String(p.solicitud_id)===String(r.id))).length)requested.append(budgetNode('p','Todavía no has solicitado ningún presupuesto.'));
     else requestResult.data.filter(r=>!(budgetResult.data||[]).some(p=>String(p.solicitud_id)===String(r.id))).forEach(r=>{
-      const card=budgetNode('article');card.className='ep-budget-card';
+      const card=budgetNode('article');card.className='ep-budget-card ep-client-request-compact';
       card.append(budgetNode('h3',r.tipo||'Solicitud de presupuesto'),
         budgetNode('p','Solicitado: '+(r.creado_en?new Date(r.creado_en).toLocaleString('es-ES'):'Sin fecha')),
         budgetNode('p','Estado: '+(r.estado||'PENDIENTE').replaceAll('_',' ')),
@@ -6259,25 +6272,30 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
     const externalBudgets=externalResult.data||[];
     const eventLink=(card,id)=>card.append(budgetButton('Abrir / crear evento',async()=>{if(id){const {data,error}=await client.from('ep_eventos').select('id').eq('cliente_id',user.id).eq('presupuesto_id',id).maybeSingle();if(error){alert('No se pudo consultar el evento.');return}if(data){epGotoEvent({e:data});return}}epClientEventCreateTarget={id:id??null};epOpenSection('Mis eventos')}));
     const askChange=(p,external=false)=>{const msg=prompt('Indica qué quieres modificar del presupuesto:');if(!msg?.trim())return;client.from('ep_mensajes').insert({cliente_id:user.id,de_admin:false,mensaje:'Solicitud de modificación de presupuesto '+(external?'externo ':'')+'#'+p.id+': '+msg.trim()}).then(({error})=>alert(error?'No se pudo enviar: '+error.message:'Solicitud de modificación enviada a administración.'));};
-    const externalCard=p=>{
-      const card=budgetNode('article');card.className='ep-budget-card';card.dataset.epFocusId=String(p.id);card.dataset.epFocusKind='external';
-      card.append(budgetNode('h3',p.titulo||'Presupuesto externo'),budgetNode('p',p.descripcion||'Sin descripción'),budgetNode('p','Importe: '+euro(p.importe)),budgetNode('p','Estado: '+(p.estado||'PENDIENTE')));
-      if(p.pdf_path)card.append(budgetButton('📄 Ver / descargar PDF',async()=>{
-        const {data,error}=await client.storage.from('ep-presupuestos').createSignedUrl(p.pdf_path,120);
-        if(error){alert('No se pudo abrir el PDF: '+error.message);return}
-        window.open(data.signedUrl,'_blank','noopener,noreferrer');
-      }));
-      if(p.estado==='PENDIENTE'){
-        const actions=budgetNode('div');actions.className='ep-budget-actions';
-        for(const estado of ['ACEPTADO','RECHAZADO'])actions.append(budgetButton(estado==='ACEPTADO'?'Aceptar':'Rechazar',async()=>{
-          if(estado==='ACEPTADO'){if(!await window.epAcceptReview())return;}else if(!confirm('¿Confirmas que deseas rechazar el presupuesto?'))return;
-          const {data,error}=await client.from('ep_presupuestos_externos').update({estado}).eq('id',p.id).eq('estado','PENDIENTE').select('id,estado');
-          if(error||!data?.length){alert('No se pudo actualizar el presupuesto: '+(error?.message||'Sin filas modificadas'));return}
-          loadBudgets(estado==='ACEPTADO'?3:2);
-        }));
-        card.append(actions);
+    const addDecisionActions=(card,p,external=false)=>{
+      const actions=card.querySelector('.ep-cb-actions');let busy=false;
+      const status=budgetNode('p','');status.className='ep-cb-feedback';status.setAttribute('role','status');status.hidden=true;card.append(status);
+      for(const estado of ['ACEPTADO','RECHAZADO']){
+        const button=budgetButton(estado==='ACEPTADO'?'✓ Aceptar':'✕ Rechazar',async()=>{
+          if(busy)return;busy=true;
+          const buttons=[...actions.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+          let saved=false;
+          try{
+            if(estado==='ACEPTADO'){if(!await window.epAcceptReview())return;}else if(!confirm('¿Confirmas que deseas rechazar el presupuesto?'))return;
+            status.hidden=false;status.textContent='Guardando respuesta…';
+            if(external){const {data,error}=await client.from('ep_presupuestos_externos').update({estado}).eq('id',p.id).eq('estado','PENDIENTE').select('id,estado');if(error||!data?.length)throw Error(error?.message||'Sin filas modificadas');}
+            else{const {error}=await client.rpc('ep_responder_presupuesto',{p_id:p.id,p_respuesta:estado});if(error)throw error;}
+            saved=true;status.textContent='Respuesta guardada. Actualizando presupuestos…';
+            await loadBudgets(estado==='ACEPTADO'?3:2);
+          }catch(e){status.hidden=false;status.textContent=saved?'Respuesta guardada. No se pudo actualizar la vista; vuelve a entrar en Presupuestos.':'No se pudo confirmar la respuesta: '+(e.message||String(e))+'. Comprueba el estado antes de reintentar.';if(!card.isConnected)alert(status.textContent);}
+          finally{busy=false;if(!saved)buttons.forEach(b=>b.disabled=false);}
+        });button.className=estado==='ACEPTADO'?'ep-cb-accept':'ep-cb-reject';actions.append(button);
       }
-      if(p.estado==='PENDIENTE')card.append(budgetButton('Solicitar modificación',()=>askChange(p,true)));
+      const change=budgetButton('Solicitar modificación',()=>askChange(p,external));change.className='ep-cb-change';actions.append(change);
+    };
+    const externalCard=p=>{
+      const card=budgetCard(p,true);card.dataset.epFocusId=String(p.id);card.dataset.epFocusKind='external';
+      if(p.estado==='PENDIENTE')addDecisionActions(card,p,true);
       if(p.estado==='ACEPTADO'){epBillingPanel(card,p,true,false);eventLink(card,epExternalLinks.get(String(p.id)));epExternalContractPanel(p,false).then(panel=>{const d=budgetNode('details');d.className='ep-doc-fold';d.append(budgetNode('summary','Contrato'),panel);card.append(d)}).catch(epContractError);}
       return card;
     };
@@ -6295,17 +6313,8 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       externalBudgets.filter(p=>p.estado==='ACEPTADO').forEach(p=>accepted.append(externalCard(p)));
       incoming.forEach(p=>{
         const card=budgetCard(p);card.dataset.epFocusId=String(p.id);card.dataset.epFocusKind='internal';
-        if(p.estado==='PENDIENTE'){
-          const actions=budgetNode('div');actions.className='ep-budget-actions';
-          for(const estado of ['ACEPTADO','RECHAZADO'])actions.append(budgetButton(estado==='ACEPTADO'?'Aceptar':'Rechazar',async()=>{
-            if(estado==='ACEPTADO'){if(!await window.epAcceptReview())return;}else if(!confirm('¿Confirmas que deseas rechazar el presupuesto?'))return;
-            const {error}=await client.rpc('ep_responder_presupuesto',{p_id:p.id,p_respuesta:estado});
-            if(error)alert(error.message);else loadBudgets(estado==='ACEPTADO'?3:2);
-          }));
-          card.append(actions);
-        }
+        if(p.estado==='PENDIENTE')addDecisionActions(card,p);
         if(p.estado==='RECHAZADO')card.append(budgetNode('p','Presupuesto rechazado. Puedes solicitar una nueva propuesta en «Solicita nuevo presupuesto».'));
-        if(p.estado==='PENDIENTE')card.append(budgetButton('Solicitar modificación',()=>askChange(p)));
         received.append(card);
       });
       approved.forEach(p=>{
@@ -6395,6 +6404,7 @@ c.append(epBtn('Descargar PDF de la organización actual',()=>epExportPdf(o.cont
       ['Presupuestos recibidos',()=>panes.forEach((p,i)=>p.hidden=i!==2)],
       ['Presupuestos aceptados',()=>panes.forEach((p,i)=>p.hidden=i!==3)]
     ],active);
+    tabs.classList.add('ep-client-budget-nav');
     eventBody.append(tabs,...panes);
     if(target){const card=[...eventBody.querySelectorAll('[data-ep-focus-id]')].find(c=>c.dataset.epFocusId===target.id&&c.dataset.epFocusKind===(target.external?'external':'internal'));if(card){const openFold=()=>{for(const d of card.querySelectorAll('details.ep-doc-fold'))if(d.querySelector('summary')?.textContent.startsWith(target.fold))d.open=true};if(target.fold){openFold();setTimeout(()=>{if(card.isConnected)openFold()},700)}card.scrollIntoView({block:'start',behavior:'smooth'})}}
   };
@@ -8133,7 +8143,18 @@ body:has(#privateDashboard:not([hidden])) > main > :not(#privateDashboard):not(:
 <style>.ep-security-check{display:flex!important;align-items:flex-start;flex-wrap:wrap;gap:6px;color:#ddd;font-size:13px;line-height:1.5;margin:12px 0}.ep-security-check input{width:18px!important;height:18px!important;flex:none;accent-color:#c6ad79}.ep-security-check a{color:#d5bc87;text-decoration:underline}#epAcceptReview{background:#101010;color:#eee;border:1px solid #a68b60;border-radius:12px;padding:20px;width:min(460px,90vw)}#epAcceptReview::backdrop{background:#000b}#epAcceptReview button{margin:8px;padding:10px}</style>
 <script id="ep-client-security">(()=>{
 window.epSecurityCheck=(text,key)=>{const l=document.createElement('label');l.className='ep-security-check';const c=document.createElement('input');c.type='checkbox';c.required=true;l.append(c,document.createTextNode(text));if(key){const a=document.createElement('a');a.href='#ep-legal-'+key;a.dataset.epLegal=key;a.textContent='Consultar política';l.append(a)}return l};
-window.epAcceptReview=()=>new Promise(resolve=>{const d=document.createElement('dialog');d.id='epAcceptReview';const h=document.createElement('h2');h.textContent='Revisar aceptación';const p=document.createElement('p');p.textContent='Revisa el presupuesto y las condiciones particulares antes de aceptar. Si aún no has recibido las condiciones esenciales, solicita una aclaración.';const f=document.createElement('form');const c=window.epSecurityCheck('Confirmo que he revisado el presupuesto y las condiciones aplicables.','contratacion');const yes=document.createElement('button');yes.type='submit';yes.textContent='Confirmar aceptación';const no=document.createElement('button');no.type='button';no.textContent='Cancelar';f.append(c,yes,no);d.append(h,p,f);document.body.append(d);const finish=v=>{d.close();d.remove();resolve(v)};f.onsubmit=e=>{e.preventDefault();finish(true)};no.onclick=()=>finish(false);d.oncancel=e=>{e.preventDefault();finish(false)};d.showModal()});
+window.epAcceptReview=()=>new Promise((resolve,reject)=>{
+ const d=document.createElement('dialog');d.id='epAcceptReview';d.style.setProperty('visibility','visible','important');d.setAttribute('aria-labelledby','epAcceptTitle');
+ const h=document.createElement('h2');h.id='epAcceptTitle';h.textContent='Revisar aceptación';
+ const p=document.createElement('p');p.textContent='Revisa el presupuesto y las condiciones particulares antes de aceptar. Si aún no has recibido las condiciones esenciales, solicita una aclaración.';
+ const f=document.createElement('form');const c=window.epSecurityCheck('Confirmo que he revisado el presupuesto y las condiciones aplicables.','contratacion');
+ const yes=document.createElement('button');yes.type='submit';yes.textContent='Confirmar aceptación';yes.className='ep-cb-confirm';
+ const no=document.createElement('button');no.type='button';no.textContent='Cancelar';no.className='ep-cb-cancel';
+ const actions=document.createElement('div');actions.className='ep-cb-dialog-actions';actions.append(no,yes);f.append(c,actions);d.append(h,p,f);
+ let settled=false;const finish=v=>{if(settled)return;settled=true;if(d.open)d.close();d.remove();resolve(v)};
+ f.onsubmit=e=>{e.preventDefault();if(f.checkValidity())finish(true)};no.onclick=()=>finish(false);d.oncancel=e=>{e.preventDefault();finish(false)};d.addEventListener('close',()=>finish(false),{once:true});
+ document.body.append(d);try{d.showModal();no.focus()}catch(e){d.remove();reject(e)}
+});
 })();</script>
 <style id="ep-privacy-compact">
 #privateDashboard .ep-profile-new .ep-privacy-content{display:grid!important;gap:14px!important;padding:4px 15px 18px!important;min-width:0!important}
@@ -10148,6 +10169,49 @@ header.wrap.nav .brand{color:inherit;text-decoration:none;}
  #ep-opiniones-publicas#ep-opiniones-publicas .ep-stories-photo-detail{grid-column:2!important;grid-row:1!important;}
  #ep-opiniones-publicas#ep-opiniones-publicas .ep-stories-photo-party{grid-column:3!important;grid-row:1!important;}
  #ep-opiniones-publicas#ep-opiniones-publicas .ep-stories-reviews{grid-area:reviews!important;grid-column:1 / -1!important;grid-row:2!important;width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important;}
+}
+</style>
+
+
+<style id="ep-client-budget-compact-fix">
+#epAcceptReview[open]{visibility:visible!important;position:fixed!important;inset:0!important;margin:auto!important;box-sizing:border-box!important;width:min(470px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;padding:20px!important;background:#151411!important;color:#f5eee2!important;color-scheme:dark!important;border:1px solid #a68b60!important;border-radius:14px!important;text-align:left!important;font:15px/1.5 system-ui,sans-serif!important;box-shadow:0 12px 50px #0009!important}
+#epAcceptReview h2{color:#dfc491!important;font:600 22px/1.25 system-ui,sans-serif!important;margin:0 0 12px!important}
+#epAcceptReview p{margin:0 0 12px!important;color:#eee!important;font:14px/1.5 system-ui,sans-serif!important}
+#epAcceptReview .ep-security-check{display:flex!important;gap:8px!important;margin:14px 0!important;align-items:flex-start!important}
+#epAcceptReview .ep-security-check input{flex:0 0 18px!important;margin:2px 0!important}
+#epAcceptReview .ep-cb-dialog-actions{display:grid!important;grid-template-columns:1fr 1.6fr;gap:10px!important}
+#epAcceptReview button{min-height:44px!important;margin:0!important;padding:9px 10px!important;border-radius:8px!important;font:600 14px/1.3 system-ui,sans-serif!important;white-space:normal!important;cursor:pointer!important}
+#epAcceptReview .ep-cb-confirm{background:#21583b!important;color:#f0fff2!important;border:1px solid #569c71!important}
+#epAcceptReview .ep-cb-cancel{background:#25221d!important;color:#f3e7d2!important;border:1px solid #8e7855!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-client-budget-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;margin:0 0 10px!important;padding:0!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-client-budget-nav>button{flex-direction:row!important;min-height:44px!important;padding:7px 8px!important;font-size:12px!important;gap:5px!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-client-budget-nav>button::before{font-size:15px!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-client-budget-pane>h3{font-size:16px!important;margin:8px 0!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-client-budget-compact,#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-client-request-compact{min-height:0!important;height:auto!important;padding:12px 14px!important;margin:0 0 9px!important;box-shadow:none!important;border-radius:10px!important;box-sizing:border-box!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-head{display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:8px 14px!important;flex-wrap:wrap!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-head>h3{margin:0!important;font-size:16px!important;line-height:1.3!important;overflow-wrap:anywhere!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-amount{color:#ebd1a2!important;font-size:17px!important;white-space:nowrap!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-meta{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:5px 14px!important;margin:6px 0!important;color:#d0c8b9!important;font-size:12px!important;line-height:1.4!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-meta>span{overflow-wrap:anywhere!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-state{border-radius:5px!important;background:#352b1e!important;color:#e9cb94!important;padding:3px 7px!important;font-size:11px!important;font-weight:650!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-state[data-state="ACEPTADO"]{background:#193a2b!important;color:#b9e8ca!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-state[data-state="RECHAZADO"]{background:#432525!important;color:#f6b8b8!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-description,#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-feedback{font-size:13px!important;line-height:1.4!important;margin:6px 0!important;white-space:pre-wrap!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-actions{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;margin:8px 0 0!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-actions:empty{display:none!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-actions>button{min-height:40px!important;margin:0!important;padding:8px 12px!important;font-size:13px!important;line-height:1.2!important;width:auto!important;flex:0 1 auto!important;white-space:normal!important;border-radius:8px!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-actions>button.ep-cb-accept{background:#21583b!important;color:#f2fff5!important;border-color:#569c71!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-actions>button.ep-cb-reject{background:#49292b!important;color:#ffdddd!important;border-color:#a85c60!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-actions>button.ep-cb-change{background:#352b1c!important;color:#f3d9a5!important;border-color:#a98c55!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-actions>button.ep-cb-pdf{background:#222222!important;color:#f3eee5!important;border-color:#77705e!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-actions>button:disabled{opacity:.55!important;cursor:wait!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-client-request-compact>p{margin:3px 0!important;font-size:13px!important;line-height:1.4!important}
+@media(max-width:700px){
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-client-budget-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-actions>button{width:100%!important;min-height:44px!important}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-actions>button.ep-cb-pdf,#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-cb-actions>button.ep-cb-change{grid-column:1/-1}
+#privateDashboard#privateDashboard#privateDashboard#privateDashboard#privateDashboard #epPrivateInner#epPrivateInner[data-ep-section="Presupuestos"] #privatePanelBody .ep-client-budget-compact{padding:10px!important}
 }
 </style>
 
