@@ -5274,7 +5274,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
       search.type='search';search.placeholder='Buscar evento…';search.setAttribute('aria-label','Buscar eventos');search.className='ep-mis-search';toolbar.append(search,filterMenu);
       const more=epEl('details',undefined,'ep-mis-menu');more.append(epEl('summary','Más opciones'));toolbar.append(more);more.append(secondary);
       const tools=epEl('div',undefined,'ep-mis-actions');more.append(tools);
-      tools.append(epBtn('Control económico general',epFinalEconomy),epBtn('Agenda interna',()=>epFinalTable('tasks')),epBtn('Actualizar',()=>epAdminAcceptedEvents()),epBtn('Exportar CSV',()=>{
+      tools.append(epBtn('Actualizar',()=>epAdminAcceptedEvents()),epBtn('Exportar CSV',()=>{
         const cell=v=>'"'+String(v??'').replace(/^[=+@\-]/,"'$&").replace(/"/g,'""')+'"';
         const lines=[['Evento','Cliente','Fecha','Localidad','Estado'],...rows.filter(x=>current==='todos'?filter?.(x):x.status===current).map(x=>[x.o?.titulo||x.b.titulo,profileMap.get(String(x.b.cliente_id))?.nombre||x.r?.nombre,x.date,x.b.localidad||x.r?.lugar,labels.find(l=>l[0]===x.status)?.[1]])];
         const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(l=>l.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='eventos.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -5349,8 +5349,8 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
             actions.append(epBtn('Calendario',()=>epOpenSection('Calendario')));
             for(const k of relatedContracts(b)){for(const [field,label] of [['contrato_pdf','Ver contrato'],['contrato_firmado_pdf','Ver contrato firmado']])if(k[field])actions.append(epBtn(label,async()=>{try{const {data,error}=await client.storage.from('ep-contratos').createSignedUrl(k[field],120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer')}catch(err){epShowError(err)}}));}
             if(b.pdf_path)actions.append(epBtn('Ver presupuesto PDF',async()=>{try{const {data,error}=await client.storage.from('ep-presupuestos').createSignedUrl(b.pdf_path,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer')}catch(err){epShowError(err)}}));
-            actions.append(epBtn('Mensajes preparados',()=>epFinalWhats(profile?.telefono||'',profile?.nombre||'',b.titulo||'')));
-            if(date&&date<=epToday())actions.append(epBtn('Solicitar valoración por WhatsApp',()=>epValAdmin({eventoId:e?.id,bridgeBudgetId:String(b.id),bridgeExternalId:(bridges||[]).find(v=>String(v.presupuesto_id)===String(b.id))?.externo_id,nombre:profile?.nombre||b.titulo||'',tipo:e?normalizeEpEvent(e).tipo_evento:'',fecha:date,telefono:profile?.telefono||''})));
+            
+            if(date&&date<=epToday())actions.append(epBtn('Solicitar valoración',()=>epValAdmin({eventoId:e?.id,bridgeBudgetId:String(b.id),bridgeExternalId:(bridges||[]).find(v=>String(v.presupuesto_id)===String(b.id))?.externo_id,nombre:profile?.nombre||b.titulo||'',tipo:e?normalizeEpEvent(e).tipo_evento:'',fecha:date,telefono:profile?.telefono||''})));
             if(profile?.email)actions.append(epBtn('Correo',()=>{location.href='mailto:'+encodeURIComponent(profile.email)}));
             const phone=String(profile?.telefono||'').replace(/[^0-9]/g,'');if(phone)actions.append(epBtn('WhatsApp',()=>window.open('https://wa.me/'+(phone.length===9?'34'+phone:phone),'_blank','noopener,noreferrer')));
           }
@@ -6869,7 +6869,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
       const rows=[['Apartado','Cliente','Correo','Título','Fecha','Localidad','Importe','Estado'],...pending.map(r=>['Por preparar',r.nombre,profileFor(r)?.email,r.tipo,r.fecha,r.lugar,'',r.estado]),...combinedBudgets.map(p=>[p.estado==='PENDIENTE'?'Esperando respuesta':p.estado==='ACEPTADO'&&!completed(p)?'Aceptados':'Finalizados',p.nombre||profileFor(p)?.nombre,contactFor(p),p.titulo,eventDate(p),p.localidad||p.lugar||requestById.get(String(p.solicitud_id))?.lugar,p.importe,p.estado])];
       const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(clean).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='presupuestos.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     };
-    tools.append(budgetButton('Actualizar panel',loadAdminBudgets),budgetButton('Exportar listado CSV (Excel)',exportRows),budgetButton('Mensajes WhatsApp',()=>epFinalWhats()),budgetButton('Control económico general',epFinalEconomy));
+    tools.append(budgetButton('Actualizar panel',loadAdminBudgets),budgetButton('Exportar listado CSV (Excel)',exportRows));
     const notices=budgetNode('p',pending.length+' solicitudes por preparar · '+waiting.filter(overdue).length+' sin respuesta desde hace 7 días · '+accepted.length+' aceptados activos');notices.className='ep-b2-notices';
 
     const top=epEl('div');top.className='ep-b2-top';root.append(epEl('h3','Nuevo presupuesto','ep-v10-budget-title'));
@@ -6991,7 +6991,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
         if(email)a.append(budgetButton(overdue(p)?'Recordar por correo':'Correo al cliente',()=>{location.href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent('Presupuesto · '+title)+'&body='+encodeURIComponent(overdue(p)?'Hola, ¿has podido revisar nuestro presupuesto? Quedamos a tu disposición.':'Hola, nos ponemos en contacto contigo en relación con tu presupuesto.')}));
         const phone=String(p.telefono||r?.telefono||'').replace(/[^0-9]/g,'');
         if(phone.length===9||phone.length>=11)a.append(budgetButton('WhatsApp',()=>window.open('https://wa.me/'+(phone.length===9?'34'+phone:phone)+'?text='+encodeURIComponent('Hola, te contactamos sobre tu presupuesto de Events and Parties.'),'_blank','noopener,noreferrer')));
-        a.append(budgetButton('Mensaje preparado',()=>epFinalWhats(p.telefono||r?.telefono||profileFor(p)?.telefono||'',profileFor(p)?.nombre||r?.nombre||'',title)));
+        
         if(!p._external){
           a.append(budgetButton('Duplicar',()=>createBudget(p.cliente_id,null,true,p)));
           if(p.estado==='PENDIENTE')a.append(budgetButton('Editar / sustituir PDF',()=>createBudget(p.cliente_id,null,true,p,true)));
@@ -7221,7 +7221,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
   const epAdminContactPicker=(form,{name,phone,onPick,onManual,locked=false})=>{
     const root=epEl('section',undefined,'ep-final-item ep-admin-contact-picker');
     root.append(epEl('h3','Clientes registrados'));
-    if(locked){root.append(epInfo('Esta invitación está vinculada al evento seleccionado. Puedes corregir el nombre o el teléfono en los campos inferiores. Para invitar a otro cliente, abre Valoraciones desde Herramientas de gestión.'));form.prepend(root);return}
+    if(locked){root.append(epInfo('Esta invitación está vinculada al evento seleccionado. Puedes corregir el nombre o el teléfono en los campos inferiores. Para invitar a otro cliente, abre Valoraciones desde Inicio.'));form.prepend(root);return}
     root.append(epInfo('Busca y selecciona un cliente para rellenar su nombre y teléfono, o introduce ambos datos manualmente.'));
     const searchLabel=epEl('label','Buscar cliente registrado'),search=epEl('input');search.type='search';search.placeholder='Nombre, correo o teléfono…';search.autocomplete='off';search.disabled=true;searchLabel.append(search);
     const pickLabel=epEl('label','Seleccionar cliente'),pick=epEl('select');pick.disabled=true;pickLabel.append(pick);
@@ -7338,13 +7338,10 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
   const epFinalBudgetRoute=()=>{epClientHome.hidden=true;epPrivateInner.hidden=false;++eventsRequest;++calRequest;eventTitle.textContent='Gestionar presupuestos';document.querySelectorAll('[data-private-tab]').forEach(b=>b.classList.toggle('active',b.dataset.privateTab==='Gestionar presupuestos'))};
   const epFinalAdminTools=()=>{
     const root=epEl('section',undefined,'ep-admin-tools-section');root.id='epAdminToolsGrid';root.setAttribute('aria-labelledby','epAdminToolsTitle');
-    const heading=epEl('div',undefined,'ep-admin-tools-heading');const title=epEl('h2','Herramientas de gestión');title.id='epAdminToolsTitle';heading.append(title,epEl('p','Accesos directos para organizar tu trabajo diario.'));root.append(heading);
+    const heading=epEl('div',undefined,'ep-admin-tools-heading');const title=epEl('h2','Valoraciones');title.id='epAdminToolsTitle';heading.append(title);root.append(heading);
     const grid=epEl('div',undefined,'ep-admin-tools-grid');
     const entries=[
-      ['Control económico','Cobros y saldos pendientes','<path d="M3 7h16a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2V7zm0 0 14-4v4m4 5h-5a2 2 0 0 0 0 4h5"/>',epFinalEconomy],
-      ['Agenda interna','Tareas y seguimiento','<rect x="5" y="5" width="15" height="16" rx="2"/><path d="M9 3v4m7-4v4M8 11l1 1 2-2m2 1h4m-9 5 1 1 2-2m2 1h4"/>',()=>epFinalTable('tasks')],
-      ['Mensajes WhatsApp','Mensajes listos para enviar','<path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.1A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8.5 8.2c-.7.4-.7 1.1-.2 2.2 1.2 2.3 2.8 3.9 5 4.7 1.1.4 1.7.1 2.2-.8l-2.2-1.6-.9 1a7 7 0 0 1-3.1-3l1-.9-1.5-2.3Z"/>',()=>epFinalWhats()],
-      ['Opiniones web · valoraciones','Invitar, revisar y publicar','<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',()=>epValAdmin()]
+      ['Gestionar valoraciones','Invitar, revisar y publicar','<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',()=>epValAdmin()]
     ];
     for(const [label,description,icon,action] of entries){
       const button=epEl('button',undefined,'ep-admin-tool-card');button.type='button';button.setAttribute('aria-label',label);button.addEventListener('click',()=>action());
@@ -7382,9 +7379,9 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
       const taskIndices=[0,3,4,5,7];const taskCount=taskIndices.some(i=>items[i][1]===null)?null:taskIndices.reduce((a,i)=>a+items[i][1],0);
       const make=(label,n,icon,action)=>{const btn=document.createElement('button');btn.type='button';btn.className='ep-premium-stat';const symbol=document.createElement('span');symbol.className='ep-stat-icon';symbol.textContent=icon;const value=document.createElement('strong');value.textContent=n===null?'—':n;const text=document.createElement('span');text.textContent=label;btn.append(symbol,value,text);btn.onclick=action;return btn};
       const go=i=>{window.epHomeTarget=items[i][3];if(items[i][3]==='messages'){home.querySelector('.ep-home-profile')?.click();return}epOpenSection(items[i][2])};
-      const taskDetails=document.createElement('details');taskDetails.className='ep-premium-task-details';const summary=document.createElement('summary');summary.textContent='Detalle de tareas y avisos';taskDetails.append(summary);
+      const taskDetails=document.createElement('details');taskDetails.className='ep-premium-task-details';const summary=document.createElement('summary');summary.textContent='Detalle de gestiones y avisos';taskDetails.append(summary);
       const taskGrid=document.createElement('div');taskGrid.className='ep-task-horizontal-grid';for(const i of [0,1,3,4,5,7]){const [label,n]=items[i];const button=make(label,n,'›',()=>go(i));if(n>0)button.classList.add('ep-task-has-pending');taskGrid.append(button)}taskDetails.append(taskGrid);taskDetails.append(epBtn('Abrir centro de gestión · Mis eventos',()=>epOpenSection('Mis eventos')));if(active){const next=active.filter(p=>date(p)>=today).sort((a,b)=>date(a).localeCompare(date(b))).slice(0,3);if(next.length){const upcoming=epEl('div',undefined,'ep-ops-home-next');upcoming.append(epEl('strong','Próximos eventos'));for(const p of next){const event=e.find(v=>epSame(v.presupuesto_id,p.id));const req=r.find(v=>epSame(v.id,p.solicitud_id));upcoming.append(epBtn(formatDate(date(p))+' · '+(event?.datos?.nombrecliente||p.titulo||'Presupuesto #'+p.id),()=>{epCalendarFocusBudget=p.id;epOpenSection('Mis eventos')}));}taskDetails.append(upcoming)}}
-      bar.append(make('Tareas pendientes',taskCount,'♧',()=>{taskDetails.open=!taskDetails.open}),make('Próximos eventos · 30 días',items[2][1],'▦',()=>go(2)),make('Mensajes nuevos',items[6][1],'✉',()=>go(6)),taskDetails);
+      bar.append(make('Gestiones pendientes',taskCount,'♧',()=>{taskDetails.open=!taskDetails.open}),make('Próximos eventos · 30 días',items[2][1],'▦',()=>go(2)),make('Mensajes nuevos',items[6][1],'✉',()=>go(6)),taskDetails);
       void client.from('ep_valoraciones_invitaciones').select('id').not('recibido_en','is',null).is('revisado_en',null).then(async({data,error})=>{if(error||!data?.length||!taskDetails.isConnected||!isAdmin)return;const {data:pubs,error:err}=await client.from('ep_final_opiniones').select('id');if(err||!taskDetails.isConnected||!isAdmin)return;const seen=new Set((pubs||[]).map(x=>x.id));const n=data.filter(x=>!seen.has(x.id)).length;if(n){const alert=epBtn('★ '+n+' valoraciones recibidas por revisar',()=>epValAdmin(),'primary');taskDetails.prepend(alert);const summary=taskDetails.querySelector('summary');if(summary)taskDetails.prepend(summary);const taskStat=bar.querySelector('.ep-premium-stat strong');if(taskStat&&taskCount!==null)taskStat.textContent=String(taskCount+n)}}).catch(()=>{});
       for(const [name,i] of [['events',3],['calendar',2],['organizers',5],['manage',0],['profile',6]]){const tile=home.querySelector('.ep-home-'+name);if(!tile)continue;let count=tile.querySelector('.ep-premium-count');if(!count){count=document.createElement('span');count.className='ep-premium-count';tile.append(count)}count.textContent=(items[i][1]===null?'—':items[i][1])+' · '+items[i][0];}
       if(failures.length){const details=document.createElement('details');details.className='ep-premium-task-details';const summary=document.createElement('summary');summary.textContent='Algunos indicadores no están disponibles · Ver diagnóstico';details.append(summary);for(const failure of failures){const line=document.createElement('div');line.textContent=failure;details.append(line)}bar.append(details)}
@@ -10887,5 +10884,16 @@ body:has(#privateDashboard:not([hidden])) > dialog.ep7-preview[open]{visibility:
 <script id="ep-eclipse-public-js">
 (()=>{const root=document.getElementById('epQuoteServices'),photo=document.getElementById('ep-eclipse-photo');if(!root||!photo)return;for(const select of root.querySelectorAll('.eq-mount')){const img=document.createElement('img');img.className='ep-eclipse-public-preview';img.alt='Montaje Eclipse';img.loading='lazy';select.after(img);const refresh=()=>{img.hidden=select.value!=='Eclipse';if(!img.hidden)img.src=photo.getAttribute('src');else img.removeAttribute('src')};select.addEventListener('change',refresh);root.closest('form')?.addEventListener('change',refresh);root.closest('form')?.addEventListener('reset',()=>setTimeout(refresh,0));window.addEventListener('pageshow',refresh);refresh()}})();
 </script>
+<style>
+/* Admin: single review access. Preserve client interface and the existing gold glass finish. */
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tools-grid{grid-template-columns:minmax(0,1fr)!important;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-card:nth-child(n){grid-column:1/-1!important;min-height:54px!important;height:auto!important;flex-direction:row!important;justify-content:flex-start!important;text-align:left!important;padding:8px 12px!important;gap:12px!important;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-icon{width:36px!important;height:36px!important;flex:0 0 36px!important;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-icon svg{width:25px!important;height:25px!important;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-copy{align-items:flex-start!important;flex:1 1 auto!important;width:auto!important;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-copy strong,#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-copy small{text-align:left!important;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-copy small{display:block!important;}
+#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-arrow{display:block!important;position:static!important;margin-left:auto!important;}
+</style>
 </body>
 </html>
