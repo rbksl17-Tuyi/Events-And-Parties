@@ -5397,17 +5397,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
             details.append(epBtn('Historial de versiones',()=>epVersionsAdmin(o.id)));
           }
           if(status==='papelera'){
-            const purge=epBtn('Eliminar definitivamente',async()=>{
-              if(!confirm('¿Eliminar DEFINITIVAMENTE este evento? No podrá restaurarse y desaparecerá de la cuenta del cliente.'))return;
-              if(!confirm('Confirmación final: se borrará el presupuesto y sus datos asociados cuando la base de datos lo permita. ¿Continuar?'))return;
-              try{
-                const {data,error}=await client.rpc('ep_borrar_presupuesto_completo',{p_id:String(b.id),p_externo:false,p_confirmar:true});
-                if(error)throw error;
-                if(data?.eliminado!==true)throw new Error('Supabase no confirmó el borrado.');
-                if(data.pdf_paths?.length){const {error}=await client.storage.from('ep-presupuestos').remove(data.pdf_paths);if(error)alert('Registro eliminado; PDF pendiente de limpiar: '+error.message);}
-                await epAdminAcceptedEvents();
-              }catch(err){epShowError(new Error('No se ha podido borrar definitivamente. Puede haber organizaciones o eventos vinculados, o faltar permisos en Supabase. '+err.message))}
-            });
+            const purge=epBtn('Eliminar definitivamente',()=>epSyncDelete('b:'+b.id,b.titulo||'Evento',epAdminAcceptedEvents));
             purge.classList.add('ep-mis-danger');details.append(purge);
           }
           if(status!=='papelera')details.append(epBtn(status==='archivados'?'Desarchivar evento':'Archivar evento',async()=>{if(!confirm(status==='archivados'?'¿Desarchivar el evento?':'¿Archivar el evento sin borrar su expediente?'))return;try{await epCall(client.from('ep_presupuestos').update({archivado_en:status==='archivados'?null:new Date().toISOString()}).eq('id',b.id).select('id').single());await epAdminAcceptedEvents()}catch(e){epShowError(e)}}));
@@ -6014,6 +6004,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
       });
       if(nextEvents.length)left.append(upcoming);
       const right=epEl('aside',undefined,'ep-admin-cal-aside');
+      right.tabIndex=0;right.setAttribute('aria-label','Agenda del mes, lista desplazable');
       const month=calView==='anual'?String(calYear):dateKey(calYear,calMonth,1).slice(0,7);
       const accepted=calEvents.filter(ev=>ev.fecha_evento?.startsWith(month));
       const pending=adminCalendarRequests.filter(r=>String(r.fecha||'').startsWith(month));
@@ -6072,6 +6063,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
             article.append(adminBtn('Ver organización',()=>epCalendarOpenOrganization(budget.id),true));
           }else {article.append(epInfo(ev.lf339?'Evento gestionado desde Live Future. No crea un presupuesto ni una cuenta de cliente.':'No hay un presupuesto vinculado identificable para esta ficha.'));if(ev.lf339&&ev.estado_evento==='Confirmado'&&ev.fecha_evento<epToday()){const raw=ev.lf339Key||ev.id;const reviewKey=raw.startsWith('web:e:')?raw.slice(6):raw.startsWith('web:x:')?'lfweb:'+raw.slice(4):'lf:'+raw;article.append(adminBtn('Valoración del evento',()=>epValAdmin({eventoId:reviewKey,nombre:ev.nombrecliente,tipo:ev.tipo_evento,fecha:ev.fecha_evento})));}}
         }
+        if(isAdmin){const source=epSyncEventSource(ev);if(source)article.append(adminBtn('Eliminar definitivamente',()=>epSyncDelete(source,ev.nombrecliente||ev.tipo_evento||'Evento',loadCalendar)));}
         detail.appendChild(article);
       });
       if(isAdmin){
@@ -6085,6 +6077,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
           addDetail(article,'Observaciones',r.detalles);addDetail(article,'Estado',r.estado);
           const budgets=adminCalendarBudgets.filter(p=>String(p.solicitud_id)===String(r.id));
           budgets.forEach(p=>article.append(adminBtn('Ver presupuesto: '+(p.titulo||p.id),()=>epCalendarBudgetDetail(p))));
+          article.append(adminBtn('Eliminar definitivamente',()=>epSyncDelete('r:'+r.id,r.nombre||'Solicitud',loadCalendar)));
           detail.append(article);
         });
         if(!matching.length&&!requests.length)detail.append(epEl('p','No hay eventos ni solicitudes para esta fecha.'));
@@ -6126,6 +6119,18 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
   };
   // Live Future V31.39 — admin-only calendar projection; the client calendar is unchanged.
   let lf339CalendarNotice='';
+  const epSyncDelete=async(source,label,reload)=>{
+    if(!isAdmin||!confirm('¿Eliminar definitivamente «'+label+'» de la web y de Live Future? Se eliminará el expediente asociado; las facturas, cobros y contratos registrados se protegen. El perfil del cliente se conserva.'))return false;
+    try{
+      const {data,error}=await client.rpc('ep_borrar_expediente_sync',{p_source:source,p_confirmar:true});
+      if(error)throw error;
+      if(data?.eliminado!==true)throw new Error(data?.motivo||'Supabase no confirmó el borrado.');
+      await reload();
+      alert('Expediente eliminado. Live Future lo retirará en la siguiente sincronización.');
+      return true;
+    }catch(error){alert('No se pudo completar el borrado: '+(error.message||'Operación no confirmada'));return false;}
+  };
+  const epSyncEventSource=ev=>ev.presupuesto_id?'b:'+ev.presupuesto_id:ev.lf339Key?(ev.lf339Key.startsWith('web:')?ev.lf339Key.slice(4):'lf:'+ev.lf339Key):ev.id?'e:'+ev.id:'';
   const lf339MergeCalendar=(native,rows)=>{
     const merged=native.slice();
     for(const r of rows||[]){
@@ -6277,11 +6282,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
     });
     box.appendChild(form);eventBody.appendChild(box);
   };
-  const adminRemove=async(ev)=>{
-    if(!isAdmin||!window.confirm('¿Eliminar definitivamente el evento de '+(ev.nombrecliente||'este cliente')+'?'))return;
-    const {error}=await client.from('ep_eventos').delete().eq('id',ev.id);
-    if(error){window.alert('No se pudo eliminar: '+error.message);return}await loadAdmin();
-  };
+  const adminRemove=async(ev)=>{const source=epSyncEventSource(ev);if(source)await epSyncDelete(source,ev.nombrecliente||'Evento',loadAdmin);};
   const adminArticle=(ev)=>{
     const a=document.createElement('article'),h=document.createElement('h4');h.textContent=(ev.tipo_evento||'Evento')+' · '+formatDate(ev.fecha_evento);a.appendChild(h);
     addDetail(a,'Cliente',ev.nombrecliente);addDetail(a,'Lugar',ev.lugar_evento);addDetail(a,'Horario',[ev.hora_inicio,ev.hora_fin].filter(Boolean).join(' – '));addDetail(a,'Estado',ev.estado_evento);
@@ -6913,33 +6914,10 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
     const actions=item=>{const el=epEl('div');el.className='ep-budget-actions ep-b2-actions';item.append(el);return el};
     // Borrado comprobado: nunca anunciar éxito sin confirmación de Supabase.
     // Si hay dependencias protegidas, se detiene y se conserva toda la información.
-    const deleteSelectedBudget=async (p,external)=>{
-      if(!confirm('¿Eliminar definitivamente este presupuesto y sus eventos, contratos y organizaciones asociados? No se puede deshacer. El perfil del cliente se conservará.'))return;
-      try{
-        const {data,error}=await client.rpc('ep_borrar_presupuesto_completo',{
-          p_id: String(p.id), p_externo:external, p_confirmar:true
-        });
-        if(error)throw error;
-        if(data?.eliminado!==true)throw new Error('Supabase no confirmó el borrado.');
-        if(data.pdf_paths?.length){
-          const {error:fileError}=await client.storage.from('ep-presupuestos').remove(data.pdf_paths);
-          if(fileError)alert('Registro eliminado. Queda pendiente limpiar el PDF: '+fileError.message);
-        }
-        await loadAdminBudgets();
-      }catch(e){alert('No se pudo completar la operación: '+e.message)}
-    };
+    const deleteSelectedBudget=(p,external)=>epSyncDelete((external?'x:':'b:')+p.id,p.titulo||p.nombre||'Presupuesto',loadAdminBudgets);
     const deleteBudgetPermanently=p=>deleteSelectedBudget(p,false);
     const deleteExternalBudget=p=>deleteSelectedBudget(p,true);
-    const deleteRequestPermanently=async r=>{
-      if(!confirm('¿Eliminar DEFINITIVAMENTE esta solicitud por preparar? Dejará de aparecer también en la cuenta del cliente.'))return;
-      if(!confirm('Última confirmación: ¿eliminar la solicitud n.º '+r.id+'?'))return;
-      try{
-        const {data,error}=await client.from('ep_solicitudes_presupuesto').delete().eq('id',r.id).select('id');
-        if(error)throw error;
-        if(!data?.some(row=>String(row.id)===String(r.id)))throw new Error('Supabase no confirmó la eliminación. Comprueba la política DELETE del administrador.');
-        await loadAdminBudgets();
-      }catch(e){alert('No se ha eliminado la solicitud. Comprueba los permisos DELETE o sus relaciones con otros registros: '+e.message)}
-    };
+    const deleteRequestPermanently=r=>epSyncDelete('r:'+r.id,r.nombre||'Solicitud de presupuesto',loadAdminBudgets);
     const openPdf=p=>async()=>{
       try{const {data,error}=await client.storage.from('ep-presupuestos').createSignedUrl(p.pdf_path,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer')}
       catch(e){alert('No se pudo abrir el PDF: '+e.message)}
@@ -10894,6 +10872,31 @@ body:has(#privateDashboard:not([hidden])) > dialog.ep7-preview[open]{visibility:
 #privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-copy strong,#privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-copy small{text-align:left!important;}
 #privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-copy small{display:block!important;}
 #privateDashboard #epClientHome.ep-is-admin #epAdminToolsGrid .ep-admin-tool-arrow{display:block!important;position:static!important;margin-left:auto!important;}
+</style>
+<style id="ep-admin-agenda-scroll-fix">
+/* Preserve layout while allowing an administrator to scroll the agenda on touch or desktop. */
+#privateDashboard #epPrivateInner[data-ep-section="Calendario"] #privatePanelBody .ep-admin-cal-aside {
+  max-height: min(560px, 72dvh) !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  touch-action: pan-y !important;
+  overscroll-behavior-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #bda477 #15120f;
+}
+#privateDashboard #epPrivateInner[data-ep-section="Calendario"] #privatePanelBody .ep-admin-cal-aside:focus-visible {
+  outline: 2px solid #d5bb8b;
+  outline-offset: 2px;
+}
+@media (max-width:700px) and (orientation:portrait) {
+  #privateDashboard #epPrivateInner[data-ep-section="Calendario"] #privatePanelBody .ep-admin-cal-aside {
+    max-height: none !important;
+    overflow-y: visible !important;
+    overflow-x: clip !important;
+  }
+}
 </style>
 </body>
 </html>
