@@ -6004,7 +6004,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
       });
       if(nextEvents.length)left.append(upcoming);
       const right=epEl('aside',undefined,'ep-admin-cal-aside');
-      right.tabIndex=0;right.setAttribute('aria-label','Agenda del mes, lista desplazable');
+      right.tabIndex=0;right.setAttribute('aria-label','Agenda del mes');
       const month=calView==='anual'?String(calYear):dateKey(calYear,calMonth,1).slice(0,7);
       const accepted=calEvents.filter(ev=>ev.fecha_evento?.startsWith(month));
       const pending=adminCalendarRequests.filter(r=>String(r.fecha||'').startsWith(month));
@@ -6019,7 +6019,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
       entries.forEach(entry=>{
         const btn=document.createElement('button');btn.type='button';btn.className='ep-cal-agenda-item '+entry.kind+(entry.kind==='confirmed'&&epClash(entry.date)?' conflict':'');
         const dateBox=epEl('div',undefined,'ep-agenda-date');dateBox.append(epEl('strong',entry.date.slice(8,10)),epEl('small',entry.date?new Intl.DateTimeFormat('es-ES',{month:'short'}).format(new Date(entry.date+'T12:00:00')).toUpperCase():''));const copy=epEl('div',undefined,'ep-agenda-copy');copy.append(epEl('strong',entry.title),epEl('small',[entry.subtitle,({pending:'Pendiente',confirmed:'Confirmado',past:'Evento pasado',cancelled:'Cancelado'})[entry.kind]].filter(Boolean).join(' · ')));btn.append(dateBox,copy,epEl('span','›','ep-agenda-arrow'));
-        btn.addEventListener('click',()=>{calSelected=entry.date;if(calView==='anual'){calMonth=Number(entry.date.slice(5,7))-1;calView='mes'}renderCalendar();const details=eventBody.querySelector('.ep-cal-detail');if(details)details.scrollIntoView({behavior:'smooth',block:'nearest'})});right.append(btn);
+        btn.addEventListener('click',()=>{calSelected=entry.date;if(calView==='anual'){calMonth=Number(entry.date.slice(5,7))-1;calView='mes'}renderCalendar();const details=eventBody.querySelector('.ep-cal-detail');if(details&&!details.closest('dialog'))details.scrollIntoView({behavior:'smooth',block:'nearest'})});right.append(btn);
       });
       if(calView==='agenda')layout.classList.add('ep-agenda-only');else layout.append(left);layout.append(right);eventBody.append(layout);
     }
@@ -6046,8 +6046,8 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
       if(!matching.length&&!isAdmin){const empty=document.createElement('p');empty.textContent='No tienes eventos asignados para este día.';detail.appendChild(empty)}
       matching.forEach(ev=>{
         const article=document.createElement('article');const h=document.createElement('h4');h.textContent=ev.nombrecliente||ev.tipo_evento||'Evento confirmado';article.appendChild(h);
-        if(ev.lf339){article.classList.add('ep-lf-event');article.append(epEl('small','Live Future · '+(ev.estado_evento||'Pendiente')+(ev.lf339Responsible?' · '+ev.lf339Responsible:''),'ep-lf-tag'));}
-        addDetail(article,'Tipo de celebración',ev.tipo_evento);addDetail(article,'Cliente',ev.nombrecliente);
+        if(ev.lf339){article.classList.add('ep-lf-event');article.append(epEl('small','Live Future · '+(!/cancel|pendiente/i.test(ev.estado_evento||'')&&ev.fecha_evento<epToday()?'Evento pasado':ev.estado_evento||'Pendiente')+(ev.lf339Responsible?' · '+ev.lf339Responsible:''),'ep-lf-tag'));}
+        addDetail(article,'Tipo de celebración',ev.tipo_evento);if(!isAdmin)addDetail(article,'Cliente',ev.nombrecliente);
         addDetail(article,'Fecha',formatDate(ev.fecha_evento));addDetail(article,'Lugar',ev.lugar_evento);
         addDetail(article,'Inicio',ev.hora_inicio);addDetail(article,'Fin',ev.hora_fin);
         addDetail(article,'Estado',isAdmin&& !/cancel|pendiente/i.test(ev.estado_evento||'')&&ev.fecha_evento<epToday()?'Evento pasado':ev.estado_evento||'Confirmado');
@@ -6082,7 +6082,7 @@ const PRIVATE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TRMY3nDt7rsi9bcTyFv1zg_
         });
         if(!matching.length&&!requests.length)detail.append(epEl('p','No hay eventos ni solicitudes para esta fecha.'));
       }
-      if(isAdmin){const aside=eventBody.querySelector('.ep-admin-cal-aside');if(aside)aside.prepend(detail);else eventBody.appendChild(detail)}else eventBody.appendChild(detail);
+      if(isAdmin){const popup=document.createElement('dialog');popup.className='ep-calendar-event-popup';popup.setAttribute('aria-label','Detalle de la fecha');const close=epEl('button','Cerrar ×','ep-calendar-popup-close');close.type='button';close.onclick=()=>popup.close();popup.append(close,detail);popup.addEventListener('close',()=>{calSelected='';popup.remove()});eventBody.append(popup);if(typeof popup.showModal==='function')popup.showModal();else popup.setAttribute('open','')}else eventBody.appendChild(detail);
     }
     if(!isAdmin){const actions=document.createElement('div');actions.className='ep-calendar-actions';const add=adminBtn('＋ Añadir evento con presupuesto aceptado',epClientCreateEvent,true);const change=adminBtn('✎ Solicitar cambio de fecha',async()=>{
       const chosen=calEvents.filter(ev=>ev.fecha_evento===calSelected);
@@ -10923,6 +10923,26 @@ body:has(#privateDashboard:not([hidden])) > dialog.ep7-preview[open]{visibility:
 .ep-agenda-date{text-align:center}.ep-agenda-date strong{font-size:19px!important}.ep-agenda-date small{font-size:10px!important}.ep-agenda-copy strong{font-size:13px!important;color:#fff!important}.ep-agenda-copy small{font-size:11px!important;line-height:1.3!important}.ep-agenda-date>* ,.ep-agenda-copy>*{display:block!important;overflow-wrap:anywhere}.ep-agenda-arrow{font-size:18px!important}
 #privateDashboard #epPrivateInner[data-ep-section="Calendario"] .ep-cal-detail{padding:10px!important}#privateDashboard #epPrivateInner[data-ep-section="Calendario"] .ep-cal-detail article{padding:8px!important}#privateDashboard #epPrivateInner[data-ep-section="Calendario"] .ep-cal-detail p{margin:3px 0!important;font-size:13px!important;line-height:1.4!important}#privateDashboard #epPrivateInner[data-ep-section="Calendario"] .ep-cal-detail button{padding:7px 10px!important;min-height:36px!important;font-size:12px!important;margin:3px!important}
 #epFinalDialog.ep-v7-reviews .ep-v7-nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}#epFinalDialog.ep-v7-reviews .ep-v7-nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:9px 3px!important;min-height:66px!important;font-size:11px!important;white-space:normal!important;border:1px solid currentColor!important;border-radius:10px!important;box-shadow:none!important}#epFinalDialog.ep-v7-reviews .ep-v7-nav button strong{font-size:23px!important;color:inherit!important}#epFinalDialog.ep-v7-reviews .ep-v7-nav button[data-category="pending"]{background:#38291e!important;color:#efb46f!important}#epFinalDialog.ep-v7-reviews .ep-v7-nav button[data-category="received"]{background:#1c2b40!important;color:#8fb9e8!important}#epFinalDialog.ep-v7-reviews .ep-v7-nav button[data-category="archive"]{background:#1b3529!important;color:#8ad0aa!important}#epFinalDialog.ep-v7-reviews .ep-v7-nav button[aria-pressed="true"]{outline:2px solid currentColor!important;outline-offset:-3px!important}#epFinalDialog.ep-v7-reviews .ep-v7-sub:empty{display:none!important}#epFinalDialog.ep-v7-reviews .ep-v4-invite>summary{padding:9px!important;min-height:36px!important;background:#d6b77c!important;color:#211a10!important;border-radius:8px!important}#epFinalDialog.ep-v7-reviews .ep-v7-record>summary{background:#202125!important;color:#eee!important;min-height:42px!important}#epFinalDialog.ep-v7-reviews .ep-v7-record[data-review-state="pending"] .ep-v7-state{color:#efb46f!important}#epFinalDialog.ep-v7-reviews .ep-v7-record[data-review-state="received"] .ep-v7-state{color:#8fb9e8!important}#epFinalDialog.ep-v7-reviews .ep-v7-record:not([data-review-state="pending"]):not([data-review-state="received"]) .ep-v7-state{color:#8ad0aa!important}#epFinalDialog.ep-v7-reviews .ep-v7-heading{font-size:14px!important;margin:8px 0!important}
+</style>
+
+<style id="ep-approved-20261220-v3">
+#privateDashboard #epPrivateInner[data-ep-section="Calendario"] #privatePanelBody .ep-admin-cal-aside{max-height:none!important;height:auto!important;overflow:visible!important;align-self:start!important;touch-action:auto!important}
+#privateDashboard #epPrivateInner[data-ep-section="Calendario"] #privatePanelBody .ep-admin-cal-aside::after{display:none!important}
+#privateDashboard #epPrivateInner[data-ep-section="Calendario"] #privatePanelBody .ep-cal-agenda-item.past{background:#234437!important;background-image:none!important;color:#e3f3e8!important}
+#privateDashboard #epPrivateInner[data-ep-section="Calendario"] #privatePanelBody .ep-cal-agenda-item.confirmed{background:#3d4249!important;background-image:none!important;color:#f0f2f5!important}
+#privateDashboard #epPrivateInner[data-ep-section="Calendario"] #privatePanelBody button.ep-cal-day[data-day-status="past"]{background:#285b43!important;background-image:none!important}
+#privateDashboard #epPrivateInner[data-ep-section="Calendario"] #privatePanelBody button.ep-cal-day[data-day-status="confirmed"]{background:#c2c6cb!important;background-image:none!important;color:#171b20!important}
+.ep-calendar-event-popup{width:min(560px,94vw);max-height:88dvh;overflow:auto;background:#18191c;color:#f4eee3;border:1px solid #a58a58;border-radius:14px;padding:12px;box-shadow:0 12px 50px #0009}.ep-calendar-event-popup::backdrop{background:#0009}.ep-calendar-popup-close{display:block;margin-left:auto;cursor:pointer}.ep-calendar-event-popup .ep-cal-detail{margin:8px 0 0!important}.ep-calendar-event-popup .ep-cal-detail article{border-radius:8px}.ep-calendar-event-popup .ep-cal-detail p{font-size:13px!important;margin:3px 0!important}
+#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v4-invite>summary{background:#d6b77c!important;background-image:none!important;color:#211a10!important;text-shadow:none!important;box-shadow:none!important;filter:none!important;border-radius:8px!important}
+#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v7-nav button[data-category="pending"]{background:#38291e!important;background-image:none!important;color:#efb46f!important}
+#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v7-nav button[data-category="received"]{background:#1c2b40!important;background-image:none!important;color:#a6c8ef!important}
+#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v7-nav button[data-category="archive"]{background:#1b3529!important;background-image:none!important;color:#98d7b3!important}
+#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v7-nav button *{color:inherit!important;text-shadow:none!important}
+#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v7-record{background:#202125!important;background-image:none!important;border:1px solid #3c4047!important;border-radius:9px!important;overflow:hidden!important}
+#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v7-record>summary{background:#202125!important;background-image:none!important;color:#f1f1f2!important;border-radius:8px!important;min-height:44px!important;font-size:13px!important;text-shadow:none!important;box-shadow:none!important}
+#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v7-record>summary::after{content:'⌄'!important;display:inline-block!important;color:#b9bdc4!important;position:static!important;font-size:18px!important;flex:none!important}
+#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v7-record[open]>summary::after{content:'⌃'!important}
+#epFinalDialog[open].ep-v4-reviews.ep-v7-reviews .ep-v7-record[data-review-state="pending"]>summary::before{content:'◷'!important;display:inline-block!important;color:#efb46f!important;position:static!important;font-size:20px!important;flex:none!important}
 </style>
 </body>
 </html>
